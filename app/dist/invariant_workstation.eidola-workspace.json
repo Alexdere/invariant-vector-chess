@@ -1,0 +1,157 @@
+{
+  "@": "workspace/1",
+  "units": {
+    "unit:a0b986e5809517d2628d81ef17f2adab5422f9e8f012a01797259b9317d0af46": {
+      "leaf": {
+        "cls": "source",
+        "ports": [
+          [
+            "fen",
+            "out",
+            "str",
+            "chess.fen"
+          ],
+          [
+            "history",
+            "out",
+            "list",
+            null
+          ]
+        ],
+        "powers": [
+          "emit:board"
+        ],
+        "lang": "eidola-state/1",
+        "src": "return () => ({ fen: null, history: [] });"
+      }
+    },
+    "unit:480a4c78f09b0d95709789ccd8ebb79a37199f58ed8cbd6bd16638ce27ad2725": {
+      "leaf": {
+        "cls": "pure",
+        "ports": [
+          [
+            "fen",
+            "in",
+            "str",
+            "chess.fen"
+          ],
+          [
+            "bestMove",
+            "out",
+            "str",
+            "chess.uci"
+          ],
+          [
+            "score",
+            "out",
+            "num",
+            null
+          ],
+          [
+            "regime",
+            "out",
+            "str",
+            null
+          ]
+        ],
+        "powers": [],
+        "lang": "invariant-variant/1",
+        "src": "notree_v2"
+      }
+    },
+    "unit:06e36d02b192ad4bd51dc3645335afb3ba80eab278b7c2625d8f48a0898959f5": {
+      "leaf": {
+        "cls": "effect",
+        "ports": [
+          [
+            "fen",
+            "in",
+            "str",
+            "chess.fen"
+          ],
+          [
+            "bestMove",
+            "out",
+            "str",
+            "chess.uci"
+          ],
+          [
+            "score",
+            "out",
+            "num",
+            null
+          ],
+          [
+            "regime",
+            "out",
+            "str",
+            null
+          ]
+        ],
+        "powers": [
+          "emit:bridge",
+          "emit:net"
+        ],
+        "lang": "invariant-variant/1",
+        "src": "stockfish_16"
+      }
+    }
+  },
+  "root": {
+    "panes": {
+      "board_source": {
+        "unit": "unit:a0b986e5809517d2628d81ef17f2adab5422f9e8f012a01797259b9317d0af46",
+        "config": {
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "history": []
+        },
+        "mem": "board",
+        "pinned": true
+      },
+      "win_1": {
+        "unit": "unit:480a4c78f09b0d95709789ccd8ebb79a37199f58ed8cbd6bd16638ce27ad2725",
+        "config": {
+          "variant": "notree_v2",
+          "pinnedFen": null,
+          "regime": "core_0tree",
+          "scarsCount": 6
+        },
+        "mem": null,
+        "pinned": true
+      },
+      "win_2": {
+        "unit": "unit:06e36d02b192ad4bd51dc3645335afb3ba80eab278b7c2625d8f48a0898959f5",
+        "config": {
+          "variant": "stockfish_16",
+          "pinnedFen": null,
+          "regime": "aux_or_hybrid",
+          "scarsCount": 6
+        },
+        "mem": null,
+        "pinned": true
+      }
+    },
+    "wires": [
+      [
+        [
+          "board_source",
+          "fen"
+        ],
+        [
+          "win_1",
+          "fen"
+        ]
+      ],
+      [
+        [
+          "board_source",
+          "fen"
+        ],
+        [
+          "win_2",
+          "fen"
+        ]
+      ]
+    ]
+  }
+}

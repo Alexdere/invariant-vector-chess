@@ -230,6 +230,7 @@ And it fits with huge breathing room inside **one-third** of a tiny bare-metal m
 
 Every lab below is a single self-contained HTML file — zero install, zero build step, opens offline in any modern browser:
 
+- **Launch the Flagship Native Eidola Workstation (all 8 variants, 1–4/overlap/superpose windows, live Stockfish 16, APIs, Notepad & SVG/PNG export):** [`app/invariant_eidola_workstation.html`](./app/invariant_eidola_workstation.html)
 - **Watch a drone flow around wind shear & draw new walls:** [`branches/08_downhill_water_wind_shear_control/urban_canyon_wind_tunnel.html`](./branches/08_downhill_water_wind_shear_control/urban_canyon_wind_tunnel.html)
 - **Play strict no-tree chess with memory trails & blunder shadows:** [`branches/06_temporal_continuity_and_wall_backpressure/temporal_continuity_lab.html`](./branches/06_temporal_continuity_and_wall_backpressure/temporal_continuity_lab.html)
 - **Spot exact "fake ledges" in `K+P vs K`:** [`branches/07_viability_kernel_and_dream_forge/dream_forge_inspector.html`](./branches/07_viability_kernel_and_dream_forge/dream_forge_inspector.html)

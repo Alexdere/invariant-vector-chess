@@ -30,9 +30,10 @@ runNodeTest("branches/01_precedent_and_novelty_explorer/test_precedent.mjs");
 runNodeTest("branches/02_uci_and_lichess_bot_bridge/test_uci.mjs");
 runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs");
 runNodeTest("branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs");
+runNodeTest("app/test_main_app.mjs");
 
-// 2. Validate ALL required JSON artifacts across v1, branches 01-10, and exploring_related_math
-console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + math probes)");
+// 2. Validate ALL required JSON artifacts across v1, branches 01-10, app, and exploring_related_math
+console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + app + math probes)");
 const requiredJson = [
   "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
   "versions/v1_invariant_vector_core/arena/champion_genome.json",
@@ -51,6 +52,7 @@ const requiredJson = [
   "branches/09_go_topological_eye_immortality/go_metrics.json",
   "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json",
   "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json",
+  "app/dist/invariant_workstation.eidola-workspace.json",
   "exploring_related_math/experiments/conjecture_test_results.json",
   "exploring_related_math/experiments/hidden_algebra_results.json"
 ];
@@ -65,6 +67,7 @@ for (const rel of requiredJson) {
 const requiredDocs = [
   "GUIDE_FOR_HUMANS.md",
   "REGIME_AND_PROVENANCE_LEDGER.md",
+  "app/README.md",
   "branches/10_eidola_bridge_and_bazaar_chips/README.md",
   "exploring_related_math/README.md",
   "exploring_related_math/01_from_intuition_to_formal_conjectures.md",
@@ -81,13 +84,13 @@ for (const d of requiredDocs) {
   console.log(`PASS DOC: ${d}`);
 }
 
-// 4. Syntax-check every non-v0 HTML file's inline <script> blocks
-console.log("\n>>> Syntax-checking all v1 & branch HTML files (01-10)");
+// 4. Syntax-check every non-v0 HTML file's inline <script> blocks (index.html is pure redirect markup)
+console.log("\n>>> Syntax-checking all v1, branch & flagship app HTML files");
 const allFiles = walk(ROOT);
 let htmlCount = 0;
 for (const f of allFiles) {
   const rel = path.relative(ROOT, f);
-  if (!f.endsWith(".html") || rel.startsWith("versions/v0_original_google_doc/")) continue;
+  if (!f.endsWith(".html") || rel.startsWith("versions/v0_original_google_doc/") || rel === "index.html") continue;
   const html = fs.readFileSync(f, "utf8");
   const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length > 0, `No <script> in ${rel}`);
@@ -104,7 +107,7 @@ for (const f of allFiles) {
   console.log(`PASS HTML JS: ${rel}`);
   htmlCount++;
 }
-assert.ok(htmlCount >= 14, `Expected >=14 HTML labs/builds/recipes, found ${htmlCount}`);
+assert.ok(htmlCount >= 15, `Expected >=15 HTML labs/builds/recipes/app, found ${htmlCount}`);
 
 // 5. Cleanliness gate: zero ELF binaries, zero __pycache__
 console.log("\n>>> Checking repository cleanliness (no ELF binaries, no __pycache__)");
@@ -122,4 +125,4 @@ for (const f of allFiles) {
   }
 }
 console.log("PASS: No __pycache__ or ELF binaries found anywhere in repository.");
-console.log("\n=== 10-BRANCH MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");
+console.log("\n=== FLAGSHIP + 10-BRANCH MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");

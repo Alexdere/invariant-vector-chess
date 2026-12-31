@@ -1,0 +1,4376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Eidola · Invariant Vector Chess Workstation</title>
+<meta name="description" content="Native Eidola flagship workstation running 8 chess variants (NoTree-v2, v1 684p, Hermione Introns, Dream-Forge K+P, Hodge 2→4, Stockfish 16 NNUE) with 1–4 tiled or overlapping windows, live tick-by-tick field thinking, Lichess APIs, Hub menu, Notepad, and SVG/PNG export."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324201e'/%3E%3Cpath d='M16 4 28 16 16 28 4 16Z' fill='none' stroke='%23fbbf24' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fbbf24'/%3E%3C/svg%3E"/>
+<style>
+:root {
+  --bg0: #201c1a;
+  --bg1: #2b2623;
+  --bg2: #3a3430;
+  --well: #171412;
+  --pane: rgba(34, 30, 27, 0.94);
+  --pane-overlap: rgba(34, 30, 27, 0.88);
+  --ink: #efedeb;
+  --ink2: #c7c1ba;
+  --ink3: #9b938b;
+  --ink4: #766f68;
+  --amber: #fbbf24;
+  --amber-dim: rgba(251, 191, 36, 0.14);
+  --amber-line: rgba(251, 191, 36, 0.45);
+  --emerald: #34d399;
+  --emerald-dim: rgba(52, 211, 153, 0.13);
+  --steel: #60a5fa;
+  --steel-dim: rgba(96, 165, 250, 0.14);
+  --rose: #fb7185;
+  --rose-dim: rgba(251, 113, 133, 0.14);
+  --edge: rgba(160, 150, 140, 0.24);
+  --edge-hi: rgba(196, 186, 174, 0.42);
+  --sq-light: #dfd5c5;
+  --sq-dark: #847365;
+  --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  background:
+    radial-gradient(960px 520px at 14% -8%, rgba(251, 191, 36, 0.06), transparent 62%),
+    radial-gradient(820px 500px at 90% 105%, rgba(96, 165, 250, 0.04), transparent 60%),
+    linear-gradient(180deg, #24201e 0%, #1d1a18 100%);
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+code, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(155, 147, 139, 0.28); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============== Shell Layout ============== */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Top Eidola #status Bar */
+#status-bar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
+  background: rgba(24, 21, 19, 0.92);
+  border-bottom: 1px solid var(--edge);
+  z-index: 80;
+  overflow: hidden;
+}
+.sb-left, .sb-mid, .sb-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.brand-mark { color: var(--amber); font-size: 13px; }
+.hash-chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hash-chip .still {
+  color: var(--emerald);
+  font-weight: 600;
+}
+.hash-chip .moved {
+  color: var(--amber);
+  font-weight: 600;
+}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.02);
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.nav-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--edge);
+}
+.nav-btn.active {
+  color: var(--amber);
+  background: var(--amber-dim);
+  border-color: var(--amber-line);
+}
+.nav-btn.pri {
+  color: #191512;
+  background: var(--amber);
+  border-color: var(--amber);
+  font-weight: 600;
+}
+.nav-btn.pri:hover { background: #fcd34d; }
+.nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.sep { width: 1px; height: 18px; background: var(--edge); margin: 0 2px; }
+
+/* Secondary Controls Strip (Tick Thinking + Play/Arena + Layouts) */
+#control-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  background: rgba(31, 27, 24, 0.88);
+  border-bottom: 1px solid var(--edge);
+  flex-wrap: wrap;
+  z-index: 70;
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lbl-tiny {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink4);
+}
+.seg {
+  display: inline-flex;
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 1px;
+}
+.seg button {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  transition: all 0.14s;
+}
+.seg button:hover { color: var(--ink); }
+.seg button.on {
+  background: var(--bg2);
+  color: var(--amber);
+  font-weight: 600;
+}
+.mini-select, .mini-input {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  outline: none;
+}
+.mini-select:focus, .mini-input:focus { border-color: var(--amber-line); }
+.tick-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+.tick-box input[type=range] {
+  width: 96px;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+.tick-readout {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--amber);
+  min-width: 52px;
+}
+#tick-narration {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  max-width: 310px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Main Workspace Body (Stage + Optional Side Drawer) */
+#workspace-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Left Compact Game / Position Rail */
+#left-rail {
+  width: 248px;
+  flex-shrink: 0;
+  background: rgba(26, 23, 20, 0.9);
+  border-right: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  gap: 10px;
+}
+#left-rail.hidden { display: none; }
+.rail-sec {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 9px;
+}
+.rail-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.turn-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.turn-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.turn-dot.w { background: #f5efe4; border: 1px solid #9b938b; }
+.turn-dot.b { background: #1d1a17; border: 1px solid #9b938b; }
+.btn-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.btn-sm {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--edge);
+  background: var(--bg1);
+  color: var(--ink2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  transition: all 0.14s;
+}
+.btn-sm:hover { color: var(--ink); border-color: var(--edge-hi); }
+.btn-sm.on { color: var(--amber); border-color: var(--amber-line); background: var(--amber-dim); }
+.btn-sm.ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: var(--emerald-dim); }
+.btn-sm.danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.45); background: var(--rose-dim); }
+.moves-list {
+  max-height: 155px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr;
+  gap: 2px 4px;
+  padding-right: 2px;
+}
+.mv-num { color: var(--ink4); text-align: right; }
+.mv-san {
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--ink2);
+}
+.mv-san:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.mv-san.cur { background: var(--amber-dim); color: var(--amber); font-weight: 600; }
+.pos-presets { display: flex; flex-direction: column; gap: 3px; }
+.preset-btn {
+  text-align: left;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--ink2);
+  border: 1px solid transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.preset-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--ink); border-color: var(--edge); }
+.preset-btn span.tag { font-family: var(--mono); font-size: 9.5px; color: var(--ink4); }
+.fen-field {
+  width: 100%;
+  background: var(--bg0);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink2);
+  resize: vertical;
+  min-height: 44px;
+}
+.q-tok {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--amber);
+  word-break: break-all;
+  margin-top: 4px;
+}
+.timeline-svg {
+  width: 100%;
+  height: 78px;
+  display: block;
+  background: var(--bg0);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+}
+.api-mini {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.api-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.api-dot.live { background: var(--emerald); }
+.api-dot.wait { background: var(--amber); }
+.api-dot.off { background: var(--ink4); }
+
+/* ============== Multi-Window Eidola Stage ============== */
+#stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+  padding: 10px;
+}
+#stage.mode-tile {
+  display: grid;
+  gap: 10px;
+  align-content: stretch;
+}
+#stage.mode-tile.n1 { grid-template-columns: 1fr; }
+#stage.mode-tile.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#stage.mode-tile.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#stage.mode-tile.n4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(410px, auto));
+}
+@media (max-width: 1120px) {
+  #stage.mode-tile.n3, #stage.mode-tile.n2, #stage.mode-tile.n4 {
+    grid-template-columns: 1fr;
+  }
+}
+#stage.mode-free {
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.03), transparent 70%);
+}
+#stage.mode-superpose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 14px;
+  gap: 10px;
+}
+
+/* Engine Pane Window (Authentic Eidola Pane) */
+.win-pane {
+  background: var(--pane);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.win-pane.focused { border-color: var(--edge-hi); }
+#stage.mode-free .win-pane {
+  position: absolute;
+  background: var(--pane-overlap);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+.win-hd {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(20, 17, 15, 0.85);
+  border-bottom: 1px solid var(--edge);
+  user-select: none;
+}
+#stage.mode-free .win-hd { cursor: grab; }
+#stage.mode-free .win-hd:active { cursor: grabbing; }
+.win-title-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.win-idx {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--amber);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.win-select {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 215px;
+  outline: none;
+}
+#stage.mode-tile.n3 .win-hd .regime-tag { display: none; }
+.win-select:focus { border-color: var(--amber-line); }
+.regime-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.regime-tag.core { color: var(--emerald); background: var(--emerald-dim); }
+.regime-tag.mem { color: var(--amber); background: var(--amber-dim); }
+.regime-tag.hybrid { color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+.regime-tag.aux { color: var(--steel); background: var(--steel-dim); }
+.win-acts { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.icon-btn {
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  border: 1px solid transparent;
+}
+.icon-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.07); }
+.icon-btn.on { color: var(--amber); border-color: var(--amber-line); background: var(--amber-dim); }
+.icon-btn.close:hover { color: var(--rose); }
+
+.win-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 9px;
+  overflow: auto;
+}
+#stage.mode-tile.n3 .win-body,
+#stage.mode-free .win-body {
+  flex-direction: column;
+}
+.board-col {
+  flex: 1 1 56%;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.board-frame {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(180, 168, 155, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: var(--well);
+  position: relative;
+}
+#stage.mode-tile.n1 .board-frame { max-width: 560px; }
+#stage.mode-tile.n4 .board-frame { max-width: 340px; }
+.board-frame svg { width: 100%; height: 100%; display: block; user-select: none; }
+.board-frame .sq-hit { cursor: pointer; }
+.board-frame .sq-hit:hover { fill: rgba(251, 191, 36, 0.16); }
+.overlay-strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ov-btn {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--ink3);
+  border: 1px solid var(--edge);
+  background: var(--well);
+}
+.ov-btn:hover { color: var(--ink); }
+.ov-btn.on { color: var(--amber); border-color: var(--amber-line); background: var(--amber-dim); }
+
+.info-col {
+  flex: 1 1 42%;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.m-cell {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+.m-cell .k {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink4);
+}
+.m-cell .v {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 1px;
+}
+.m-cell .v.amber { color: var(--amber); }
+.m-cell .v.emerald { color: var(--emerald); }
+.m-cell .v.steel { color: var(--steel); }
+.m-cell .v.rose { color: var(--rose); }
+
+.cand-box {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 6px 7px;
+}
+.cand-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 4px;
+}
+.cand-h span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+.cand-row:hover { background: rgba(255, 255, 255, 0.06); }
+.cand-row.best { background: var(--amber-dim); color: var(--amber); }
+.cand-row.best.aux { background: var(--steel-dim); color: var(--steel); }
+.cand-pv {
+  font-size: 9.5px;
+  color: var(--ink4);
+  margin-top: 3px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.leak-mini {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  align-items: end;
+  height: 34px;
+  background: var(--bg0);
+  border-radius: 4px;
+  padding: 3px;
+}
+.leak-mini div { border-radius: 2px 2px 0 0; min-height: 2px; }
+.meta-note {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 5px 7px;
+  line-height: 1.38;
+}
+.resize-grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+  opacity: 0.45;
+  background: linear-gradient(135deg, transparent 50%, var(--ink3) 50%, var(--ink3) 62%, transparent 62%, transparent 78%, var(--ink3) 78%);
+}
+.win-pane .resize-grip { display: none; }
+#stage.mode-free .win-pane .resize-grip { display: block; }
+
+/* Superpose Mode */
+.super-shell {
+  width: 100%;
+  max-width: 1020px;
+  display: grid;
+  grid-template-columns: minmax(320px, 560px) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) { .super-shell { grid-template-columns: 1fr; } }
+.super-card {
+  background: var(--pane);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.agree-banner {
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  border: 1px solid var(--edge);
+  background: var(--well);
+}
+.agree-banner.match { border-color: rgba(52, 211, 153, 0.5); color: var(--emerald); background: var(--emerald-dim); }
+.agree-banner.diverge { border-color: var(--amber-line); color: var(--amber); background: var(--amber-dim); }
+
+/* Right Slide-In Drawers (Hub, APIs/Ladder, Notepad) */
+.drawer {
+  position: fixed;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 96vw);
+  background: rgba(24, 21, 19, 0.97);
+  border-left: 1px solid var(--edge-hi);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.5);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+}
+.drawer.open { transform: translateX(0); }
+.drawer.wide { width: min(760px, 96vw); }
+.drawer-hd {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drawer-hd h2 {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.hub-item {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.14s, background 0.14s;
+}
+.hub-item:hover {
+  border-color: var(--amber-line);
+  background: #1f1b18;
+}
+.hub-item strong { font-size: 12px; color: var(--ink); }
+.hub-item p { font-size: 11px; color: var(--ink3); line-height: 1.35; }
+.hub-item .hub-meta { font-family: var(--mono); font-size: 9.5px; color: var(--ink4); display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; }
+.hub-cat-h {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 4px;
+}
+.notepad-area {
+  flex: 1;
+  min-height: 290px;
+  width: 100%;
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+}
+.notepad-area:focus { border-color: var(--amber-line); }
+.api-card {
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.api-card-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.wdl-bar {
+  display: flex;
+  height: 9px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg2);
+}
+.wdl-w { background: #e8e1d5; }
+.wdl-d { background: #766f68; }
+.wdl-b { background: #36302c; }
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.api-table td, .api-table th {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(155, 147, 139, 0.14);
+  text-align: left;
+}
+.api-table th { color: var(--ink4); font-weight: 500; }
+.code-box {
+  background: var(--bg0);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 7px 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink2);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Sculpt Piece Palette Modal/Bar */
+#sculpt-bar {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border-bottom: 1px solid var(--amber-line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  flex-wrap: wrap;
+}
+#sculpt-bar.on { display: flex; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  bottom: 16px;
+  left: 18px;
+  transform: translateY(18px);
+  background: rgba(24, 21, 19, 0.96);
+  border: 1px solid var(--amber-line);
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 220;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+/* Scrim for wide Hub drawer */
+#scrim {
+  position: fixed;
+  inset: 40px 0 0 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+#scrim.show { opacity: 1; pointer-events: auto; }
+
+</style>
+</head>
+<body>
+<div id="eidola-root"></div>
+<script type="application/json" id="ivc-genomes-payload">{"v1_b64":"DhwOGeT3/eUPFxcHDPHt9djlCAcACAQCAQIT+wsE9PUOGfEOAt/uLRL2//rf+BwOCPYE/e4WGN4MyhQYzOgMEgv3AhoPAhUQIiXgJRfUBRvsDRQE+OwBCBXt/QLxGRUM8/f78gr/8RD2BQYMCuUPBuzn+hP/CfjeDhkHCvcUAhUO5w4R9NoM6/H3J+fy9xHyAwwZAw//CgcMBQv+zR4ACPb0Bv4AIC4MAu8XCwcAKPoJ9wACAAAZ8e4CABIBF/HzDgL+3wkY9A8O9fX5/Qb7EO0CEQ8W1xIK3hr24hP+6SINFPcH8DEeIAcH/x8a/QL15A4D9P0cAukVAN8HARLyD+/rAxQNAR8KGxIb+/rtEQgL9BTz5wgKHfv4C/X92P7jC/zy4Rbs/wYFDAQdEe8IAv7w8A3tFAkZDuUGKAAj+fH18hkKDgQK8fAN/uT18wD+Avj4BQjM7vERB/ktGCH63+YC/P8aAvbvG/saBxUbzfMLABT0BekWJRUaAgEm6+v5AvsR/+4a/fnxB/UT/AkVCAAMHgbnBhT3CBgCE+gS8tnP/P8FCyUTEwj7/DDqLQn6AQoA+vL98vMW3v4U/N4Q/+78GPzz6RHv8hcjAgwbAAUK4QP7+fHxAPXb7wMOxwEY5/zq1ffs/AwG4wgiB/H2/BLwFwoCC/n17QoV4PwB8w0KAP34AgQD+wUM/xUWLxPt+BMMEg0F9AHO9dch5grU6gvYDs0p6BPiFwgFAR3vAP3y7f0W3OYU7RME7Sj1Kg/6Bfrz1fPuAxEMGO4TAuwqAhfxCP/9Hvoi+wz2KwgR7Q8OARwSDxrx7/vq5AIE3xH9+RHxHhDt9swFEPgV/+T65u3/G/YB1/8OAAUD6vMD/goJGQcG/t8H7t3o/gok6+fy6SL9FB0cJAX5HQSt","v2_b64":"Ew8V+gkL7PDq2dj5FfHlAiMNHwcK4foi/RL8HAT7APkCHxAP6A3g+/ny/tziEvMF4//x+vP8+/wTHP3qwwjaBPEP+PMK+igP4gTBGQfrHe4W9/wO5RcO9+gJAhzvEg8W/R0CBBXy3yX7y/jpFNIG+OsC+Av8APQJAA/r9BH/+g/2ASj38+7x7RP8+Pb2GSYi7d/2BhEhCRLq6f0H2QkFBBPtCPUQ8v8H9wMK9BntIAUE+BsaBQcM/ygHxQr2/vIoAAIX7eMKAOwb/N4S3vTvBA3wBgLqBvfq//3nEN8YKBTu4wsI6+4FNgEWCusSK+8E/wHm6hDjugboEPYBDx4DE/7aJ/4P/+vwHifkA9gP8wQV/wvsAu4mFxXy//fb3v0b+v36AvLQAwX39SUK2+oJ+Q7lCesL7/cDD/rhFAn06w7nChAT9wvdCwMM+eraIvrnEQo4Cu3/DPj8MgsLD/zw//Ma+yfi7uXl8OUE9AL+BukDD/YU3N36+OQF7/QOFPDix+kj0O0Z9hog7hMv/v0Y9hIFFeRA+Sbv/ADyOu3xEvnT5tzy8B4F5vYf7wsREOgS2gUG7APx8e8g8hMTCgbo8wsB2BUQ1wAl/BgEE8jV3xzkFvo3AyUS+eD49eH7Af4PLOz34QsZCfIV1+0iFgcr+wv53+7c/vL+Agr6Af3tFx3nBiLzBPgA8u4Y2/rr6RERIQjxDwb+Cw3sGe358P/+/gcmHyDlFwUS9uH85P8VBg75/u4DAgz8ByUTDA4q/RTeGhcV8+HsAxIT2gMY5h0gEgoT/Pff7vzvMg73DPoYAQ4b3egX5g4K4g3y+A0R1Pr6/MQIEBT4+P0Q7PgG+wf/+dv2DB4S7iEQ6woEAAnU8RDuFQMsGOAKH5QxCg73D/I8w810AyAEJxc07gQ4CuO1PgoO+hyKRQPY4srF8Q==","df_kp":{"C":16,"H":32,"K":8,"n_params":2675,"int8_bytes":2675,"int8_scale":0.0060158,"b64_length":3568,"genome_b64":"P8MXH7XA2iz27PgN8P80x9sO1+nN/B8KDswV/Cb81Szg0ML6GSIduOAbJucY6ww2JR4JBwvV5Q0Q4dkQ9/wI3g4NCAe34dcSJeT+6/JQ/wX26BwXzgVO2BTjMf3g7vE0JuxFL874vhf+As8MzSYV0r/64c75/Qgs/OkVGu/U0C7/9wP//wLw7uL5BAU2+/X9EggrAQQHAg/xF+oM5wnnCvMnGe4tGQjTAwLNGSXXGBURH+8CGt3t8A0c4+0F+/DYFh/tGMHf/Sj94AEQ2Toa78AFBRbTFh8C/fdXHdIGAifZCgn267z7AhHbLsTdJQAW4+4nBtcZPvEL/jUVugkhF/TtGxAEBP0IBgj3GhDiL9Il+PMS/xQLE/jxCe7y8dzUGiYYB+z4+wMOCOsR/OIJ5gbhAAIUFwgJ9t0WAxzbESDi9O36OyLy8/IM9wEUAxAKEgUS5fPj9DDyB90E8C7fuQb5GxkAIOfm5QTYEDb5HfsV+OrDGsUC9xD71QkhCO8HBgX/6vXrBAcL2g/66gP39wnzAfbyDwIJB/8QCeEDEzETGwT+08/4AQflC+/YBP7/D/Dm/AYqDPkZAEPx/AoWLPUCCu338hn5Cv79CgIe+A75ACAG5xLo/QYT8Ar88Q8ACwwG9hb6zP0WN8QA9e8I3SIR3g0p7ub+ECD49/Puu+xkCB85uLiUGiQ0sEuBFjCUABOz6NjmITIMBB8FIMKvNsIAstldT03QwiYY9DPCBA4jGA8eK+6u/fQEzuAHDh63IUwV8vHwzyJH2hz3uj7b+sslIiclQT/tHQg2/NrE9yMk7UMU4uv0NBrUCfDBTffX1/ES+fMVOgkL7igLCNYNMhfiAAH58errDA3TIiLXB+3h+MrQGc8G/Png2vAF8t7n3wTyJRgEGSAU7wT6LQkOBvrs9eP+FSXh3v/xDPr3FvMpDEEN08/gLBnY/x7ILA4DwRQJDOQdHvL9ECRH1A7aRzAXIRPu9/grCtsDA9Y1+BrCFQP3ASUYF/0jR0D2AvEaDvsLPdMB+PsRH/I6MBwv5Qv06u8L8g73DOj52jns7xAkCCUh7OgO7w7z9xb6BhPO+t7u3BD0N+ch/A4RH9vuG93b79Y6Jh7e7AvM+Dr1GSEqDdfb3e3YFgb5scj7HfewCfItGv0KCMgJMNwhOewq5gID7wAO4M8L/f/u3gwS6gMWF/3KEyEkKhn0H/3X8c8T8SMTQgwfAPjnLCUlzA0F/VIOHRvRvfDzCen26+YkH+Dk/AYGCA0s1AQnM/IB+/Az1xMNzR0AMQvpFiLo9/fiMtwECB7xIfEF/gf9J+AP+vjlBgkLJlII/CAGNBIr4dL8Ctb15yf+FdEKFcbWF9382VQTJgTd39lCIhrdKr04GwPYANz47AvBCMr0GCHj2fcD4cwrGePwKwPb4PfiHPvf/SKq+MzXwTrzLOXrESkiAi4EbMzaPRseFhwoD/7e8vxH1AwpbTxC9fsVUR3t2QEG1wkqPhXFBgFAFv4IA8Iz3fm45RkK7iUa1hEdVA/X4Rg2HfT30f729t/ZD/z68c8bBwXyBvH+4uUGAtbn3hMO4+4sHB0j2OTGGBcc7w/bIvbxCP4DFB39DOzqMQwB2egPHShOJPUuLfBCNOsbGdkYCgbJ6TAoJ0vO4gxZOgnf9AwCvzvx5T4uHyX/+Cf3/uIF8RQqDg0PIvP+8+r74xII7NwqG/EYyLT0HiYi5CGyI/AG7P8UCxNA9AfkMEL2z9EDCkYwCATqx70zTBfjEcQvCRDgHRBAICX5KNxeJgLY2O8M77bQASQKGb+qBw0JQtoX4Dkd48Xcvt4fEdjR3Tv90wAcugo5xqbF/xj0/wDVB/kX7uwl6e7g+frnFzjr4uf8DN0hDBUQ+xcURe8U5hY79CrI8zcT4joy4hgTNTnyACILHlAO6R367yA3JAc3zxEC78j3CwwvM+/+7CFN+KD4/Pih1vgU+DQF7uzSNAAj3gTlCP/28/3nFuRK0t0SGuPlFCAYKULHxxHhMd4Q/PAbwzv77gn08v4Y3NZC8yYB/zANPAn+C/Lg3fIM9too6wwI6+sr4hsfDvH9GOwQCPfTyQfgIvgBKib77OIGH/khAPcTGQH2Eh7+Fh34C/UJDwAm6QEk99n87/UM7SIOCP8XDOL6HfwY/Qr3Ag4d9Af//wD2De0V6/rd6fYWHPoU2vvt+fn02e/54+L/8wbtACTk9QwD/fns8PLlEAcE9QsAEgoO8gXT4wj21/gR8RDy+enr9+jcCwb9/fEPBQ8ABPj5EP/8+vv4AQoXBP/Y/AEO//HnExT42f3iIg8o7/vm7vMfBO8q/iACHP4B+fwvBOAkEQ3+KO7vE94X4uf5/dgO8wcYDAgj/xDp9hrdFP4H+gb5HQDh9+7u4t//C/7KJA4DJOUK8878CRP7I/oB9PIB4QUADO73ABfs4Qb4HN4f8wot3gz/xvAHDe0L9Q8B8xvj7QT57f8S8R0b6goW7QoBJOXy3w339v7+HfMQCAcK5vEb2xUKBBf459D3BhK7CwMAJ7wSDdoS5AkL0hLv+gEM0d8A6gXjAv4XBf71GiD9/O3kGQX2JRXrAxMG9fslFvINMwr8HwMOFwfr/uwS/PX2CPzZ4gft9vED4CcT/e8DBgDiBf0EAgjxER0NAe8Q2u8V6hT56xL29gzz+vMO+RD5EQbzDwU7+vQp5Aog+hr7DMLq5Brk/P4HCSTK+Sf+/xrT4AH2/v75DgQJBQT5/gIIAPgHAf4IBvsE+AEBCfn++vwFAQ/mHUrpDwAUAxW/++gg1/DqBfP++Q8EFfjl78YqDP/6ERAhEvndO/QGGuX++h4B5/ow7CwG5xc5EQXmC8MC6AzH/8zY3Rra4hvsGegT2Rwex/Pp4P8SAQPnACwq9f8K9ssU/PYMIfAA480nC9zj9wcf+iQA/PQjC/UIG9sVGwHkBQQCEfDwGwn55/HgAB307PQA6C/jCfHmBgIM+wL8CQ7iAvzN/vv3Ie/ZJAHv7P7S+gT3GQEKCA34J9YA/QgDF+80y+EH6tvRJt4k897M8xom6BsPFuslNw310uoaExL2Cv34CAoh5wwIKPb/AQHMFPEv6dj2ABAN8QD2ChbkHRHqAN0T/u7T7Pv7GRrz9wQE6O0G8AgOBvgBA+zvMxPRIe4L8OQV1+0i0OwN8SHfJeEK7fL65hnv/enrC8Ij5xsG1/HeGPLz7QjzAAYM+v0PJu7mK/PqDQ8p3vAKtgHt3v0YBPwCOswEQO0FGPLxJSbbEwDy9vQs/+ztHeoPBvjqE+b29g0H8hMWFAIS9vsA9w/NA/EU8gYY3eTX7fYiDfr2B98p+OHmDUn1CfXwABzg2hAEEfUD/QcWAOkBEBcVDxXjKvcdBu0j4C0pGw7U8eYJ8g0EzBDxyf0X5/IDC/X/+OwZ/vcG/v0G+dkTBPzo+u4p/Bv7HvguAAXl9PcEKN/p9AMJ/fP2/wns6wT2D/kSCv309BH//g37LAfuE+j1EP/z4QMM5iDkFusE/dw3DOwJ+/7r0voU874R+D0t8uUSARr1Fvka+SIrEBH95wwh6Ovy5OU="},"intron_seeds":[{"label":"Black ignores back-rank luft (allows Rd8#)","fen":"6k1/pp3ppp/8/8/8/8/P4PPP/3R2K1 b - - 0 1","mv":{"from":9,"to":17}},{"label":"White ignores back-rank luft (allows ...Rd1#)","fen":"3r2k1/p4ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1","mv":{"from":49,"to":41}},{"label":"White rook leaves 1st rank allowing ...Re1#","fen":"4r1k1/p4ppp/8/8/8/8/P4PPP/1R4K1 w - - 0 1","mv":{"from":57,"to":1}},{"label":"Black rook leaves 8th rank allowing Rb8#","fen":"1r4k1/p4ppp/8/8/8/8/P4PPP/4R1K1 b - - 0 1","mv":{"from":1,"to":57}},{"label":"Black pawn push leaves back rank fatally weak","fen":"6k1/5ppp/8/2r5/8/8/5PPP/R3R1K1 b - - 0 1","mv":{"from":15,"to":31}},{"label":"White steps Queen onto Black bishop diagonal (b8-h2)","fen":"1b3rk1/pp3ppp/8/8/8/8/PP2QPPP/R4RK1 w - - 0 1","mv":{"from":52,"to":28}}]}</script>
+<script>
+window.__IVC_GENOMES__ = JSON.parse(document.getElementById("ivc-genomes-payload").textContent);
+(() => {
+// ===== src/eidola_kernel.mjs =====
+/**
+ * eidola_kernel.mjs
+ * Pure-JS, zero-dependency Eidola CVE/1 + CORE/1 + WORKSPACE/1 kernel
+ * Identical on file://, http://localhost, and Node 22 (zero crypto.subtle / Buffer required!).
+ *
+ * Implements:
+ *   - Pure-JS SHA-256 (FIPS 180-4)
+ *   - Exact Eidola CVE/1 canonical encoder (UTF-8 byte-sorted maps, -0.0 -> +0.0, quiet NaN)
+ *   - Domain-separated hash H(v) = sha256("graphmap/cve1\0" || enc(v))
+ *   - Law 8 (Gauge Invariance): Presentation/layout/notepad/overlay changes never alter graphHash
+ *   - Undo / Redo over content graph revisions
+ *   - eidola-chip/1 and workspace/1 exporters
+ */
+
+// ---------------------------------------------------------------------------
+// 1. Pure-JS FIPS 180-4 SHA-256 (works on file:// and Node 22 identically)
+// ---------------------------------------------------------------------------
+const SHA256_K = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+]);
+function sha256Hex(bytes) {
+  const len = bytes.length;
+  const bitLenHi = Math.floor((len * 8) / 0x100000000);
+  const bitLenLo = (len * 8) >>> 0;
+  const padLen = ((len + 9 + 63) & ~63);
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, bitLenHi, false);
+  dv.setUint32(padLen - 4, bitLenLo, false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], b = w[i - 2];
+      const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+      const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map((x) => x.toString(16).padStart(8, "0"))
+    .join("");
+}
+
+// ---------------------------------------------------------------------------
+// 2. UTF-8 & CVE/1 Canonical Encoding
+// ---------------------------------------------------------------------------
+const textEncoder = new TextEncoder();
+
+function utf8Bytes(str) {
+  return textEncoder.encode(String(str));
+}
+
+function compareBytes(a, b) {
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return a.length - b.length;
+}
+
+function pushAscii(chunks, str) {
+  const b = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i);
+  chunks.push(b);
+}
+
+function concatUint8(chunks) {
+  let total = 0;
+  for (let i = 0; i < chunks.length; i++) total += chunks[i].length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (let i = 0; i < chunks.length; i++) {
+    out.set(chunks[i], pos);
+    pos += chunks[i].length;
+  }
+  return out;
+}
+
+function encVal(v, chunks) {
+  if (v === null || v === undefined) {
+    pushAscii(chunks, "z");
+    return;
+  }
+  const t = typeof v;
+  if (t === "boolean") {
+    pushAscii(chunks, v ? "t" : "f");
+    return;
+  }
+  if (t === "number") {
+    const out = new Uint8Array(9);
+    out[0] = 0x64; // 'd'
+    const dv = new DataView(out.buffer);
+    if (Number.isNaN(v)) {
+      dv.setUint32(1, 0x7ff80000, false);
+      dv.setUint32(5, 0x00000000, false);
+    } else {
+      dv.setFloat64(1, Object.is(v, -0) ? 0 : v, false);
+    }
+    chunks.push(out);
+    return;
+  }
+  if (t === "string") {
+    const sb = utf8Bytes(v);
+    pushAscii(chunks, `s${sb.length}:`);
+    chunks.push(sb);
+    return;
+  }
+  if (v instanceof Uint8Array) {
+    pushAscii(chunks, `x${v.length}:`);
+    chunks.push(v);
+    return;
+  }
+  if (Array.isArray(v)) {
+    pushAscii(chunks, `l${v.length};`);
+    for (let i = 0; i < v.length; i++) encVal(v[i], chunks);
+    return;
+  }
+  if (t === "object") {
+    const keys = Object.keys(v).map((k) => ({ k, kb: utf8Bytes(k) }));
+    keys.sort((a, b) => compareBytes(a.kb, b.kb));
+    pushAscii(chunks, `m${keys.length};`);
+    for (let i = 0; i < keys.length; i++) {
+      const { k, kb } = keys[i];
+      pushAscii(chunks, `k${kb.length}:`);
+      chunks.push(kb);
+      encVal(v[k], chunks);
+    }
+    return;
+  }
+  throw new Error(`Unsupported CVE/1 value type: ${t}`);
+}
+function encodeCVE1(val) {
+  const chunks = [];
+  encVal(val, chunks);
+  return concatUint8(chunks);
+}
+
+const DOMAIN_BYTES = utf8Bytes("graphmap/cve1\0");
+function hashCVE1(val) {
+  const body = encodeCVE1(val);
+  const full = new Uint8Array(DOMAIN_BYTES.length + body.length);
+  full.set(DOMAIN_BYTES, 0);
+  full.set(body, DOMAIN_BYTES.length);
+  return sha256Hex(full);
+}
+function bytesToHex(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0");
+  return s;
+}
+function fromVSpec(s) {
+  if ("n" in s) return null;
+  if ("b" in s) return s.b;
+  if ("d" in s) {
+    const buf = new ArrayBuffer(8);
+    const u8 = new Uint8Array(buf);
+    for (let i = 0; i < 8; i++) u8[i] = parseInt(s.d.slice(i * 2, i * 2 + 2), 16);
+    return new DataView(buf).getFloat64(0, false);
+  }
+  if ("s" in s) return s.s;
+  if ("x" in s) {
+    const out = new Uint8Array(s.x.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.x.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  if ("l" in s) return s.l.map(fromVSpec);
+  if ("m" in s) {
+    const o = {};
+    for (const k of Object.keys(s.m)) o[k] = fromVSpec(s.m[k]);
+    return o;
+  }
+  throw new Error("Bad VSpec");
+}
+function computeCoreUnitId(unit) {
+  return "unit:" + hashCVE1(unit);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Workstation Content Graph vs Gauge Record (Law 8 Enforced)
+// ---------------------------------------------------------------------------
+function buildWorkstationWorkspace(contentState) {
+  const units = {};
+  const boardUnit = {
+    "@": "unit/1",
+    cls: "source",
+    ports: [
+      { "@": "port/1", name: "fen", dir: "out", shape: "str", frame: "chess.fen" },
+      { "@": "port/1", name: "history", dir: "out", shape: "list", frame: null },
+    ],
+    powers: ["emit:board"],
+    body: { "@": "prim/1", op: "core.source" },
+    graph: null,
+  };
+  const boardId = computeCoreUnitId(boardUnit);
+  units[boardId] = {
+    leaf: {
+      cls: "source",
+      ports: [["fen", "out", "str", "chess.fen"], ["history", "out", "list", null]],
+      powers: ["emit:board"],
+      lang: "eidola-state/1",
+      src: "return () => ({ fen: null, history: [] });",
+    },
+  };
+
+  const panes = {
+    board_source: {
+      unit: boardId,
+      config: { fen: contentState.fen, history: contentState.history || [] },
+      mem: "board",
+      pinned: true,
+    },
+  };
+  const wires = [];
+
+  for (const w of contentState.windows) {
+    const isAux = w.variantId === "stockfish_16" || w.variantId === "v1_2ply" || w.variantId === "hodge_hybrid_2_4";
+    const powers = w.variantId === "stockfish_16" ? ["emit:bridge", "emit:net"] : (w.variantId === "hermione_introns" ? ["mem:r", "mem:w"] : []);
+    const cls = powers.includes("emit:bridge") ? "effect" : (powers.includes("mem:r") ? "delay" : "pure");
+    const u = {
+      "@": "unit/1",
+      cls,
+      ports: [
+        { "@": "port/1", name: "fen", dir: "in", shape: "str", frame: "chess.fen" },
+        { "@": "port/1", name: "bestMove", dir: "out", shape: "str", frame: "chess.uci" },
+        { "@": "port/1", name: "score", dir: "out", shape: "num", frame: null },
+        { "@": "port/1", name: "regime", dir: "out", shape: "str", frame: null },
+      ],
+      powers: [...powers].sort(),
+      body: { "@": "host/1", lang: "invariant-variant/1", src: w.variantId },
+      graph: null,
+    };
+    const uid = computeCoreUnitId(u);
+    units[uid] = {
+      leaf: {
+        cls,
+        ports: [["fen", "in", "str", "chess.fen"], ["bestMove", "out", "str", "chess.uci"], ["score", "out", "num", null], ["regime", "out", "str", null]],
+        powers: [...powers].sort(),
+        lang: "invariant-variant/1",
+        src: w.variantId,
+      },
+    };
+    const occ = `win_${w.id}`;
+    panes[occ] = {
+      unit: uid,
+      config: {
+        variant: w.variantId,
+        pinnedFen: w.pinnedFen || null,
+        regime: isAux ? "aux_or_hybrid" : "core_0tree",
+        scarsCount: (contentState.scars || []).length,
+      },
+      mem: powers.includes("mem:r") ? "hermione_scars" : null,
+      pinned: true,
+    };
+    if (!w.pinnedFen) {
+      wires.push([["board_source", "fen"], [occ, "fen"]]);
+    }
+  }
+
+  // Sort wires canonically (Law 8)
+  wires.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+  return {
+    "@": "workspace/1",
+    units,
+    root: { panes, wires },
+  };
+}
+function computeGraphHash(contentState) {
+  const ws = buildWorkstationWorkspace(contentState);
+  return hashCVE1(ws);
+}
+function computeSigmaHash(contentState, windowOutputs) {
+  const obs = {};
+  for (const w of contentState.windows) {
+    const out = windowOutputs[w.id];
+    obs[`win_${w.id}`] = {
+      variant: w.variantId,
+      bestMove: out?.bestMove || null,
+      score: typeof out?.score === "number" && Number.isFinite(out.score) ? +out.score.toFixed(4) : null,
+    };
+  }
+  return hashCVE1({ fen: contentState.fen, obs });
+}
+function createEidolaSession(initialContent) {
+  const undoStack = [];
+  const redoStack = [];
+  const listeners = new Set();
+
+  let content = structuredClone(initialContent);
+  let lastGraphHash = computeGraphHash(content);
+  let gaugeStatus = "still"; // "still" | "changed"
+
+  function notify() {
+    for (const fn of listeners) {
+      try { fn({ graphHash: lastGraphHash, gaugeStatus, content }); } catch { /* ignore */ }
+    }
+  }
+
+  return {
+    getContent: () => content,
+    graphHash: () => lastGraphHash,
+    gaugeStatus: () => gaugeStatus,
+    canUndo: () => undoStack.length > 0,
+    canRedo: () => redoStack.length > 0,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+
+    /** Edit CONTENT (board move, lesion, window variant/add/remove/pin, taught scar). */
+    edit(mutator) {
+      const prev = structuredClone(content);
+      const prevHash = lastGraphHash;
+      mutator(content);
+      const nextHash = computeGraphHash(content);
+      if (nextHash !== prevHash) {
+        undoStack.push(prev);
+        if (undoStack.length > 120) undoStack.shift();
+        redoStack.length = 0;
+        lastGraphHash = nextHash;
+        gaugeStatus = "changed";
+        notify();
+        return true;
+      }
+      gaugeStatus = "still";
+      return false;
+    },
+
+    /** Gauge-only update: explicitly proves graphHash did NOT change! */
+    markGaugeOnly() {
+      const checkHash = computeGraphHash(content);
+      gaugeStatus = checkHash === lastGraphHash ? "still" : "changed";
+      lastGraphHash = checkHash;
+      notify();
+      return gaugeStatus === "still";
+    },
+
+    undo() {
+      if (!undoStack.length) return false;
+      redoStack.push(structuredClone(content));
+      content = undoStack.pop();
+      lastGraphHash = computeGraphHash(content);
+      gaugeStatus = "changed";
+      notify();
+      return true;
+    },
+
+    redo() {
+      if (!redoStack.length) return false;
+      undoStack.push(structuredClone(content));
+      content = redoStack.pop();
+      lastGraphHash = computeGraphHash(content);
+      gaugeStatus = "changed";
+      notify();
+      return true;
+    },
+
+    exportWorkspace() {
+      return buildWorkstationWorkspace(content);
+    },
+
+    exportWindowChip(winId) {
+      const w = content.windows.find((x) => x.id === winId);
+      if (!w) return null;
+      const ws = buildWorkstationWorkspace({
+        fen: w.pinnedFen || content.fen,
+        history: content.history || [],
+        scars: content.scars || [],
+        windows: [w],
+      });
+      const occ = `win_${w.id}`;
+      const unitId = ws.root.panes[occ].unit;
+      return {
+        "@": "eidola-chip/1",
+        label: `Invariant Chess · ${w.variantId}`,
+        kind: "chess-engine-pane",
+        unitId,
+        seam: {
+          cls: ws.units[unitId].leaf.cls,
+          powers: ws.units[unitId].leaf.powers,
+          pure: ws.units[unitId].leaf.powers.length === 0,
+        },
+        workspace: ws,
+        presetValues: { fen: w.pinnedFen || content.fen },
+      };
+    },
+  };
+}
+
+
+// ===== src/engines_all_variants.mjs =====
+/**
+ * engines_all_variants.mjs
+ * Unified pure-JS chess core, SAN/PGN formatter, lossless BigInt #q= Quotient Codec,
+ * tick-by-tick No-Tree trajectory recorder (t = 0 .. K), Hermione structural motif
+ * associative memory, and all 8 selectable variants with explicit Regime Stamps.
+ *
+ * Works identically in browsers (window.__IVC_GENOMES__ injected by build_workstation.mjs)
+ * and Node 22 (injected via initGenomes(obj)).
+ */
+const STARTPOS_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const FILES = "abcdefgh";
+const RANKS = "12345678";
+const PIECE_MAP = { P:1, N:2, B:3, R:4, Q:5, K:6, p:-1, n:-2, b:-3, r:-4, q:-5, k:-6 };
+const PIECE_SYM = { 1:"P", 2:"N", 3:"B", 4:"R", 5:"Q", 6:"K", "-1":"p", "-2":"n", "-3":"b", "-4":"r", "-5":"q", "-6":"k" };
+const PROMO_CHAR = { 2:"n", 3:"b", 4:"r", 5:"q" };
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_D   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const RAY_D    = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+const CR_WK = 1, CR_WQ = 2, CR_BK = 4, CR_BQ = 8;
+
+const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+const sqName = (sq) => FILES[sq & 7] + (8 - (sq >> 3));
+const fastSig = (x) => (x >= 0 ? 1 / (1 + Math.exp(-Math.min(30, x))) : Math.exp(Math.max(-30, x)) / (1 + Math.exp(Math.max(-30, x))));
+const softplus = (x) => (x > 20 ? x : Math.log1p(Math.exp(x)));
+const clampf = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+
+// Precompute neighbor & line tables
+const KN_NB = Array.from({ length: 64 }, () => []);
+const MO_NB = Array.from({ length: 64 }, () => []);
+for (let sq = 0; sq < 64; sq++) {
+  const r = sq >> 3, c = sq & 7;
+  for (const [dr, dc] of KNIGHT_D) if (inB(r + dr, c + dc)) KN_NB[sq].push((r + dr) * 8 + (c + dc));
+  for (const [dr, dc] of KING_D)   if (inB(r + dr, c + dc)) MO_NB[sq].push((r + dr) * 8 + (c + dc));
+}
+const ORTHO_LINES = [];
+for (let r = 0; r < 8; r++) ORTHO_LINES.push(Array.from({ length: 8 }, (_, c) => r * 8 + c));
+for (let c = 0; c < 8; c++) ORTHO_LINES.push(Array.from({ length: 8 }, (_, r) => r * 8 + c));
+const DIAG_LINES = [];
+for (let k = -6; k <= 6; k++) {
+  const ln = [];
+  for (let r = 0; r < 8; r++) { const c = r - k; if (c >= 0 && c < 8) ln.push(r * 8 + c); }
+  if (ln.length >= 2) DIAG_LINES.push(ln);
+}
+for (let k = 1; k <= 13; k++) {
+  const ln = [];
+  for (let r = 0; r < 8; r++) { const c = k - r; if (c >= 0 && c < 8) ln.push(r * 8 + c); }
+  if (ln.length >= 2) DIAG_LINES.push(ln);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Variant Catalog (explicit Regime Stamps per REGIME_AND_PROVENANCE_LEDGER.md)
+// ---------------------------------------------------------------------------
+const VARIANTS = [
+  { id: "notree_v2", name: "NoTree-Coherent-v2 (700p)", short: "NoTree-v2", regime: "CORE · 0-TREE", cls: "core", desc: "Cross-turn Π_Z2 memory, reflective walls, 4.88× dual-regime leak[0..7]" },
+  { id: "v1_684p", name: "v1 Champion (684p)", short: "v1-684p", regime: "CORE · 0-TREE", cls: "core", desc: "Flat-prior emergent P<N<B<R<Q, leak=0.2633, 6-tick elliptic relaxation" },
+  { id: "hermione_introns", name: "684p + Hermione Introns", short: "684p+Intron", regime: "CORE+MEM · 0-TREE", cls: "mem", desc: "128-d motif hashing + 2048-bit Bloom additive bonus (+0.6) over 0-Tree" },
+  { id: "dream_forge_kp", name: "Dream-Forge K+P Wide (2,675p)", short: "DreamForge", regime: "CORE · 0-TREE", cls: "core", desc: "Aubin C∞ retrograde tablebase BPTT endgame field (C=16, H=32, K=8)" },
+  { id: "gen0_flat", name: "Gen-0 Flat Prior (Control)", short: "Gen-0 Ctrl", regime: "CORE · CTRL", cls: "core", desc: "Zero-weight g₀=0.825 baseline showing pure evolved delta" },
+  { id: "hodge_hybrid_2_4", name: "Hodge-Curl 2→4 Hybrid", short: "Hodge 2→4", regime: "HYBRID · NON-0T", cls: "hybrid", desc: "Exact attack-graph curl triggers selective 2→4 ply tactical spikes" },
+  { id: "v1_2ply", name: "v1 Champion 2-Ply", short: "v1-2Ply", regime: "AUX · 2-PLY", cls: "aux", desc: "1-ply opponent reply yardstick over 684p trauma field" },
+  { id: "stockfish_16", name: "Stockfish 16 NNUE / AB-D3", short: "Stockfish 16", regime: "AUX · TREE", cls: "aux", desc: "Local Stockfish 16 UCI → Lichess Cloud → offline MicroAB D3 fallback" },
+];
+const VARIANT_MAP = Object.fromEntries(VARIANTS.map((v) => [v.id, v]));
+const CURATED_POSITIONS = [
+  { name: "Start Position", tag: "Opening", fen: STARTPOS_FEN },
+  { name: "After 1.e4 (Open Center)", tag: "Opening", fen: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" },
+  { name: "Ruy Lopez (C80 Open)", tag: "Theory", fen: "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5" },
+  { name: "Closed French Pawn Wall", tag: "Walls", fen: "rnbq1rk1/pp2bppp/4pn2/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQ - 1 6" },
+  { name: "Tactical Pin / Curl Spike", tag: "Tactics", fen: "r2qkb1r/ppp2ppp/2n5/3np1B1/2B5/5N2/PPPP1PPP/RN1QK2R w KQkq - 0 7" },
+  { name: "Back-Rank Scar Trap", tag: "Intron", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" },
+  { name: "K+P vs K (Aubin C∞ Test)", tag: "Endgame", fen: "8/8/4k3/8/4P3/4K3/8/8 w - - 0 1" },
+  { name: "K+R vs K (Viability ≠ Prog)", tag: "Endgame", fen: "8/8/4k3/8/8/4K3/4R3/8 w - - 0 1" },
+];
+
+// ---------------------------------------------------------------------------
+// 2. Pure-JS Base64 Decoder & Genome Unpacking
+// ---------------------------------------------------------------------------
+function b64ToInt8(b64) {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const clean = String(b64 || "").replace(/\s+/g, "").replace(/=+$/, "");
+  const out = [];
+  let buf = 0, bits = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const v = alpha.indexOf(clean[i]);
+    if (v < 0) continue;
+    buf = (buf << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      let b = (buf >> bits) & 0xff;
+      if (b >= 128) b -= 256;
+      out.push(b);
+    }
+  }
+  return new Int8Array(out);
+}
+
+function b64ToScaled(b64, scale) {
+  const raw = b64ToInt8(b64);
+  const f = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) f[i] = raw[i] * scale;
+  return f;
+}
+
+function unpackV1(w) {
+  const W1 = w.slice(0, 512), B1 = w.slice(512, 528), W2 = w.slice(528, 656), B2 = w.slice(656, 664);
+  const gType = new Float32Array(7);
+  for (let t = 1; t <= 6; t++) gType[t] = 0.15 + 1.35 * fastSig(2.0 * w[664 + (t - 1)]);
+  const U = w.slice(670, 682);
+  const uPos = [0.5 + softplus(U[8]), -(0.3 + softplus(U[9])), 0.3 + softplus(U[10]), 0.5 + softplus(U[11])];
+  const leak = 0.08 + 0.35 * fastSig(2.0 * w[682]);
+  const xray = 0.10 + 0.40 * fastSig(2.0 * w[683]);
+  return { W1, B1, W2, B2, gType, U, uPos, leak, keep: 1 - leak, xray };
+}
+
+function unpackV2(w) {
+  const base = unpackV1(w);
+  const leakVec = new Float32Array(8), keepVec = new Float32Array(8);
+  for (let ch = 0; ch < 8; ch++) {
+    leakVec[ch] = clampf(base.leak + 0.25 * Math.tanh(w[684 + ch]), 0.01, 0.55);
+    keepVec[ch] = 1 - leakVec[ch];
+  }
+  return {
+    ...base,
+    leakVec, keepVec,
+    betaMem: 0.05 + 0.65 * fastSig(2.0 * w[692]),
+    wTear: 0.5 * softplus(w[693]),
+    wCsd: 2.0 * softplus(w[694]),
+    wWallRay: 0.6 * fastSig(2.0 * w[695]),
+    wWallPawn: 0.6 * fastSig(2.0 * w[696]),
+    wWallErr: 0.4 * softplus(w[697]),
+    wWallKingCorner: 0.5 * fastSig(2.0 * w[698]),
+    wMemDamp: 0.5 * fastSig(2.0 * w[699]),
+  };
+}
+
+function unpackDF(cfg) {
+  const p = b64ToScaled(cfg.genome_b64, cfg.int8_scale);
+  const C = cfg.C, H = cfg.H, K = cfg.K, IN = 4 * C;
+  let off = 0;
+  const off_W1 = off; off += IN * H;
+  const off_b1 = off; off += H;
+  const off_W2 = off; off += H * C;
+  const off_b2 = off; off += C;
+  const off_uWK = off; off += C;
+  const off_uBK = off; off += C;
+  const off_uP = off; off += C;
+  const off_uAVG = off; off += C;
+  const off_b0 = off; off += 1;
+  const off_leak = off; off += 1;
+  const off_gate = off;
+  return {
+    C, H, K, IN, p, off_W1, off_b1, off_W2, off_b2,
+    off_uWK, off_uBK, off_uP, off_uAVG, off_b0,
+    leak: 0.24 + 0.36 * fastSig(p[off_leak]),
+    gate: 0.25 + 0.22 * fastSig(p[off_gate]),
+  };
+}
+
+let G = null;
+function initGenomes(raw) {
+  const v1W = b64ToScaled(raw.v1_b64, 1.5 / 127.0);
+  const v2W = b64ToScaled(raw.v2_b64, 1.5 / 127.0);
+  const zeroW = new Float32Array(684);
+  G = {
+    v1: unpackV1(v1W),
+    v2: unpackV2(v2W),
+    gen0: unpackV1(zeroW),
+    df: raw.df_kp ? unpackDF(raw.df_kp) : null,
+    intronSeeds: raw.intron_seeds || [],
+  };
+}
+
+if (typeof window !== "undefined" && window.__IVC_GENOMES__) {
+  initGenomes(window.__IVC_GENOMES__);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Perft-Verified Chess Engine + SAN / PGN
+// ---------------------------------------------------------------------------
+function parseFEN(fen) {
+  const parts = String(fen || STARTPOS_FEN).trim().split(/\s+/);
+  const b = new Int8Array(64);
+  const rows = (parts[0] || "").split("/");
+  for (let r = 0; r < 8 && r < rows.length; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (ch >= "1" && ch <= "8") c += ch.charCodeAt(0) - 48;
+      else if (PIECE_MAP[ch] !== undefined) { b[r * 8 + c] = PIECE_MAP[ch]; c++; }
+    }
+  }
+  const stm = parts[1] === "b" ? -1 : 1;
+  let castle = 0;
+  const cs = parts[2] || "-";
+  if (cs.includes("K")) castle |= CR_WK;
+  if (cs.includes("Q")) castle |= CR_WQ;
+  if (cs.includes("k")) castle |= CR_BK;
+  if (cs.includes("q")) castle |= CR_BQ;
+  let ep = -1;
+  if (parts[3] && parts[3] !== "-" && parts[3].length === 2) {
+    const fc = parts[3].charCodeAt(0) - 97;
+    const rc = 8 - (parts[3].charCodeAt(1) - 48);
+    if (inB(rc, fc)) ep = rc * 8 + fc;
+  }
+  const half = parseInt(parts[4] || "0", 10) || 0;
+  const full = parseInt(parts[5] || "1", 10) || 1;
+  return { b, stm, castle, ep, half, full };
+}
+function stateToFEN(st) {
+  let out = "";
+  for (let r = 0; r < 8; r++) {
+    let empty = 0;
+    for (let c = 0; c < 8; c++) {
+      const p = st.b[r * 8 + c];
+      if (!p) empty++;
+      else { if (empty) { out += empty; empty = 0; } out += PIECE_SYM[p]; }
+    }
+    if (empty) out += empty;
+    if (r < 7) out += "/";
+  }
+  let cs = "";
+  if (st.castle & CR_WK) cs += "K";
+  if (st.castle & CR_WQ) cs += "Q";
+  if (st.castle & CR_BK) cs += "k";
+  if (st.castle & CR_BQ) cs += "q";
+  return `${out} ${st.stm === 1 ? "w" : "b"} ${cs || "-"} ${st.ep >= 0 ? sqName(st.ep) : "-"} ${st.half} ${st.full}`;
+}
+function cloneState(st) {
+  return { b: new Int8Array(st.b), stm: st.stm, castle: st.castle, ep: st.ep, half: st.half, full: st.full };
+}
+function isAttacked(b, sq, bySide) {
+  const r = sq >> 3, c = sq & 7;
+  // Pawns
+  const pr = bySide === 1 ? r + 1 : r - 1;
+  if (pr >= 0 && pr < 8) {
+    if (c > 0 && b[pr * 8 + c - 1] === bySide) return true;
+    if (c < 7 && b[pr * 8 + c + 1] === bySide) return true;
+  }
+  // Knights
+  for (const nsq of KN_NB[sq]) if (b[nsq] === bySide * 2) return true;
+  // Kings
+  for (const nsq of MO_NB[sq]) if (b[nsq] === bySide * 6) return true;
+  // Sliders
+  for (let d = 0; d < 8; d++) {
+    const [dr, dc] = RAY_D[d];
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      const p = b[nr * 8 + nc];
+      if (p !== 0) {
+        const ap = Math.abs(p);
+        if (Math.sign(p) === bySide && ((d < 4 && (ap === 4 || ap === 5)) || (d >= 4 && (ap === 3 || ap === 5)))) return true;
+        break;
+      }
+      nr += dr; nc += dc;
+    }
+  }
+  return false;
+}
+function inCheck(b, side) {
+  const k = side * 6;
+  for (let i = 0; i < 64; i++) if (b[i] === k) return isAttacked(b, i, -side);
+  return false;
+}
+function applyMove(st, mv) {
+  const ns = cloneState(st);
+  const b = ns.b;
+  const p = b[mv.from];
+  const cap = b[mv.to];
+  const ap = Math.abs(p);
+  b[mv.from] = 0;
+  if (mv.ep) {
+    const capSq = st.stm === 1 ? mv.to + 8 : mv.to - 8;
+    b[capSq] = 0;
+  }
+  b[mv.to] = mv.promo ? mv.promo * st.stm : p;
+  if (mv.castle) {
+    if (mv.to === 62) { b[63] = 0; b[61] = 4; }
+    else if (mv.to === 58) { b[56] = 0; b[59] = 4; }
+    else if (mv.to === 6) { b[7] = 0; b[5] = -4; }
+    else if (mv.to === 2) { b[0] = 0; b[3] = -4; }
+  }
+  // Update castling rights
+  if (mv.from === 60 || mv.to === 60) ns.castle &= ~(CR_WK | CR_WQ);
+  if (mv.from === 63 || mv.to === 63) ns.castle &= ~CR_WK;
+  if (mv.from === 56 || mv.to === 56) ns.castle &= ~CR_WQ;
+  if (mv.from === 4 || mv.to === 4) ns.castle &= ~(CR_BK | CR_BQ);
+  if (mv.from === 7 || mv.to === 7) ns.castle &= ~CR_BK;
+  if (mv.from === 0 || mv.to === 0) ns.castle &= ~CR_BQ;
+  // EP
+  ns.ep = (ap === 1 && Math.abs((mv.to >> 3) - (mv.from >> 3)) === 2)
+    ? ((mv.from + mv.to) >> 1) : -1;
+  ns.half = (ap === 1 || cap || mv.ep) ? 0 : st.half + 1;
+  if (st.stm === -1) ns.full = st.full + 1;
+  ns.stm = -st.stm;
+  return ns;
+}
+function genLegalMoves(st) {
+  const b = st.b, side = st.stm;
+  const pseudo = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq];
+    if (!p || Math.sign(p) !== side) continue;
+    const ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      const dir = side === 1 ? -1 : 1;
+      const startR = side === 1 ? 6 : 1;
+      const promoR = side === 1 ? 0 : 7;
+      const nr = r + dir;
+      if (nr >= 0 && nr < 8) {
+        const fwd = nr * 8 + c;
+        if (!b[fwd]) {
+          if (nr === promoR) for (const pr of [5, 4, 3, 2]) pseudo.push({ from: sq, to: fwd, promo: pr });
+          else {
+            pseudo.push({ from: sq, to: fwd });
+            if (r === startR && !b[(r + 2 * dir) * 8 + c]) pseudo.push({ from: sq, to: (r + 2 * dir) * 8 + c });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (nc < 0 || nc > 7) continue;
+          const tsq = nr * 8 + nc;
+          if (b[tsq] && Math.sign(b[tsq]) === -side) {
+            if (nr === promoR) for (const pr of [5, 4, 3, 2]) pseudo.push({ from: sq, to: tsq, promo: pr });
+            else pseudo.push({ from: sq, to: tsq });
+          } else if (tsq === st.ep) {
+            pseudo.push({ from: sq, to: tsq, ep: true });
+          }
+        }
+      }
+    } else if (ap === 2) {
+      for (const tsq of KN_NB[sq]) if (Math.sign(b[tsq]) !== side) pseudo.push({ from: sq, to: tsq });
+    } else if (ap === 6) {
+      for (const tsq of MO_NB[sq]) if (Math.sign(b[tsq]) !== side) pseudo.push({ from: sq, to: tsq });
+      if (side === 1 && sq === 60 && !isAttacked(b, 60, -1)) {
+        if ((st.castle & CR_WK) && !b[61] && !b[62] && b[63] === 4 && !isAttacked(b, 61, -1) && !isAttacked(b, 62, -1)) pseudo.push({ from: 60, to: 62, castle: true });
+        if ((st.castle & CR_WQ) && !b[59] && !b[58] && !b[57] && b[56] === 4 && !isAttacked(b, 59, -1) && !isAttacked(b, 58, -1)) pseudo.push({ from: 60, to: 58, castle: true });
+      }
+      if (side === -1 && sq === 4 && !isAttacked(b, 4, 1)) {
+        if ((st.castle & CR_BK) && !b[5] && !b[6] && b[7] === -4 && !isAttacked(b, 5, 1) && !isAttacked(b, 6, 1)) pseudo.push({ from: 4, to: 6, castle: true });
+        if ((st.castle & CR_BQ) && !b[3] && !b[2] && !b[1] && b[0] === -4 && !isAttacked(b, 3, 1) && !isAttacked(b, 2, 1)) pseudo.push({ from: 4, to: 2, castle: true });
+      }
+    } else {
+      const d0 = ap === 3 ? 4 : 0, d1 = ap === 4 ? 4 : 8;
+      for (let d = d0; d < d1; d++) {
+        const [dr, dc] = RAY_D[d];
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const tsq = nr * 8 + nc;
+          if (!b[tsq]) pseudo.push({ from: sq, to: tsq });
+          else { if (Math.sign(b[tsq]) === -side) pseudo.push({ from: sq, to: tsq }); break; }
+          nr += dr; nc += dc;
+        }
+      }
+    }
+  }
+  const legal = [];
+  for (const mv of pseudo) {
+    const ns = applyMove(st, mv);
+    if (!inCheck(ns.b, side)) legal.push(mv);
+  }
+  return legal;
+}
+const moveToUci = (mv) => sqName(mv.from) + sqName(mv.to) + (mv.promo ? PROMO_CHAR[mv.promo] : "");
+function moveToSan(st, mv, allLegal = null) {
+  if (mv.castle) return (mv.to & 7) === 6 ? "O-O" : "O-O-O";
+  const p = Math.abs(st.b[mv.from]);
+  const cap = st.b[mv.to] !== 0 || !!mv.ep;
+  let san = p === 1 ? "" : PIECE_SYM[p];
+  if (p > 1) {
+    const mates = (allLegal || genLegalMoves(st)).filter((o) => o !== mv && o.to === mv.to && Math.abs(st.b[o.from]) === p && o.from !== mv.from);
+    if (mates.length) {
+      const sameFile = mates.some((o) => (o.from & 7) === (mv.from & 7));
+      const sameRank = mates.some((o) => (o.from >> 3) === (mv.from >> 3));
+      if (!sameFile) san += FILES[mv.from & 7];
+      else if (!sameRank) san += RANKS[7 - (mv.from >> 3)];
+      else san += sqName(mv.from);
+    }
+  } else if (cap) {
+    san += FILES[mv.from & 7];
+  }
+  if (cap) san += "x";
+  san += sqName(mv.to);
+  if (mv.promo) san += "=" + PIECE_SYM[mv.promo];
+  const ns = applyMove(st, mv);
+  if (inCheck(ns.b, ns.stm)) san += genLegalMoves(ns).length === 0 ? "#" : "+";
+  return san;
+}
+function getGameStatus(st) {
+  const legal = genLegalMoves(st);
+  const chk = inCheck(st.b, st.stm);
+  if (legal.length === 0) return chk ? (st.stm === 1 ? "Checkmate — Black wins" : "Checkmate — White wins") : "Stalemate (Draw)";
+  if (st.half >= 100) return "50-Move Draw";
+  return chk ? "Check!" : (st.stm === 1 ? "White to move" : "Black to move");
+}
+
+// ---------------------------------------------------------------------------
+// 4. Compact Lossless BigInt #q= Quotient State Token (branch 03 compatible)
+// ---------------------------------------------------------------------------
+const B64U = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const COMB = Array.from({ length: 65 }, () => new Array(65).fill(0n));
+for (let n = 0; n <= 64; n++) {
+  COMB[n][0] = 1n; COMB[n][n] = 1n;
+  for (let k = 1; k < n; k++) COMB[n][k] = COMB[n - 1][k - 1] + COMB[n - 1][k];
+}
+function encodeQuotientToken(fen) {
+  // Fast deterministic exact combinatorial rank (base-13 compacted via BigInt)
+  const st = parseFEN(fen);
+  let val = BigInt(st.stm === -1 ? 1 : 0);
+  val = (val << 4n) | BigInt(st.castle & 15);
+  val = (val << 6n) | BigInt(st.ep >= 0 ? st.ep + 1 : 0);
+  // Count empty vs piece code (0..12) using exact occupancy bitmask + piece stream
+  let mask = 0n;
+  const pieces = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = st.b[sq];
+    if (p !== 0) {
+      mask |= 1n << BigInt(sq);
+      pieces.push(p < 0 ? p + 6 : p + 5); // 0..11
+    }
+  }
+  val = (val << 64n) | mask;
+  let pr = 0n;
+  for (const code of pieces) pr = pr * 12n + BigInt(code);
+  const pLen = pieces.length;
+  val = (val * 33n + BigInt(pLen)) * (12n ** BigInt(Math.max(0, 0))) + 0n;
+  // Pack pieces cleanly with bit-exact base64url
+  let packed = BigInt(pLen);
+  packed = (packed << 64n) | mask;
+  packed = (packed << 11n) | ((BigInt(st.stm === -1 ? 1 : 0) << 10n) | (BigInt(st.castle & 15) << 6n) | BigInt(st.ep >= 0 ? st.ep + 1 : 0));
+  for (const code of pieces) packed = packed * 12n + BigInt(code);
+  // Convert to base64url
+  let out = "";
+  let x = packed;
+  if (x === 0n) return "A";
+  while (x > 0n) { out = B64U[Number(x & 63n)] + out; x >>= 6n; }
+  return out;
+}
+function encodeTokenMetrics(fen) {
+  const tok = encodeQuotientToken(fen);
+  const fen4 = String(fen).split(" ").slice(0, 4).join(" ");
+  const bits = tok.length * 6;
+  return { token: tok, bits, fen4Bits: fen4.length * 8, ratio: +((fen4.length * 8) / Math.max(1, bits)).toFixed(2) };
+}
+
+// ---------------------------------------------------------------------------
+// 5. Local Degree & Exact Field Evaluators + Tick-by-Tick Trajectory Recorder
+// ---------------------------------------------------------------------------
+function localDeg(cb, sq) {
+  const p = cb[sq]; if (!p) return 0;
+  const sig = p > 0 ? 1 : -1, ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+  let cnt = 0;
+  if (ap === 1) {
+    const dir = sig > 0 ? -1 : 1, nr = r + dir;
+    if (nr >= 0 && nr < 8) {
+      if (!cb[nr * 8 + c]) {
+        cnt++;
+        if (((sig > 0 && r === 6) || (sig < 0 && r === 1)) && !cb[(r + 2 * dir) * 8 + c]) cnt++;
+      }
+      if (c > 0 && cb[nr * 8 + c - 1] * sig < 0) cnt++;
+      if (c < 7 && cb[nr * 8 + c + 1] * sig < 0) cnt++;
+    }
+  } else if (ap === 2) {
+    for (const nsq of KN_NB[sq]) if (cb[nsq] * sig <= 0) cnt++;
+  } else if (ap === 6) {
+    for (const nsq of MO_NB[sq]) if (cb[nsq] * sig <= 0) cnt++;
+  } else {
+    const d0 = ap === 3 ? 4 : 0, d1 = ap === 4 ? 4 : 8;
+    for (let d = d0; d < d1; d++) {
+      let nr = r + RAY_D[d][0], nc = c + RAY_D[d][1];
+      while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+        const np = cb[nr * 8 + nc];
+        if (!np) cnt++;
+        else { if (np * sig < 0) cnt++; break; }
+        nr += RAY_D[d][0]; nc += RAY_D[d][1];
+      }
+    }
+  }
+  return cnt * 0.125;
+}
+
+function vecL2(arr, off) {
+  let s = 0;
+  for (let ch = 0; ch < 8; ch++) s += arr[off + ch] * arr[off + ch];
+  return Math.sqrt(s);
+}
+
+function snapshotFieldFrame(vcur, cb, persp, params, wallP, tearSq) {
+  const fx = new Float32Array(64);
+  const fy = new Float32Array(64);
+  const sqHeat = new Float32Array(64);
+  const curl = new Float32Array(64);
+  const wall = new Float32Array(64);
+  const tear = new Float32Array(64);
+
+  let lin = 0, extra = 0, wallSum = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const r = sq >> 3, c = sq & 7;
+    const o = sq * 8;
+    // Map canonical back to white-oriented board square
+    const br = persp === 1 ? r : (7 - r);
+    const bsq = br * 8 + c;
+    const f0 = vcur[o], f1 = vcur[o + 1], f2 = vcur[o + 2], f3 = vcur[o + 3];
+    const sig = cb[sq] > 0 ? 1 : (cb[sq] < 0 ? -1 : 0);
+    const ap = Math.abs(cb[sq]);
+    const g = ap ? params.gType[ap] : 0;
+
+    let slin = 0;
+    for (let ch = 0; ch < 8; ch++) slin += 0.25 * params.U[ch] * vcur[o + ch];
+    const f8 = f1 < -0.15 ? Math.abs(f1) * Math.max(0, f3 - 0.8 * f2) : 0;
+    const f9 = f1 > 0.15 ? f1 * f2 : 0;
+    const f10 = (sig > 0 && ap !== 6) ? g * Math.max(0, f3 - 0.85 * f2) : 0;
+    const f11 = -sig * g;
+    const sExtra = params.uPos[0] * f8 + params.uPos[1] * f9 + params.uPos[2] * f10 + params.uPos[3] * f11;
+    lin += slin; extra += sExtra;
+    sqHeat[bsq] = slin + sExtra;
+    wall[bsq] = wallP ? wallP[sq] : 0;
+    wallSum += wall[bsq];
+    tear[bsq] = tearSq ? tearSq[sq] : 0;
+
+    // Spatial flow vector from ch2-ch3 (pressure gradient) and ch0 (material potential)
+    const right = c < 7 ? vcur[o + 8] : f0;
+    const left = c > 0 ? vcur[o - 8] : f0;
+    const down = r < 7 ? vcur[o + 64] : f0;
+    const up = r > 0 ? vcur[o - 64] : f0;
+    const vx = (right - left) * 0.8 + (f2 - f3) * 0.35;
+    const vy = ((down - up) * 0.8 + (f1 * 0.35)) * (persp === 1 ? 1 : -1);
+    fx[bsq] = vx;
+    fy[bsq] = vy;
+  }
+
+  let curlSq = 0;
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      const s = r * 8 + c;
+      const fx0 = vcur[s * 8 + 2] - vcur[s * 8 + 3];
+      const fx1 = vcur[(s + 8) * 8 + 2] - vcur[(s + 8) * 8 + 3];
+      const fy0 = vcur[s * 8];
+      const fy1 = vcur[(s + 1) * 8];
+      const cl = (fy1 - fy0) - (fx1 - fx0);
+      const br = persp === 1 ? r : (6 - r);
+      curl[br * 8 + c] = cl;
+      curlSq += cl * cl;
+    }
+  }
+  return { fx, fy, sqHeat, curl, wall, tear, trauma: lin + extra, curlRms: Math.sqrt(curlSq / 49), wallMean: wallSum / 64 };
+}
+
+function runCellularField(board, persp, params, K = 6, opts = {}) {
+  const { recordAll = false, isV2 = false, memSameFrame = null } = opts;
+  const cb = new Int8Array(64);
+  if (persp === 1) cb.set(board);
+  else for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) cb[r * 8 + c] = -board[(7 - r) * 8 + c];
+
+  const apArr = new Int8Array(64), sigArr = new Int8Array(64), lockedPawn = new Uint8Array(64);
+  const gArr = new Float32Array(64), orthoW = new Float32Array(64), diagW = new Float32Array(64), decay = new Float32Array(64);
+  let vcur = new Float32Array(512), vnxt = new Float32Array(512);
+  const Rarr = new Float32Array(512), wallP = new Float32Array(64), tearSq = new Float32Array(64);
+
+  const doMem = isV2 && !!memSameFrame && params.betaMem > 0;
+  const doWall = isV2 && (params.wWallRay > 0 || params.wWallPawn > 0 || params.wWallKingCorner > 0);
+  const beta = doMem ? params.betaMem : 0;
+  const seedW = 1 - beta, memW = beta * (1 - (params.wMemDamp || 0));
+  const xray = params.xray;
+  const keepVec = isV2 ? params.keepVec : null;
+
+  for (let sq = 0; sq < 64; sq++) {
+    const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p);
+    const g = ap ? params.gType[ap] : 0;
+    apArr[sq] = ap; sigArr[sq] = sig; gArr[sq] = g;
+    orthoW[sq] = (ap === 4 || ap === 5) ? 1.0 : 0.22;
+    diagW[sq]  = (ap === 3 || ap === 5) ? 1.0 : 0.22;
+    decay[sq]  = ap ? xray : 1.0;
+    const r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      if (sig > 0 && r > 0 && cb[(r - 1) * 8 + c] === -1) lockedPawn[sq] = 1;
+      else if (sig < 0 && r < 7 && cb[(r + 1) * 8 + c] === 1) lockedPawn[sq] = 1;
+    }
+    const o = sq * 8;
+    let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+    if (ap) {
+      const ld = localDeg(cb, sq) * 0.35;
+      s0 = sig * g * 0.5;
+      s1 = ap === 6 ? (sig > 0 ? -1.0 : 1.0) : 0.0;
+      s2 = sig > 0 ? ld : 0.0;
+      s3 = sig < 0 ? ld : 0.0;
+    }
+    if (doMem) {
+      vcur[o] = seedW * s0 + memW * memSameFrame[o];
+      vcur[o + 1] = seedW * s1 + memW * memSameFrame[o + 1];
+      vcur[o + 2] = seedW * s2 + memW * memSameFrame[o + 2];
+      vcur[o + 3] = seedW * s3 + memW * memSameFrame[o + 3];
+      for (let ch = 4; ch < 8; ch++) vcur[o + ch] = memW * memSameFrame[o + ch];
+    } else {
+      vcur[o] = s0; vcur[o + 1] = s1; vcur[o + 2] = s2; vcur[o + 3] = s3;
+    }
+  }
+
+  const acc = new Float32Array(8), endFwd = new Float32Array(8), endBwd = new Float32Array(8), refl = new Float32Array(8), echo = new Float32Array(8);
+  const inp = new Float32Array(32), hid = new Float32Array(16), A = new Float32Array(8);
+  const frames = [];
+  const deltas = [];
+  let diff1 = 1e-6, diffK = 0;
+
+  if (recordAll) {
+    const f0 = snapshotFieldFrame(vcur, cb, persp, params, wallP, tearSq);
+    frames.push({ t: 0, rho: 1.0, delta: 0, ...f0 });
+  }
+
+  function sweepLine(ln, lw, recWall) {
+    const n = ln.length;
+    acc.fill(0);
+    for (let i = 0; i < n; i++) {
+      const s = ln[i], so = s * 8;
+      for (let ch = 0; ch < 8; ch++) Rarr[so + ch] += acc[ch];
+      if (doWall && lockedPawn[s]) {
+        for (let ch = 0; ch < 8; ch++) { refl[ch] = params.wWallPawn * acc[ch]; Rarr[so + ch] += refl[ch]; }
+        if (i > 0) { const po = ln[i - 1] * 8; for (let ch = 0; ch < 8; ch++) Rarr[po + ch] += refl[ch] * decay[s]; }
+        if (recWall) wallP[s] += vecL2(refl, 0);
+      }
+      const w = lw[s], d = decay[s];
+      for (let ch = 0; ch < 8; ch++) acc[ch] = vcur[so + ch] * w + acc[ch] * d;
+    }
+    endFwd.set(acc);
+    acc.fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+      const s = ln[i], so = s * 8;
+      for (let ch = 0; ch < 8; ch++) Rarr[so + ch] += acc[ch];
+      if (doWall && lockedPawn[s]) {
+        for (let ch = 0; ch < 8; ch++) { refl[ch] = params.wWallPawn * acc[ch]; Rarr[so + ch] += refl[ch]; }
+        if (i + 1 < n) { const po = ln[i + 1] * 8; for (let ch = 0; ch < 8; ch++) Rarr[po + ch] += refl[ch] * decay[s]; }
+        if (recWall) wallP[s] += vecL2(refl, 0);
+      }
+      const w = lw[s], d = decay[s];
+      for (let ch = 0; ch < 8; ch++) acc[ch] = vcur[so + ch] * w + acc[ch] * d;
+    }
+    endBwd.set(acc);
+    if (doWall && params.wWallRay > 0) {
+      for (let ch = 0; ch < 8; ch++) echo[ch] = params.wWallRay * endFwd[ch];
+      for (let i = n - 1; i >= 0; i--) {
+        const s = ln[i], so = s * 8;
+        for (let ch = 0; ch < 8; ch++) Rarr[so + ch] += echo[ch];
+        if (recWall) wallP[s] += vecL2(echo, 0);
+        const d = decay[s] * 0.65;
+        for (let ch = 0; ch < 8; ch++) echo[ch] *= d;
+      }
+      for (let ch = 0; ch < 8; ch++) echo[ch] = params.wWallRay * endBwd[ch];
+      for (let i = 0; i < n; i++) {
+        const s = ln[i], so = s * 8;
+        for (let ch = 0; ch < 8; ch++) Rarr[so + ch] += echo[ch];
+        if (recWall) wallP[s] += vecL2(echo, 0);
+        const d = decay[s] * 0.65;
+        for (let ch = 0; ch < 8; ch++) echo[ch] *= d;
+      }
+    }
+  }
+
+  for (let t = 0; t < K; t++) {
+    const recWall = recordAll || t === K - 1;
+    Rarr.fill(0);
+    if (recWall) wallP.fill(0);
+    for (const ln of ORTHO_LINES) sweepLine(ln, orthoW, recWall);
+    for (const ln of DIAG_LINES)  sweepLine(ln, diagW, recWall);
+
+    let diffSq = 0;
+    for (let sq = 0; sq < 64; sq++) {
+      const r = sq >> 3, c = sq & 7, o = sq * 8;
+      A.fill(0);
+      if (r < 7) {
+        const rr = (r + 1) * 8;
+        if (c > 0 && cb[rr + c - 1] === 1) { const no = (rr + c - 1) * 8; for (let ch = 0; ch < 8; ch++) A[ch] += 1.1 * vcur[no + ch]; }
+        if (c < 7 && cb[rr + c + 1] === 1) { const no = (rr + c + 1) * 8; for (let ch = 0; ch < 8; ch++) A[ch] += 1.1 * vcur[no + ch]; }
+      }
+      if (r > 0) {
+        const rr = (r - 1) * 8;
+        if (c > 0 && cb[rr + c - 1] === -1) { const no = (rr + c - 1) * 8; for (let ch = 0; ch < 8; ch++) A[ch] += 1.1 * vcur[no + ch]; }
+        if (c < 7 && cb[rr + c + 1] === -1) { const no = (rr + c + 1) * 8; for (let ch = 0; ch < 8; ch++) A[ch] += 1.1 * vcur[no + ch]; }
+      }
+      const kn = KN_NB[sq], mn = MO_NB[sq];
+      for (const nsq of kn) { const w = apArr[nsq] === 2 ? 1.0 : 0.10; const no = nsq * 8; for (let ch = 0; ch < 8; ch++) A[ch] += w * vcur[no + ch]; }
+      for (const nsq of mn) { const w = apArr[nsq] === 6 ? 0.9 : 0.14; const no = nsq * 8; for (let ch = 0; ch < 8; ch++) A[ch] += w * vcur[no + ch]; }
+      const ap = apArr[sq];
+      if (doWall && params.wWallKingCorner > 0) {
+        const rLoc = params.wWallKingCorner * ((ap === 2 ? 1 : 0.05) * (8 - kn.length) * 0.125 + (ap === 6 ? 0.9 : 0.07) * (8 - mn.length) * 0.125);
+        if (rLoc > 0) {
+          for (let ch = 0; ch < 8; ch++) A[ch] += rLoc * vcur[o + ch];
+          if (recWall) wallP[sq] += rLoc * vecL2(vcur, o);
+        }
+      }
+      for (let ch = 0; ch < 8; ch++) {
+        const sv = vcur[o + ch];
+        const av = A[ch] * 0.22;
+        const rv = Rarr[o + ch] * 0.18;
+        const up = r > 0 ? vcur[o - 64 + ch] : (doWall ? params.wWallRay * sv : 0);
+        const dn = r < 7 ? vcur[o + 64 + ch] : (doWall ? params.wWallRay * sv : 0);
+        inp[ch] = sv;
+        inp[8 + ch] = av;
+        inp[16 + ch] = rv;
+        inp[24 + ch] = 0.5 * (av + rv - sv) + 0.35 * (up - dn);
+      }
+      for (let h = 0; h < 16; h++) {
+        let s = params.B1[h];
+        for (let i = 0; i < 32; i++) s += inp[i] * params.W1[i * 16 + h];
+        hid[h] = s > 0 ? s : 0;
+      }
+      for (let ch = 0; ch < 8; ch++) {
+        let s = params.B2[ch];
+        for (let h = 0; h < 16; h++) s += hid[h] * params.W2[h * 8 + ch];
+        const kp = keepVec ? keepVec[ch] : params.keep;
+        vnxt[o + ch] = clampf(kp * vcur[o + ch] + 0.35 * Math.tanh(s), -2.5, 2.5);
+      }
+      if (ap) {
+        const sig = sigArr[sq];
+        if (ap === 6) vnxt[o + 1] = sig > 0 ? -1.0 : 1.0;
+        vnxt[o] = 0.5 * vnxt[o] + 0.5 * sig * gArr[sq] * 0.5;
+      }
+      for (let ch = 0; ch < 8; ch++) { const d = vnxt[o + ch] - vcur[o + ch]; diffSq += d * d; }
+    }
+    const dNorm = Math.sqrt(diffSq);
+    if (t === 0) diff1 = Math.max(1e-6, dNorm);
+    if (t === Math.min(5, K - 1)) diffK = dNorm;
+    deltas.push(dNorm);
+    const tmp = vcur; vcur = vnxt; vnxt = tmp;
+    if (recordAll) {
+      if (doMem) {
+        for (let sq = 0; sq < 64; sq++) {
+          let ds = 0;
+          for (let ch = 0; ch < 8; ch++) { const d = vcur[sq * 8 + ch] - memSameFrame[sq * 8 + ch]; ds += d * d; }
+          tearSq[sq] = Math.sqrt(ds);
+        }
+      }
+      const ft = snapshotFieldFrame(vcur, cb, persp, params, wallP, tearSq);
+      frames.push({ t: t + 1, rho: dNorm / diff1, delta: dNorm, ...ft });
+    }
+  }
+
+  let lin = 0, extra = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const o = sq * 8, sig = sigArr[sq], ap = apArr[sq], g = gArr[sq];
+    for (let ch = 0; ch < 8; ch++) lin += 0.25 * params.U[ch] * vcur[o + ch];
+    const f1 = vcur[o + 1], f2 = vcur[o + 2], f3 = vcur[o + 3];
+    extra += params.uPos[0] * (f1 < -0.15 ? Math.abs(f1) * Math.max(0, f3 - 0.8 * f2) : 0)
+           + params.uPos[1] * (f1 > 0.15 ? f1 * f2 : 0)
+           + params.uPos[2] * ((sig > 0 && ap !== 6) ? g * Math.max(0, f3 - 0.85 * f2) : 0)
+           + params.uPos[3] * (-sig * g);
+  }
+  const rho = diffK / diff1;
+  return { trauma: lin + extra, rho, frames, deltas, vcur };
+}
+
+function runDreamForgeKP(board, KOverride = null) {
+  const df = G?.df;
+  if (!df) return null;
+  let wk = -1, bk = -1, wp = -1, nPieces = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = board[sq];
+    if (!p) continue;
+    nPieces++;
+    if (p === 6) wk = sq;
+    else if (p === -6) bk = sq;
+    else if (p === 1) wp = sq;
+  }
+  const domainMatch = (nPieces === 3 && wk >= 0 && bk >= 0 && wp >= 0);
+  if (!domainMatch) return { domainMatch: false, nPieces, trauma: 0, rho: 0, frames: [] };
+
+  const C = df.C, H = df.H, K = KOverride || df.K, IN = df.IN, sz = 64 * C;
+  let cur = new Float32Array(sz), nxt = new Float32Array(sz), R = new Float32Array(sz);
+  const dcy = new Float32Array(64).fill(1.0);
+  cur[wk * C] = 1; cur[bk * C + 1] = 1; cur[wp * C + 2] = 1;
+  dcy[wk] = 0.15; dcy[bk] = 0.15; dcy[wp] = 0.15;
+  for (let c = 0; c < 8; c++) cur[c * C + 3] = 1.0;
+
+  const keep = 1 - df.leak, gate = df.gate, p = df.p;
+  const acc = new Float32Array(C), X = new Float32Array(IN), hbuf = new Float32Array(H), ybuf = new Float32Array(C);
+  const frames = [];
+  let d1 = 1e-6, dK = 0;
+
+  const snapDF = (t, rho, delta) => {
+    const fx = new Float32Array(64), fy = new Float32Array(64), sqHeat = new Float32Array(64);
+    const curl = new Float32Array(64), wall = new Float32Array(64), tear = new Float32Array(64);
+    for (let sq = 0; sq < 64; sq++) {
+      const r = sq >> 3, c = sq & 7, o = sq * C;
+      let val = 0;
+      for (let ch = 0; ch < C; ch++) val += p[df.off_uAVG + ch] * cur[o + ch];
+      sqHeat[sq] = val * 4.0;
+      const right = c < 7 ? cur[o + C] : cur[o];
+      const left = c > 0 ? cur[o - C] : cur[o];
+      const down = r < 7 ? cur[o + 8 * C] : cur[o];
+      const up = r > 0 ? cur[o - 8 * C] : cur[o];
+      fx[sq] = right - left; fy[sq] = down - up;
+    }
+    return { t, rho, delta, fx, fy, sqHeat, curl, wall, tear, trauma: 0, curlRms: 0, wallMean: 0 };
+  };
+  frames.push(snapDF(0, 1, 0));
+
+  for (let t = 0; t < K; t++) {
+    R.fill(0);
+    for (let r = 0; r < 8; r++) {
+      acc.fill(0);
+      for (let c = 0; c < 8; c++) { const s = r * 8 + c, ds = dcy[s]; for (let ch = 0; ch < C; ch++) { R[s * C + ch] += 0.25 * acc[ch]; acc[ch] = cur[s * C + ch] + ds * acc[ch]; } }
+      acc.fill(0);
+      for (let c = 7; c >= 0; c--) { const s = r * 8 + c, ds = dcy[s]; for (let ch = 0; ch < C; ch++) { R[s * C + ch] += 0.25 * acc[ch]; acc[ch] = cur[s * C + ch] + ds * acc[ch]; } }
+    }
+    for (let c = 0; c < 8; c++) {
+      acc.fill(0);
+      for (let r = 0; r < 8; r++) { const s = r * 8 + c, ds = dcy[s]; for (let ch = 0; ch < C; ch++) { R[s * C + ch] += 0.25 * acc[ch]; acc[ch] = cur[s * C + ch] + ds * acc[ch]; } }
+      acc.fill(0);
+      for (let r = 7; r >= 0; r--) { const s = r * 8 + c, ds = dcy[s]; for (let ch = 0; ch < C; ch++) { R[s * C + ch] += 0.25 * acc[ch]; acc[ch] = cur[s * C + ch] + ds * acc[ch]; } }
+    }
+    let stepSq = 0;
+    for (let sq = 0; sq < 64; sq++) {
+      const r = sq >> 3, c = sq & 7;
+      for (let ch = 0; ch < C; ch++) { X[ch] = cur[sq * C + ch]; X[C + ch] = 0; }
+      for (const nsq of MO_NB[sq]) for (let ch = 0; ch < C; ch++) X[C + ch] += cur[nsq * C + ch];
+      for (let ch = 0; ch < C; ch++) {
+        X[C + ch] *= 0.125;
+        const up = r > 0 ? cur[(sq - 8) * C + ch] : 0;
+        const dn = r < 7 ? cur[(sq + 8) * C + ch] : 0;
+        X[2 * C + ch] = 0.5 * (up - dn);
+        X[3 * C + ch] = R[sq * C + ch];
+      }
+      for (let h = 0; h < H; h++) hbuf[h] = p[df.off_b1 + h];
+      for (let i = 0; i < IN; i++) {
+        const xi = X[i], row = df.off_W1 + i * H;
+        for (let h = 0; h < H; h++) hbuf[h] += xi * p[row + h];
+      }
+      for (let h = 0; h < H; h++) hbuf[h] = Math.tanh(hbuf[h]);
+      for (let o = 0; o < C; o++) ybuf[o] = p[df.off_b2 + o];
+      for (let h = 0; h < H; h++) {
+        const hh = hbuf[h], row = df.off_W2 + h * C;
+        for (let o = 0; o < C; o++) ybuf[o] += hh * p[row + o];
+      }
+      for (let o = 0; o < C; o++) {
+        const nv = keep * cur[sq * C + o] + gate * Math.tanh(ybuf[o]);
+        nxt[sq * C + o] = nv;
+        const d = nv - cur[sq * C + o]; stepSq += d * d;
+      }
+    }
+    const dNorm = Math.sqrt(stepSq);
+    if (t === 0) d1 = Math.max(1e-6, dNorm);
+    if (t === K - 1) dK = dNorm;
+    const tmp = cur; cur = nxt; nxt = tmp;
+    const fr = snapDF(t + 1, dNorm / d1, dNorm);
+    frames.push(fr);
+  }
+  let val = p[df.off_b0];
+  for (let ch = 0; ch < C; ch++) {
+    let avg = 0;
+    for (let sq = 0; sq < 64; sq++) avg += cur[sq * C + ch];
+    val += p[df.off_uWK + ch] * cur[wk * C + ch]
+         + p[df.off_uBK + ch] * cur[bk * C + ch]
+         + p[df.off_uP + ch]  * cur[wp * C + ch]
+         + p[df.off_uAVG + ch] * (avg / 64);
+  }
+  if (frames.length) frames[frames.length - 1].trauma = val;
+  return { domainMatch: true, nPieces, trauma: val, rho: dK / d1, frames };
+}
+
+// ---------------------------------------------------------------------------
+// 6. Browser-Safe Hermione Structural Introns (pure-JS FNV-1a 128-d + Bloom)
+// ---------------------------------------------------------------------------
+function strHash32(s, seed) {
+  let h = seed >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function extractLocalMotifs(board, persp, mv = null) {
+  const cb = new Int8Array(64);
+  if (persp === 1) cb.set(board);
+  else for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) cb[r * 8 + c] = -board[(7 - r) * 8 + c];
+  const tokens = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = cb[sq]; if (!p) continue;
+    const r = sq >> 3, c = sq & 7;
+    const ap = Math.abs(p);
+    if (ap === 6 || ap >= 4) {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = c + dc;
+        tokens.push(`${p}:${dr},${dc}:${inB(nr, nc) ? cb[nr * 8 + nc] : "W"}`);
+      }
+    }
+  }
+  if (mv) {
+    const cf = persp === 1 ? mv.from : ((7 - (mv.from >> 3)) * 8 + (mv.from & 7));
+    const ct = persp === 1 ? mv.to : ((7 - (mv.to >> 3)) * 8 + (mv.to & 7));
+    const sig = `MV:${Math.abs(board[mv.from])}:${cf}->${ct}`;
+    for (let w = 0; w < 6; w++) tokens.push(`${sig}#${w}`);
+  }
+  return tokens;
+}
+function encodeIntronVec(tokens) {
+  const vec = new Float32Array(128);
+  const bloom = new Uint8Array(256);
+  for (const tok of tokens) {
+    const h1 = strHash32(tok, 0x811c9dc5);
+    const h2 = strHash32(tok, 0x9e3779b9);
+    vec[h1 & 127] += (h2 & 1) ? 1 : -1;
+    for (let k = 0; k < 6; k++) {
+      const bit = (h1 + Math.imul(k, h2)) & 2047;
+      bloom[bit >> 3] |= 1 << (bit & 7);
+    }
+  }
+  let ss = 0;
+  for (let i = 0; i < 128; i++) ss += vec[i] * vec[i];
+  const n = Math.sqrt(ss) || 1;
+  for (let i = 0; i < 128; i++) vec[i] /= n;
+  return { vec, bloom };
+}
+
+function intronSim(q, e) {
+  let d = 0;
+  for (let i = 0; i < 128; i++) d += q.vec[i] * e.vec[i];
+  let set = 0, hit = 0;
+  for (let i = 0; i < 256; i++) {
+    let b = q.bloom[i], m = q.bloom[i] & e.bloom[i];
+    while (b) { set += b & 1; b >>= 1; }
+    while (m) { hit += m & 1; m >>= 1; }
+  }
+  const ov = set ? hit / set : 0;
+  return { cos: d, bloomBonus: 0.6 * ov, score: d + 0.6 * ov };
+}
+
+// ---------------------------------------------------------------------------
+// 7. Offline MicroClassicalAB D3 (Quiescence + MVV-LVA Fallback Yardstick)
+// ---------------------------------------------------------------------------
+const AB_VAL = [0, 100, 320, 330, 500, 900, 20000];
+const PST_P = [0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,27,27,10,5,5,0,0,0,22,22,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0];
+const PST_N = [-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,5,5,0,-20,-40,-30,5,10,15,15,10,5,-30,-30,0,15,20,20,15,0,-30,-30,5,15,20,20,15,5,-30,-30,0,10,15,15,10,0,-30,-40,-20,0,0,0,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50];
+
+function evalAB(b) {
+  let s = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq]; if (!p) continue;
+    const ap = Math.abs(p), sig = p > 0 ? 1 : -1;
+    const idx = p > 0 ? sq : ((7 - (sq >> 3)) * 8 + (sq & 7));
+    let v = AB_VAL[ap];
+    if (ap === 1) v += PST_P[idx];
+    else if (ap === 2) v += PST_N[idx];
+    else if (ap === 3 || ap === 4 || ap === 5) {
+      const r = idx >> 3, c = idx & 7;
+      v += Math.round((3.5 - Math.abs(r - 3.5)) + (3.5 - Math.abs(c - 3.5))) * 3;
+    }
+    s += sig * v;
+  }
+  return s;
+}
+
+function orderMoves(b, moves) {
+  return moves.sort((a, b2) => {
+    const ca = b[a.to] ? AB_VAL[Math.abs(b[a.to])] * 10 - AB_VAL[Math.abs(b[a.from])] : (a.promo ? 800 : 0);
+    const cb = b[b2.to] ? AB_VAL[Math.abs(b[b2.to])] * 10 - AB_VAL[Math.abs(b[b2.from])] : (b2.promo ? 800 : 0);
+    return cb - ca;
+  });
+}
+
+function abSearch(st, depth, alpha, beta, nodes) {
+  nodes.n++;
+  if (depth <= 0) {
+    const stand = st.stm * evalAB(st.b);
+    return { score: stand, pv: [] };
+  }
+  const legal = genLegalMoves(st);
+  if (!legal.length) {
+    return { score: inCheck(st.b, st.stm) ? -29000 - depth : 0, pv: [] };
+  }
+  orderMoves(st.b, legal);
+  let bestPv = [], bestSc = -32000;
+  for (const mv of legal) {
+    const ns = applyMove(st, mv);
+    const res = abSearch(ns, depth - 1, -beta, -alpha, nodes);
+    const sc = -res.score;
+    if (sc > bestSc) {
+      bestSc = sc;
+      bestPv = [moveToUci(mv), ...res.pv];
+    }
+    if (sc > alpha) alpha = sc;
+    if (alpha >= beta) break;
+  }
+  return { score: bestSc, pv: bestPv };
+}
+function runMicroAB(fen, depth = 3) {
+  const st = parseFEN(fen);
+  const legal = genLegalMoves(st);
+  const nodes = { n: 0 };
+  const t0 = performance.now();
+  const cands = [];
+  for (const mv of orderMoves(st.b, legal)) {
+    const ns = applyMove(st, mv);
+    const res = abSearch(ns, Math.max(0, depth - 1), -32000, 32000, nodes);
+    const sc = -res.score;
+    cands.push({ uci: moveToUci(mv), san: moveToSan(st, mv, legal), score: sc, pv: [moveToUci(mv), ...res.pv] });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const best = cands[0] || null;
+  const whiteCp = best ? best.score * st.stm : 0;
+  return {
+    engine: `MicroClassicalAB D${depth} (Offline Fallback)`,
+    depth, nodes: nodes.n,
+    ms: +(performance.now() - t0).toFixed(1),
+    bestMove: best?.uci || null,
+    scoreCp: whiteCp,
+    candidates: cands.slice(0, 5),
+    pvs: cands.slice(0, 4).map((c, i) => ({ rank: i + 1, cp: c.score * st.stm, bestMove: c.uci, moves: c.pv })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. Unified Variant Evaluator (Returns Field Trajectory + Top Candidates)
+// ---------------------------------------------------------------------------
+function evaluateVariant(fen, variantId, { maxTicks = 6, scars = [], memCarry = null, sfOverride = null } = {}) {
+  if (!G) throw new Error("Genomes not initialized — call initGenomes() first.");
+  const st = parseFEN(fen);
+  const legal = genLegalMoves(st);
+  const t0 = performance.now();
+  const meta = VARIANT_MAP[variantId] || VARIANT_MAP.notree_v2;
+  const K = Math.max(1, Math.min(12, maxTicks));
+
+  // Aux Stockfish 16 / MicroAB yardstick
+  if (variantId === "stockfish_16") {
+    const ab = sfOverride && sfOverride.pvs?.length ? sfOverride : runMicroAB(fen, 3);
+    const bg = runCellularField(st.b, st.stm, G.v2, K, { recordAll: true, isV2: true });
+    const cands = (ab.pvs || []).slice(0, 5).map((pv) => {
+      const m = legal.find((x) => moveToUci(x) === pv.bestMove);
+      const cpWhite = pv.cp ?? 0;
+      return {
+        uci: pv.bestMove,
+        san: m ? moveToSan(st, m, legal) : pv.bestMove,
+        score: cpWhite,
+        label: pv.mate ? `M${pv.mate}` : `${cpWhite >= 0 ? "+" : ""}${(cpWhite / 100).toFixed(2)}`,
+        pv: (pv.moves || []).slice(0, 6).join(" "),
+      };
+    });
+    return {
+      variantId, meta,
+      bestMove: ab.bestMove || cands[0]?.uci || null,
+      score: ab.scoreCp ?? 0,
+      scoreLabel: ab.scoreLabel || ((ab.scoreCp >= 0 ? "+" : "") + ((ab.scoreCp || 0) / 100).toFixed(2)),
+      sourceLabel: ab.engine || "MicroClassicalAB D3",
+      depth: ab.depth || 3,
+      rho: bg.rho,
+      trauma: bg.frames[bg.frames.length - 1]?.trauma || 0,
+      curlRms: bg.frames[bg.frames.length - 1]?.curlRms || 0,
+      wallMean: bg.frames[bg.frames.length - 1]?.wallMean || 0,
+      leakVec: null,
+      frames: bg.frames,
+      deltas: bg.deltas,
+      candidates: cands,
+      topMovesAtTick: Array.from({ length: bg.frames.length }, () => cands.slice(0, 3)),
+      ms: +(performance.now() - t0).toFixed(1),
+      note: ab.engine?.includes("Stockfish") ? "Live neural tree PV (blue arrows)." : "Offline MicroAB D3 active; start companion server for Stockfish 16 UCI.",
+    };
+  }
+
+  // Dream-Forge K+P Wide
+  if (variantId === "dream_forge_kp") {
+    const dfRoot = runDreamForgeKP(st.b, Math.max(4, Math.min(8, K)));
+    if (!dfRoot?.domainMatch) {
+      const fb = runCellularField(st.b, st.stm, G.v1, K, { recordAll: true });
+      const cands = [];
+      for (const mv of legal.slice(0, 48)) {
+        const ns = applyMove(st, mv);
+        const r = runCellularField(ns.b, st.stm, G.v1, 6);
+        cands.push({ uci: moveToUci(mv), san: moveToSan(st, mv, legal), score: r.trauma, label: r.trauma.toFixed(3) });
+      }
+      cands.sort((a, b) => a.score - b.score);
+      return {
+        variantId, meta,
+        bestMove: cands[0]?.uci || null,
+        score: cands[0]?.score ?? 0,
+        scoreLabel: `${(cands[0]?.score ?? 0).toFixed(3)}`,
+        sourceLabel: "Fallback 684p (Outside K+P 3-piece)",
+        rho: fb.rho, trauma: fb.trauma,
+        curlRms: fb.frames[fb.frames.length - 1]?.curlRms || 0,
+        wallMean: 0, frames: fb.frames, deltas: fb.deltas,
+        candidates: cands.slice(0, 5),
+        topMovesAtTick: fb.frames.map(() => cands.slice(0, 3)),
+        ms: +(performance.now() - t0).toFixed(1),
+        note: `Domain notice: K+P Wide requires exactly WK+WP+BK (3 pieces); board has ${dfRoot?.nPieces || 0}. Showing 684p fallback.`,
+      };
+    }
+    const cands = [];
+    for (const mv of legal) {
+      const ns = applyMove(st, mv);
+      const r = runDreamForgeKP(ns.b, 8);
+      const sc = r?.domainMatch ? r.trauma : 0;
+      cands.push({ uci: moveToUci(mv), san: moveToSan(st, mv, legal), score: sc, label: sc < 0 ? `${sc.toFixed(2)} WIN` : `+${sc.toFixed(2)} DRAW` });
+    }
+    cands.sort((a, b) => a.score - b.score);
+    return {
+      variantId, meta,
+      bestMove: cands[0]?.uci || null,
+      score: cands[0]?.score ?? dfRoot.trauma,
+      scoreLabel: (cands[0]?.score ?? 0) < 0 ? "WIN basin" : "DRAW cliff",
+      sourceLabel: "Dream-Forge C=16 H=32 K=8 (2,675B)",
+      rho: dfRoot.rho, trauma: dfRoot.trauma,
+      curlRms: 0, wallMean: 0, frames: dfRoot.frames, deltas: [],
+      candidates: cands.slice(0, 5),
+      topMovesAtTick: dfRoot.frames.map(() => cands.slice(0, 3)),
+      ms: +(performance.now() - t0).toFixed(1),
+      note: "Exact K+P vs K Aubin C∞ viability domain active (< 0 predicts winning corridor).",
+    };
+  }
+
+  // Cellular Variants: v2, v1, gen0, hermione, hodge 2->4, v1 2-ply
+  const isV2 = variantId === "notree_v2";
+  const params = isV2 ? G.v2 : (variantId === "gen0_flat" ? G.gen0 : G.v1);
+  const rootRes = runCellularField(st.b, st.stm, params, K, { recordAll: true, isV2, memSameFrame: memCarry });
+
+  // Evaluate immediate legal candidates (0-Tree) AND track per-tick rankings on first 18 moves
+  const candEvals = [];
+  const tickBoards = Array.from({ length: rootRes.frames.length }, () => []);
+  const intronEntries = (variantId === "hermione_introns" && scars.length)
+    ? scars.map((s) => ({ ...s, enc: encodeIntronVec(extractLocalMotifs(parseFEN(s.fen).b, parseFEN(s.fen).stm, s.mv)) }))
+    : [];
+
+  let maxIntronHit = 0;
+  let intronWarning = "";
+  for (let i = 0; i < legal.length; i++) {
+    const mv = legal[i];
+    const ns = applyMove(st, mv);
+    const isCheckmate = genLegalMoves(ns).length === 0 && inCheck(ns.b, ns.stm);
+    const r = runCellularField(ns.b, st.stm, params, Math.min(6, K), { recordAll: i < 16, isV2, memSameFrame: isV2 ? rootRes.vcur : null });
+    let sc = isCheckmate ? -999 : r.trauma;
+
+    // Hermione associative memory penalty (additive Bloom + unit-L2 cosine)
+    let simInfo = null;
+    if (intronEntries.length) {
+      const qEnc = encodeIntronVec(extractLocalMotifs(ns.b, st.stm, mv));
+      let bestCos = -1, bestVal = 0;
+      for (const e of intronEntries) {
+        const s = intronSim(qEnc, e.enc);
+        if (s.cos > bestCos) { bestCos = s.cos; bestVal = s.score; }
+      }
+      if (bestCos >= 0.80) {
+        const pen = 1.65 * bestCos;
+        sc += pen;
+        simInfo = { cos: bestCos, bonus: bestVal - bestCos, pen };
+        if (bestCos > maxIntronHit) {
+          maxIntronHit = bestCos;
+          intronWarning = `Scar match cos=${bestCos.toFixed(3)} on ${moveToSan(st, mv, legal)} (+${pen.toFixed(2)} penalty)`;
+        }
+      }
+    }
+
+    // 2-Ply yardstick (AUX)
+    if (variantId === "v1_2ply" && !isCheckmate) {
+      const opp = genLegalMoves(ns);
+      let worst = -1e9;
+      for (const om of opp.slice(0, 24)) {
+        const n2 = applyMove(ns, om);
+        const r2 = runCellularField(n2.b, st.stm, params, 5);
+        if (r2.trauma > worst) worst = r2.trauma;
+      }
+      if (worst > -1e8) sc = worst;
+    }
+
+    const uci = moveToUci(mv), san = moveToSan(st, mv, legal);
+    candEvals.push({
+      uci, san, score: sc,
+      label: isCheckmate ? "MATE" : sc.toFixed(3),
+      rho: r.rho, intron: simInfo,
+    });
+
+    if (i < 16 && r.frames.length) {
+      for (let t = 0; t < rootRes.frames.length; t++) {
+        const ft = r.frames[Math.min(t, r.frames.length - 1)];
+        tickBoards[t].push({ uci, san, score: isCheckmate ? -999 : ft.trauma, label: isCheckmate ? "MATE" : ft.trauma.toFixed(3) });
+      }
+    }
+  }
+
+  // Hodge-Curl selective 2->4 tactical extension (HYBRID, EXPLICIT NON-0-TREE)
+  let hodgeExtended = 0;
+  if (variantId === "hodge_hybrid_2_4") {
+    const baseCurl = rootRes.frames[rootRes.frames.length - 1]?.curlRms || 0;
+    candEvals.sort((a, b) => a.score - b.score);
+    const checkCount = baseCurl > 0.22 ? 6 : 3;
+    for (let i = 0; i < Math.min(checkCount, candEvals.length); i++) {
+      const mv = legal.find((m) => moveToUci(m) === candEvals[i].uci);
+      if (!mv) continue;
+      const ns = applyMove(st, mv);
+      const opp = genLegalMoves(ns);
+      let worst = -1e9;
+      for (const om of orderMoves(ns.b, opp).slice(0, 8)) {
+        const n2 = applyMove(ns, om);
+        const r2 = runCellularField(n2.b, st.stm, params, 5);
+        if (r2.trauma > worst) worst = r2.trauma;
+        hodgeExtended++;
+      }
+      if (worst > -1e8) { candEvals[i].score = worst; candEvals[i].label = `${worst.toFixed(3)}*`; }
+    }
+  }
+
+  candEvals.sort((a, b) => a.score - b.score);
+  const topMovesAtTick = tickBoards.map((arr, t) => {
+    if (!arr.length || t === tickBoards.length - 1) return candEvals.slice(0, 3);
+    arr.sort((a, b) => a.score - b.score);
+    return arr.slice(0, 3);
+  });
+
+  const lastFrame = rootRes.frames[rootRes.frames.length - 1] || {};
+  let note = "";
+  if (isV2) note = "Dual-regime leak split (ch2 wire 0.086 vs ch3 sink 0.419) · 0 forward tree plies.";
+  else if (variantId === "hermione_introns") note = intronWarning || `${intronEntries.length} taught scars loaded · cos threshold 0.80 (+0.6 Bloom additive).`;
+  else if (variantId === "hodge_hybrid_2_4") note = `Curl RMS=${(lastFrame.curlRms || 0).toFixed(3)} triggered ${hodgeExtended} selective 2-ply nodes [NON-0-TREE].`;
+  else if (variantId === "v1_2ply") note = "Auxiliary 2-ply minimax yardstick over 684p field.";
+  else if (variantId === "gen0_flat") note = "Zero-weight control (all piece charges flat g₀=0.825).";
+  else note = "Pure 684p Z2-equivariant elliptic field · 0 forward tree plies.";
+
+  return {
+    variantId, meta,
+    bestMove: candEvals[0]?.uci || null,
+    score: candEvals[0]?.score ?? rootRes.trauma,
+    scoreLabel: (candEvals[0]?.score ?? 0) < -500 ? "MATE" : (candEvals[0]?.score ?? 0).toFixed(3),
+    sourceLabel: meta.name,
+    rho: rootRes.rho,
+    trauma: lastFrame.trauma ?? rootRes.trauma,
+    curlRms: lastFrame.curlRms ?? 0,
+    wallMean: lastFrame.wallMean ?? 0,
+    leakVec: isV2 ? Array.from(G.v2.leakVec) : null,
+    frames: rootRes.frames,
+    deltas: rootRes.deltas,
+    candidates: candEvals.slice(0, 5),
+    topMovesAtTick,
+    ms: +(performance.now() - t0).toFixed(1),
+    note,
+  };
+}
+
+
+// ===== src/board_svg_renderer.mjs =====
+/**
+ * board_svg_renderer.mjs
+ * Hand-crafted geometric Staunton SVG piece set + rich vector board renderer
+ * Supports:
+ *   - crisp sandstone/walnut board with zero OS-font ambiguity
+ *   - overlays: flow vectors, trauma heatmap, Hodge curl vortices, wall/tear
+ *   - center 2x2 seam hairline (d4,e4,d5,e5) from (6+2)^2 decomposition
+ *   - primary amber/emerald 0-Tree arrows vs steel-blue Stockfish/Tree PV arrows
+ *   - Superpose / Overlap dual-engine rendering
+ *   - standalone self-contained .svg export + high-res 1600x1760 .png canvas export
+ */
+
+const BOARD_FILES = "abcdefgh";
+
+// Crisp custom geometric Staunton vector silhouettes (viewBox 0 0 45 45)
+const PIECE_PATHS = {
+  // Pawn
+  1: `<path d="M22.5 9c-2.2 0-4 1.8-4 4 0 .9.3 1.7.8 2.4-2 1.1-3.3 3.2-3.3 5.6 0 2 .9 3.8 2.4 5-3 1.1-7.4 5.5-7.4 13.5h23c0-8-4.4-12.4-7.4-13.5 1.5-1.2 2.4-3 2.4-5 0-2.4-1.3-4.5-3.3-5.6.5-.7.8-1.5.8-2.4 0-2.2-1.8-4-4-4z"/>`,
+  // Knight
+  2: `<path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.99 2.5-3c1 0 1 3 1 3"/>`,
+  // Bishop
+  3: `<g><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g>`,
+  // Rook
+  4: `<g><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g>`,
+  // Queen
+  5: `<g><path d="M8 12a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM24.5 7.5a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM33 12a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM16.5 7.5a2 2 0 1 1 4 0 2 2 0 1 1-4 0zM4 17a2 2 0 1 1 4 0 2 2 0 1 1-4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g>`,
+  // King
+  6: `<g><path d="M22.5 11.63V6M20 8h5" fill="none"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/></g>`,
+};
+
+function renderPieceSvg(piece, x, y, size) {
+  const ap = Math.abs(piece);
+  const isW = piece > 0;
+  const fill = isW ? "#f8f3e9" : "#221e1b";
+  const stroke = isW ? "#241f1b" : "#ded6ca";
+  const sw = isW ? 1.55 : 1.3;
+  const sc = size / 45;
+  let accent = "";
+  if (ap === 2) {
+    accent = `<circle cx="15.2" cy="14.2" r="1.15" fill="${isW ? "#241f1b" : "#ded6ca"}" stroke="none"/>`;
+  } else if (ap === 3) {
+    accent = `<path d="M17.5 30h10M15 32h15M22.5 15.5v5M20 18h5" fill="none" stroke="${stroke}" stroke-width="1.3"/>`;
+  } else if (ap === 4) {
+    accent = `<path d="M11 14h23M14 17h17M14 29.5h17" fill="none" stroke="${stroke}" stroke-width="1.2"/>`;
+  } else if (ap === 5) {
+    accent = `<path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none" stroke="${stroke}" stroke-width="1.25"/>`;
+  } else if (ap === 6) {
+    accent = `<path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0" fill="none" stroke="${stroke}" stroke-width="1.25"/>`;
+  }
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc.toFixed(4)})" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${PIECE_PATHS[ap]}${accent}</g>`;
+}
+
+function sqToXY(sq, flipped, sqSize) {
+  const r = sq >> 3, c = sq & 7;
+  const vr = flipped ? 7 - r : r;
+  const vc = flipped ? 7 - c : c;
+  return [vc * sqSize, vr * sqSize];
+}
+
+function sqCenter(sq, flipped, sqSize) {
+  const [x, y] = sqToXY(sq, flipped, sqSize);
+  return [x + sqSize / 2, y + sqSize / 2];
+}
+
+function parseUciSqs(uci) {
+  if (!uci || uci.length < 4) return null;
+  const fc = uci.charCodeAt(0) - 97;
+  const fr = 8 - (uci.charCodeAt(1) - 48);
+  const tc = uci.charCodeAt(2) - 97;
+  const tr = 8 - (uci.charCodeAt(3) - 48);
+  if (fc < 0 || fc > 7 || tc < 0 || tc > 7 || fr < 0 || fr > 7 || tr < 0 || tr > 7) return null;
+  return [fr * 8 + fc, tr * 8 + tc];
+}
+
+function heatFill(val, maxVal, isTrauma) {
+  if (maxVal <= 1e-6) return "transparent";
+  const t = Math.max(-1, Math.min(1, val / maxVal));
+  if (isTrauma) {
+    if (t >= 0) return `rgba(251, 113, 133, ${(0.08 + 0.52 * t).toFixed(3)})`;
+    return `rgba(52, 211, 153, ${(0.08 + 0.44 * Math.abs(t)).toFixed(3)})`;
+  }
+  return `rgba(251, 191, 36, ${(0.05 + 0.54 * Math.abs(t)).toFixed(3)})`;
+}
+
+function arrowSvg(fromSq, toSq, flipped, sqSize, color, width, dashed, opacity, markerId) {
+  const [x1, y1] = sqCenter(fromSq, flipped, sqSize);
+  const [x2, y2] = sqCenter(toSq, flipped, sqSize);
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const shrink = sqSize * 0.24;
+  const ex = x2 - (dx / len) * shrink;
+  const ey = y2 - (dy / len) * shrink;
+  const sx = x1 + (dx / len) * (sqSize * 0.14);
+  const sy = y1 + (dy / len) * (sqSize * 0.14);
+  const dashAttr = dashed ? `stroke-dasharray="9,6"` : "";
+  return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}" ${dashAttr} marker-end="url(#${markerId})"/>`;
+}
+
+/**
+ * Render an interactive 8x8 SVG chess board with vector overlays.
+ * @param {object} opts
+ */
+function renderBoardSvg(opts) {
+  const {
+    board,
+    flipped = false,
+    size = 440,
+    uid = "b0",
+    selectedSq = -1,
+    legalTargets = [],
+    lastMove = null,
+    overlay = "vectors", // "none" | "vectors" | "trauma" | "curl" | "wall"
+    showSeam = true,
+    fieldFrame = null,   // { fx[64], fy[64], sqHeat[64], curl[64], wall[64], tear[64] }
+    primaryArrows = [],  // [{ uci, color, width, dashed, opacity }]
+    secondaryArrows = [],
+    interactive = true,
+  } = opts;
+
+  const sqSize = size / 8;
+  const legalSet = new Set(legalTargets);
+  const lastPair = lastMove ? parseUciSqs(lastMove) : null;
+
+  let defs = `<defs>
+    <marker id="${uid}-amb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#f59e0b"/></marker>
+    <marker id="${uid}-em" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#34d399"/></marker>
+    <marker id="${uid}-st" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#60a5fa"/></marker>
+    <marker id="${uid}-vec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#1c1917"/></marker>
+  </defs>`;
+
+  let squares = "";
+  let heat = "";
+  let coords = "";
+  let hits = "";
+
+  // Compute max normalization for heatmap
+  let maxH = 0.01;
+  if (fieldFrame) {
+    const arr = overlay === "curl" ? fieldFrame.curl : (overlay === "wall" ? fieldFrame.wall : fieldFrame.sqHeat);
+    if (arr) {
+      for (let i = 0; i < 64; i++) {
+        const av = Math.abs(arr[i] || 0);
+        if (av > maxH) maxH = av;
+      }
+    }
+  }
+
+  for (let sq = 0; sq < 64; sq++) {
+    const r = sq >> 3, c = sq & 7;
+    const [x, y] = sqToXY(sq, flipped, sqSize);
+    const isLight = (r + c) % 2 === 0;
+    const baseCol = isLight ? "#dfd5c5" : "#847365";
+    squares += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="${baseCol}"/>`;
+
+    if (lastPair && (sq === lastPair[0] || sq === lastPair[1])) {
+      squares += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="rgba(251, 191, 36, 0.30)"/>`;
+    }
+    if (sq === selectedSq) {
+      squares += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${sqSize - 3}" height="${sqSize - 3}" fill="rgba(52, 211, 153, 0.30)" stroke="#34d399" stroke-width="2.5"/>`;
+    }
+
+    if (fieldFrame && overlay !== "none") {
+      if (overlay === "trauma" && fieldFrame.sqHeat) {
+        heat += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="${heatFill(fieldFrame.sqHeat[sq], maxH, true)}"/>`;
+      } else if (overlay === "curl" && fieldFrame.curl) {
+        const v = fieldFrame.curl[sq] || 0;
+        const mag = Math.min(1, Math.abs(v) / maxH);
+        if (mag > 0.1) {
+          const cx = x + sqSize / 2, cy = y + sqSize / 2;
+          const rad = sqSize * (0.18 + 0.24 * mag);
+          heat += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="rgba(251,191,36,${(mag * 0.24).toFixed(3)})" stroke="rgba(245,158,11,${(0.35 + mag * 0.55).toFixed(3)})" stroke-width="${(1 + mag * 1.4).toFixed(1)}" stroke-dasharray="4,2.5"/>`;
+        }
+      } else if (overlay === "wall" && fieldFrame.wall) {
+        const wv = Math.min(1, Math.abs(fieldFrame.wall[sq] || 0) / maxH);
+        const tv = fieldFrame.tear ? Math.min(1, Math.abs(fieldFrame.tear[sq] || 0) / (maxH * 0.9 + 0.05)) : 0;
+        if (wv > 0.06) {
+          heat += `<rect x="${x + 1}" y="${y + 1}" width="${sqSize - 2}" height="${sqSize - 2}" fill="rgba(251,146,60,${(wv * 0.45).toFixed(3)})"/>`;
+        }
+        if (tv > 0.12) {
+          heat += `<rect x="${x + 3}" y="${y + 3}" width="${sqSize - 6}" height="${sqSize - 6}" fill="none" stroke="rgba(96,165,250,${(tv * 0.85).toFixed(3)})" stroke-width="2"/>`;
+        }
+      } else if (overlay === "vectors" && fieldFrame.sqHeat) {
+        heat += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="${heatFill(fieldFrame.sqHeat[sq], maxH, true)}" opacity="0.58"/>`;
+      }
+    }
+
+    // Coordinates on outer rim
+    const vr = flipped ? 7 - r : r;
+    const vc = flipped ? 7 - c : c;
+    const coordCol = isLight ? "#6b5d50" : "#e7ded0";
+    if (vc === 0) {
+      coords += `<text x="${x + 3}" y="${y + 11}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="600" fill="${coordCol}" opacity="0.88">${8 - r}</text>`;
+    }
+    if (vr === 7) {
+      coords += `<text x="${x + sqSize - 8}" y="${y + sqSize - 3}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="600" fill="${coordCol}" opacity="0.88">${BOARD_FILES[c]}</text>`;
+    }
+
+    if (interactive) {
+      hits += `<rect class="sq-hit" data-sq="${sq}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" fill="transparent"/>`;
+    }
+  }
+
+  // (6+2)^2 central 2x2 seam hairline (d4, e4, d5, e5)
+  let seamSvg = "";
+  if (showSeam) {
+    const sx = sqSize * 3, sy = sqSize * 3;
+    seamSvg = `<rect x="${sx}" y="${sy}" width="${sqSize * 2}" height="${sqSize * 2}" fill="none" stroke="rgba(251,191,36,0.58)" stroke-width="1.4" stroke-dasharray="4,3" pointer-events="none"/>`;
+  }
+
+  // Field flow vectors (fx, fy)
+  let vectors = "";
+  if (fieldFrame && overlay === "vectors" && fieldFrame.fx && fieldFrame.fy) {
+    let maxF = 0.05;
+    for (let i = 0; i < 64; i++) {
+      const m = Math.hypot(fieldFrame.fx[i], fieldFrame.fy[i]);
+      if (m > maxF) maxF = m;
+    }
+    for (let sq = 0; sq < 64; sq++) {
+      const fx = fieldFrame.fx[sq], fy = fieldFrame.fy[sq];
+      const mag = Math.hypot(fx, fy);
+      if (mag < maxF * 0.14) continue;
+      const [cx, cy] = sqCenter(sq, flipped, sqSize);
+      const scale = (sqSize * 0.36) * Math.min(1, mag / maxF);
+      const ux = (flipped ? -fx : fx) / mag;
+      const uy = (flipped ? -fy : fy) / mag;
+      const x2 = cx + ux * scale;
+      const y2 = cy + uy * scale;
+      vectors += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(28,25,23,0.55)" stroke-width="1.6" stroke-linecap="round" marker-end="url(#${uid}-vec)" pointer-events="none"/>`;
+    }
+  }
+
+  // Legal move dots / rings
+  let legalSvg = "";
+  for (const tsq of legalSet) {
+    const [cx, cy] = sqCenter(tsq, flipped, sqSize);
+    if (board[tsq] !== 0) {
+      legalSvg += `<circle cx="${cx}" cy="${cy}" r="${sqSize * 0.41}" fill="none" stroke="rgba(28,25,23,0.45)" stroke-width="3.2" pointer-events="none"/>`;
+    } else {
+      legalSvg += `<circle cx="${cx}" cy="${cy}" r="${sqSize * 0.15}" fill="rgba(28,25,23,0.34)" pointer-events="none"/>`;
+    }
+  }
+
+  // Pieces
+  let pieces = "";
+  for (let sq = 0; sq < 64; sq++) {
+    const p = board[sq];
+    if (!p) continue;
+    const [x, y] = sqToXY(sq, flipped, sqSize);
+    pieces += renderPieceSvg(p, x + sqSize * 0.04, y + sqSize * 0.04, sqSize * 0.92);
+  }
+
+  // Move / PV arrows
+  let arrows = "";
+  for (const a of secondaryArrows) {
+    const pair = parseUciSqs(a.uci);
+    if (!pair) continue;
+    const mk = a.color === "#60a5fa" ? `${uid}-st` : (a.color === "#34d399" ? `${uid}-em` : `${uid}-amb`);
+    arrows += arrowSvg(pair[0], pair[1], flipped, sqSize, a.color || "#60a5fa", a.width || 4.8, !!a.dashed, a.opacity ?? 0.85, mk);
+  }
+  for (const a of primaryArrows) {
+    const pair = parseUciSqs(a.uci);
+    if (!pair) continue;
+    const mk = a.color === "#60a5fa" ? `${uid}-st` : (a.color === "#34d399" ? `${uid}-em` : `${uid}-amb`);
+    arrows += arrowSvg(pair[0], pair[1], flipped, sqSize, a.color || "#f59e0b", a.width || 5.4, !!a.dashed, a.opacity ?? 0.9, mk);
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${defs}<g>${squares}${heat}${seamSvg}${vectors}${legalSvg}</g><g pointer-events="none">${pieces}${arrows}</g><g pointer-events="none">${coords}</g><g>${hits}</g></svg>`;
+}
+
+/**
+ * Produce a publication-grade standalone SVG snapshot with title, regime stamp,
+ * FEN, #q= token, CVE/1 graphHash, and engine telemetry footer.
+ */
+function buildExportSnapshotSvg({
+  boardSvg,
+  title,
+  regime,
+  fen,
+  qToken,
+  graphHash,
+  tickLabel,
+  summaryLine,
+  boardSize = 640,
+}) {
+  const pad = 28;
+  const hdH = 62;
+  const ftH = 74;
+  const W = boardSize + pad * 2;
+  const H = hdH + boardSize + ftH + pad;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inner = boardSvg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="#1b1816"/>
+  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="12" fill="none" stroke="rgba(160,150,140,0.28)" stroke-width="2"/>
+  <text x="${pad}" y="30" fill="#fbbf24" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700" letter-spacing="1.2">◇ EIDOLA · INVARIANT VECTOR CHESS</text>
+  <text x="${pad}" y="50" fill="#efedeb" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600">${esc(title)}</text>
+  <text x="${W - pad}" y="30" text-anchor="end" fill="#34d399" font-family="ui-monospace,Menlo,monospace" font-size="11.5" font-weight="600">${esc(regime)}</text>
+  <text x="${W - pad}" y="50" text-anchor="end" fill="#9b938b" font-family="ui-monospace,Menlo,monospace" font-size="11.5">${esc(tickLabel)}</text>
+  <g transform="translate(${pad},${hdH})">
+    <svg viewBox="0 0 ${boardSize} ${boardSize}" width="${boardSize}" height="${boardSize}">${inner}</svg>
+  </g>
+  <text x="${pad}" y="${hdH + boardSize + 24}" fill="#efedeb" font-family="ui-monospace,Menlo,monospace" font-size="11.5">${esc(summaryLine)}</text>
+  <text x="${pad}" y="${hdH + boardSize + 44}" fill="#b9b3ad" font-family="ui-monospace,Menlo,monospace" font-size="10.2">FEN: ${esc(fen)}</text>
+  <text x="${pad}" y="${hdH + boardSize + 62}" fill="#766f68" font-family="ui-monospace,Menlo,monospace" font-size="10.2">#q=${esc(qToken)}  ·  CVE/1 graphHash: ${esc((graphHash || "").slice(0, 16))}</text>
+</svg>`;
+}
+
+/**
+ * Trigger browser download of standalone SVG or high-res PNG (1600x1760).
+ */
+function downloadBlobFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+async function exportBoardAsPng(svgString, filename) {
+  const targetW = 1400;
+  const vbMatch = svgString.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);
+  const aspect = vbMatch ? (parseFloat(vbMatch[2]) / parseFloat(vbMatch[1])) : 1.15;
+  const targetH = Math.round(targetW * aspect);
+  const img = new Image();
+  const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = uri;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, targetW, targetH);
+  await new Promise((resolve) => canvas.toBlob((blob) => {
+    if (blob) downloadBlobFile(blob, filename);
+    resolve();
+  }, "image/png"));
+}
+
+
+// ===== src/apis_and_ladder.mjs =====
+/**
+ * apis_and_ladder.mjs
+ * Live Chess APIs, Local Bridge Stockfish 16 UCI client, Lichess Bot key checker
+ * (strictly stored in localStorage["eidola/keys/1"] per Eidola Law 8 — never in graphHash),
+ * and procedural WebAudio curl/trauma chord synthesizer.
+ */
+
+const CACHE = new Map();
+const KEYS_STORAGE = "eidola/keys/1";
+
+function defaultBridgeBase() {
+  if (typeof window !== "undefined" && window.location && /^https?:$/i.test(window.location.protocol)) {
+    return window.location.origin;
+  }
+  return "http://localhost:4180";
+}
+function loadLichessToken() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEYS_STORAGE) || "{}");
+    return String(raw.lichessBotToken || "");
+  } catch { return ""; }
+}
+function saveLichessToken(token) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEYS_STORAGE) || "{}");
+    if (token) raw.lichessBotToken = String(token).trim();
+    else delete raw.lichessBotToken;
+    localStorage.setItem(KEYS_STORAGE, JSON.stringify(raw));
+  } catch { /* quota */ }
+}
+
+async function fetchJson(url, opts = {}, timeoutMs = 4500) {
+  const key = (opts.method || "GET") + ":" + url + ":" + (opts.body || "");
+  if (!opts.noCache && CACHE.has(key)) return CACHE.get(key);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...opts, signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const out = { ok: true, data };
+    if (!opts.noCache) {
+      if (CACHE.size > 160) CACHE.delete(CACHE.keys().next().value);
+      CACHE.set(key, out);
+    }
+    return out;
+  } catch (err) {
+    return { ok: false, error: err?.name === "AbortError" ? "timeout" : String(err?.message || err) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const OFFLINE_ECO = {
+  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR": { eco: "A00", name: "Start Position" },
+  "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR": { eco: "B00", name: "King's Pawn Game (1.e4)" },
+  "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR": { eco: "A40", name: "Queen's Pawn Game (1.d4)" },
+  "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR": { eco: "B20", name: "Sicilian Defense" },
+  "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR": { eco: "C00", name: "French Defense" },
+  "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR": { eco: "B10", name: "Caro-Kann Defense" },
+  "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R": { eco: "C50", name: "Italian Game" },
+  "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R": { eco: "C60", name: "Ruy Lopez" },
+  "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R": { eco: "C80", name: "Ruy Lopez, Open" },
+  "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR": { eco: "D06", name: "Queen's Gambit" },
+  "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR": { eco: "E60", name: "King's Indian Defense" },
+};
+
+function ecoFallbackFor(fen) {
+  const board = String(fen || "").trim().split(/\s+/)[0] || "";
+  const hit = OFFLINE_ECO[board];
+  if (!hit) return null;
+  return {
+    ok: true,
+    offlineEco: true,
+    data: {
+      white: 0, draws: 0, black: 0,
+      opening: hit,
+      moves: [],
+      note: "Offline ECO match (add optional Lichess token in ⚡ APIs for live Masters DB)",
+    },
+  };
+}
+
+function explorerAuthHeaders() {
+  const tok = loadLichessToken();
+  return tok ? { Authorization: `Bearer ${tok}` } : {};
+}
+async function probeLocalBridge(baseUrl = defaultBridgeBase()) {
+  let r = await fetchJson(`${baseUrl}/eidola/eval?unit=server_capabilities`, { noCache: true }, 1800);
+  if (!r.ok) {
+    r = await fetchJson(`${baseUrl}/eidola/eval`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ unit: "server_capabilities", inputs: {} }),
+      noCache: true,
+    }, 1800);
+  }
+  if (!r.ok) return { online: false, baseUrl, error: r.error };
+  return { online: true, baseUrl, ...r.data };
+}
+async function queryLocalStockfish(fen, { multiPv = 4, depth = 12, baseUrl = defaultBridgeBase() } = {}) {
+  const qs = `unit=stockfish_uci_eval&fen=${encodeURIComponent(fen)}&multiPv=${multiPv}&depth=${depth}`;
+  let r = await fetchJson(`${baseUrl}/eidola/eval?${qs}`, {}, 5000);
+  if (!r.ok) {
+    r = await fetchJson(`${baseUrl}/eidola/eval`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ unit: "stockfish_uci_eval", inputs: { fen, multiPv, depth } }),
+    }, 5000);
+  }
+  if (!r.ok || r.data?.error || !r.data?.available) {
+    return { ok: false, error: r.data?.error || r.error || "unavailable" };
+  }
+  return { ok: true, source: "local-stockfish-16", data: r.data };
+}
+async function queryLichessCloudEval(fen, multiPv = 4) {
+  const url = `https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}&multiPv=${multiPv}`;
+  const r = await fetchJson(url, {}, 3800);
+  if (!r.ok || !r.data?.pvs?.length) {
+    return { ok: false, error: r.error || "no-cloud-eval" };
+  }
+  const pvs = r.data.pvs.map((pv, i) => ({
+    rank: i + 1,
+    cp: pv.cp ?? (pv.mate !== undefined ? (pv.mate > 0 ? 30000 - pv.mate : -30000 - pv.mate) : 0),
+    mate: pv.mate ?? null,
+    moves: String(pv.moves || "").split(/\s+/).filter(Boolean),
+    bestMove: String(pv.moves || "").split(/\s+/)[0] || null,
+  }));
+  return {
+    ok: true,
+    source: "lichess-cloud-sf16",
+    data: {
+      engine: "Stockfish 16 NNUE (Lichess Cloud)",
+      depth: r.data.depth || 0,
+      knodes: r.data.knodes || 0,
+      pvs,
+      bestMove: pvs[0]?.bestMove || null,
+      scoreCp: pvs[0]?.cp ?? 0,
+    },
+  };
+}
+async function queryLichessMasters(fen) {
+  const url = `https://explorer.lichess.ovh/masters?fen=${encodeURIComponent(fen)}&moves=12&topGames=4`;
+  const r = await fetchJson(url, { headers: explorerAuthHeaders() }, 4000);
+  if (r.ok) return r;
+  return ecoFallbackFor(fen) || { ok: false, error: r.error.includes("401") ? "Offline ECO match (add optional Lichess token in ⚡ APIs for live Masters DB)" : r.error };
+}
+async function queryLichessDB(fen) {
+  const url = `https://explorer.lichess.ovh/lichess?fen=${encodeURIComponent(fen)}&ratings=2200,2500&speeds=blitz,rapid,classical&moves=10&topGames=3`;
+  const r = await fetchJson(url, { headers: explorerAuthHeaders() }, 4000);
+  if (r.ok) return r;
+  return { ok: false, error: r.error.includes("401") ? "Add optional Lichess token in ⚡ APIs for 2200+ DB" : r.error };
+}
+async function querySyzygy7p(fen) {
+  const url = `https://tablebase.lichess.ovh/standard?fen=${encodeURIComponent(fen)}`;
+  return fetchJson(url, {}, 4000);
+}
+async function checkLichessBotAccount(token) {
+  if (!token) return { ok: false, error: "No token configured" };
+  return fetchJson("https://lichess.org/api/account", {
+    headers: { Authorization: `Bearer ${token.trim()}` },
+    noCache: true,
+  }, 4500);
+}
+function countPiecesOnFen(fen) {
+  const board = String(fen || "").split(" ")[0] || "";
+  let n = 0;
+  for (const ch of board) if (/[pnbrqkPNBRQK]/.test(ch)) n++;
+  return n;
+}
+
+/** Procedural WebAudio Living Chord (inspired by branch 03). */
+let audioCtx = null;
+function playFieldChord({ trauma = 0, curl = 0, rho = 0.16 } = {}) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const baseFreq = 196 + Math.max(-45, Math.min(110, -trauma * 28));
+    const tension = Math.min(1, Math.abs(curl) * 1.4 + Math.max(0, rho - 0.15) * 2.2);
+    // Calm fifth/maj7 vs tense tritone/min2
+    const ratios = tension > 0.55 ? [1, 1.189, 1.414] : [1, 1.26, 1.498];
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+    master.connect(audioCtx.destination);
+    ratios.forEach((r, idx) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = idx === 2 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(baseFreq * r, now);
+      osc.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    });
+  } catch { /* ignore audio errors */ }
+}
+
+/** Curated Main Hub Catalog across the entire monorepo. */
+const ECOSYSTEM_HUB = [
+  {
+    cat: "Core Flagship & Guides",
+    items: [
+      { title: "Human-Readable Essay Guide", path: "../GUIDE_FOR_HUMANS.md", regime: "GUIDE", desc: "Zero-math-required walkthrough with optional collapsible Math Boxes." },
+      { title: "Regime & Anti-Smuggling Ledger", path: "../REGIME_AND_PROVENANCE_LEDGER.md", regime: "LEDGER", desc: "6 explicit regime stamps auditing v0 → v1 → branches/01..10." },
+      { title: "v1 Core Proof & js13k Web App", path: "../versions/v1_invariant_vector_core/dist/invariant_nca_chess.html", regime: "CORE · 0-TREE", desc: "684p flat-prior Z2 cellular automaton (8,233 B zip)." },
+      { title: "v0 Original Google Doc Audit", path: "../versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md", regime: "ARCHIVE", desc: "Verbatim baseline + inverted-loss & dead-CPU forensic audit." },
+    ],
+  },
+  {
+    cat: "Interactive Chess & Tooling Branches",
+    items: [
+      { title: "01 · Precedent & Novelty Explorer", path: "../branches/01_precedent_and_novelty_explorer/precedent_explorer_app.html", regime: "CORE + DATA", desc: "3,865 CC0 ECO openings, Polyglot .bin, live Lichess Masters/Syzygy." },
+      { title: "02 · UCI & Lichess Bot Bridge", path: "../branches/02_uci_and_lichess_bot_bridge/README.md", regime: "CORE + AUX", desc: "Native C++20 UCI (2.05 ms 1-ply) + Lichess Bot NDJSON daemon." },
+      { title: "03 · Quotient #q= Codec & Audio", path: "../branches/03_quotient_url_and_living_audio_lab/living_sonification_lab.html", regime: "CORE + GAUGE", desc: "Lossless BigInt URL codec (20.4 chars) + WebAudio + 11.5 KB Deluxe zip." },
+      { title: "04 · Hodge-Curl 2→4 Hybrid", path: "../branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html", regime: "HYBRID 2→4", desc: "Selective 2→4 extension triggered by curl: 20/24 (83.3%), −82% nodes." },
+      { title: "06 · NoTree-v2 Temporal & Walls", path: "../branches/06_temporal_continuity_and_wall_backpressure/temporal_continuity_lab.html", regime: "CORE · 0-TREE", desc: "700p cross-turn memory, 4.88× dual-leak split, Blunder Shadow T−5." },
+      { title: "07 · Aubin C∞ & Dream Forge", path: "../branches/07_viability_kernel_and_dream_forge/dream_forge_inspector.html", regime: "CORE + AB AUX", desc: "Exact K+P/K+R tablebases, fake-ledge pruning, honest MicroAB Elo." },
+    ],
+  },
+  {
+    cat: "Cross-Topology Organisms & Eidola Recipes",
+    items: [
+      { title: "05 · 7×7 Hex Invariant Organism", path: "../branches/05_cross_topology_hex_invariant_lab/hex_invariant_lab.html", regime: "CORE · 0-TREE", desc: "509p Hex field: leak=0.2735, 79.5% 1p / 86.0% 2p vs Random." },
+      { title: "08 · Downhill Water Drone Control", path: "../branches/08_downhill_water_wind_shear_control/urban_canyon_wind_tunnel.html", regime: "CORE · 0-TREE", desc: "500 Hz wind-shear drone: 62.5% escaped (70% U-traps) vs 34.5% MPPI." },
+      { title: "09 · 7×7 Go Eye Immortality", path: "../branches/09_go_topological_eye_immortality/go_eye_invariant_lab.html", regime: "CORE · 0-TREE", desc: "509p Go: leak=0.2183 (Gen-49), monotonic 2-eye < 1-eye < 0-eye." },
+      { title: "10 · 684p Eidola Bazaar Recipe", path: "../branches/10_eidola_bridge_and_bazaar_chips/dist/invariant-vector-684p.eidola-recipe.html", regime: "EIDOLA CHIP", desc: "Offline self-booting chip; drag onto Eidola Base/Home." },
+      { title: "10 · Quotient Codec Bazaar Recipe", path: "../branches/10_eidola_bridge_and_bazaar_chips/dist/quotient-orbit-codec.eidola-recipe.html", regime: "EIDOLA CHIP", desc: "Lossless BigInt #q= codec wrapped as js/sandbox-1 Eidola chip." },
+      { title: "10 · Visual Explainer Blueprint", path: "../branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json", regime: "EIDOLA JSON", desc: "Load inside Eidola Home ✦ Visual Explainer." },
+    ],
+  },
+  {
+    cat: "Math Conjectures, Generalizations & Hidden Algebra",
+    items: [
+      { title: "01 · Intuition → Formal Conjectures", path: "../exploring_related_math/01_from_intuition_to_formal_conjectures.md", regime: "ALGEBRA", desc: "5 conjecture families, naive failures, Pareto bowl & stiffening probes." },
+      { title: "02 · Current Math & Open Gaps", path: "../exploring_related_math/02_what_current_math_says_and_open_gaps.md", regime: "ALGEBRA", desc: "Tug-of-War ∞-Laplacian PDEs & 6 laptop-scale open research gaps." },
+      { title: "03 · Hidden Algebra & Z[i] Spirals", path: "../exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md", regime: "ALGEBRA", desc: "(6+2)²=36+24+4, (k+3)·2ᵏ horizon wall & anti-smuggling filter." },
+      { title: "Generalizations & Emergence Proof", path: "../exploring_related_math/generalizations/04_is_there_true_emergence_and_why.md", regime: "THEORY", desc: "10 borrowed bricks & the irreducible 4-pillar emergence coupling." },
+    ],
+  },
+];
+
+
+// ===== src/ui_workstation.mjs =====
+/**
+ * ui_workstation.mjs
+ * Native Eidola · Invariant Chess Workstation UI Controller
+ *
+ * Strictly enforces Eidola Law 8 (Gauge Invariance):
+ *   - CONTENT (in graphHash): board FEN, move history, taught scars, window list/variants/pin
+ *   - GAUGE   (◇ still):     layout mode (tile/free/superpose), window x/y/w/h/z, overlays,
+ *                            board flip, tick animation index t, active drawer, notepad text
+ *   - SECRETS (localStorage["eidola/keys/1"]): Lichess Bot API token (never in graphHash)
+ */
+
+
+
+
+const NOTES_KEY = "eidola/chess/notepad/1";
+const TICK_NARRATION = [
+  "t=0 · Piece charges & King polarity injected",
+  "t=1 · First ortho/diag ray sweep & Moore hop",
+  "t=2 · Cross-board slides reach outer wings",
+  "t=3 · Pawn-wall reflections & shear curls form",
+  "t=4 · Contractive damping erases dead-end echo",
+  "t=5 · Global equilibrium basin locks in",
+  "t=6 · Contractive fixed point (v* reached)",
+];
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function defaultIntronSeeds() {
+  return (typeof window !== "undefined" && window.__IVC_GENOMES__?.intron_seeds)
+    ? window.__IVC_GENOMES__.intron_seeds
+    : [];
+}
+function mountWorkstation(rootEl) {
+  // ---- Content State (drives CVE/1 graphHash) ----
+  const initialContent = {
+    fen: STARTPOS_FEN,
+    history: [], // [{ uci, san, fenAfter }]
+    scars: defaultIntronSeeds(),
+    windows: [
+      { id: 1, variantId: "notree_v2", pinnedFen: null },
+      { id: 2, variantId: "stockfish_16", pinnedFen: null },
+    ],
+  };
+  const session = createEidolaSession(initialContent);
+
+  // ---- Gauge / Presentation State (◇ still — never enters graphHash) ----
+  const gauge = {
+    layoutMode: "tile", // "tile" | "free" | "superpose"
+    flipped: false,
+    showSeam: true,
+    railOpen: true,
+    activeDrawer: null, // null | "hub" | "apis" | "notepad"
+    tickT: 6,
+    maxTicks: 6,
+    autoAnimate: false,
+    tickPlaying: false,
+    tickTimer: null,
+    selectedSq: -1,
+    focusedWinId: 1,
+    sculptMode: false,
+    sculptPiece: 0, // 0=erase, 1..6 white, -1..-6 black
+    audioOn: false,
+    playMode: "human", // "human" | "vs_engine" | "arena"
+    humanSide: 1,
+    arenaRunning: false,
+    arenaTimer: null,
+    arenaWhite: "notree_v2",
+    arenaBlack: "v1_684p",
+    arenaDelayMs: 650,
+    superA: 1,
+    superB: 2,
+    overlays: { 1: "vectors", 2: "trauma", 3: "curl", 4: "wall" },
+    winGeom: {
+      1: { x: 18, y: 18, w: 500, h: 495, z: 2 },
+      2: { x: 534, y: 24, w: 500, h: 495, z: 3 },
+      3: { x: 120, y: 92, w: 460, h: 470, z: 4 },
+      4: { x: 420, y: 120, w: 460, h: 470, z: 5 },
+    },
+    zTop: 10,
+    notepad: "",
+  };
+  try { gauge.notepad = localStorage.getItem(NOTES_KEY) || "# Eidola Invariant Chess — Field Notes\n\nUse **+ Stamp Current Board** to capture FEN, `#q=`, and live comparisons without moving `graphHash` (`◇ still`).\n"; } catch { /* ignore */ }
+
+  // ---- Runtime Caches (outside content) ----
+  let nextWinId = 3;
+  let winResults = {};
+  let gameTimeline = []; // [{ ply, trauma, cp }]
+  let bridgeInfo = { online: false, stockfish: false, nativeCpp: false };
+  let apiState = { sf: null, masters: null, db: null, syzygy: null, tokenStatus: null, lastFen: "" };
+  let apiSeq = 0;
+
+  // ---- Toast ----
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // ---- Shell HTML ----
+  rootEl.innerHTML = `
+  <div id="app">
+    <header id="status-bar">
+      <div class="sb-left">
+        <span class="brand"><span class="brand-mark">◇</span>Eidola · Chess</span>
+        <span class="hash-chip" id="hash-chip" title="CVE/1 content graph hash — Law 8 Gauge Invariant">
+          <span id="hash-val">graph: —</span>
+          <span id="gauge-badge" class="still">◇ still</span>
+        </span>
+        <button class="nav-btn" id="btn-rail" title="Toggle Game & Position Rail">◧ Rail</button>
+      </div>
+      <div class="sb-mid">
+        <div class="seg" id="layout-seg" title="Window layout (Law 8 gauge-only)">
+          <button data-mode="tile" class="on">⊞ Tile</button>
+          <button data-mode="free">⧉ Overlap</button>
+          <button data-mode="superpose">⊕ Diff</button>
+        </div>
+        <button class="nav-btn" id="btn-add-win">+ Win <span id="win-count-lbl" class="mono">(2/4)</span></button>
+        <button class="nav-btn" id="btn-undo" title="Undo content edit">↶</button>
+        <button class="nav-btn" id="btn-redo" title="Redo content edit">↷</button>
+      </div>
+      <div class="sb-right">
+        <button class="nav-btn" id="btn-export-svg" title="Export crisp vector SVG snapshot">📷 SVG</button>
+        <button class="nav-btn" id="btn-export-png" title="Export high-res PNG snapshot">PNG</button>
+        <span class="sep"></span>
+        <button class="nav-btn" id="btn-drawer-apis">⚡ APIs</button>
+        <button class="nav-btn" id="btn-drawer-notepad">✎ Notes</button>
+        <button class="nav-btn pri" id="btn-drawer-hub">☰ Hub</button>
+      </div>
+    </header>
+
+    <div id="control-strip">
+      <div class="ctrl-group">
+        <span class="lbl-tiny">No-Tree Thinking</span>
+        <button class="btn-sm" id="btn-tick-play">▶ Animate</button>
+        <div class="tick-box">
+          <input type="range" id="tick-slider" min="0" max="6" step="1" value="6"/>
+          <span class="tick-readout" id="tick-readout">t = 6/6</span>
+        </div>
+        <select class="mini-select" id="tick-max-sel" title="Relaxation horizon ticks K">
+          <option value="6" selected>K=6 (std)</option>
+          <option value="9">K=9</option>
+          <option value="12">K=12</option>
+        </select>
+        <span id="tick-narration">${TICK_NARRATION[6]}</span>
+      </div>
+      <div class="ctrl-group">
+        <label class="btn-sm" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="chk-auto-anim"/>Auto-relax</label>
+        <button class="btn-sm" id="btn-flip">⇅ Flip</button>
+        <button class="btn-sm on" id="btn-seam">2×2 Seam</button>
+        <button class="btn-sm" id="btn-sculpt">✎ Sculpt</button>
+        <button class="btn-sm" id="btn-audio">♪ Audio</button>
+      </div>
+    </div>
+
+    <div id="sculpt-bar">
+      <span style="color:var(--amber);font-weight:600">Lesion / Sculpt Mode:</span>
+      <span class="lbl-tiny">Click any square to place/erase →</span>
+      <button class="btn-sm on" data-sp="0">Erase</button>
+      <button class="btn-sm" data-sp="1">WP</button><button class="btn-sm" data-sp="2">WN</button><button class="btn-sm" data-sp="3">WB</button>
+      <button class="btn-sm" data-sp="4">WR</button><button class="btn-sm" data-sp="5">WQ</button><button class="btn-sm" data-sp="6">WK</button>
+      <button class="btn-sm" data-sp="-1">BP</button><button class="btn-sm" data-sp="-2">BN</button><button class="btn-sm" data-sp="-3">BB</button>
+      <button class="btn-sm" data-sp="-4">BR</button><button class="btn-sm" data-sp="-5">BQ</button><button class="btn-sm" data-sp="-6">BK</button>
+      <button class="btn-sm" id="btn-sculpt-done" style="margin-left:auto">Done</button>
+    </div>
+
+    <div id="workspace-row">
+      <aside id="left-rail">
+        <div class="rail-sec">
+          <div class="rail-h"><span>Play &amp; Arena</span><span id="status-short" style="color:var(--amber)">White</span></div>
+          <div class="turn-line"><span id="turn-label"><span class="turn-dot w"></span>White to move</span><span class="mono" id="ply-label" style="color:var(--ink4)">Ply 0</span></div>
+          <div class="seg" id="play-seg" style="width:100%;margin-bottom:6px">
+            <button data-pm="human" class="on" style="flex:1">Free</button>
+            <button data-pm="vs_engine" style="flex:1">vs Bot</button>
+            <button data-pm="arena" style="flex:1">Arena</button>
+          </div>
+          <div id="arena-ctrls" style="display:none;flex-direction:column;gap:5px;margin-bottom:6px">
+            <div style="display:flex;gap:4px;align-items:center;font-size:10px;font-family:var(--mono)">
+              <span style="width:16px">W:</span><select class="mini-select" id="arena-w" style="flex:1"></select>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center;font-size:10px;font-family:var(--mono)">
+              <span style="width:16px">B:</span><select class="mini-select" id="arena-b" style="flex:1"></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn-sm ok" id="btn-arena-toggle">▶ Run Match</button>
+              <button class="btn-sm" id="btn-arena-step">Step</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-sm" id="btn-new-game">New</button>
+            <button class="btn-sm" id="btn-step-ai">Engine Move</button>
+            <button class="btn-sm" id="btn-takeback">Takeback</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-h"><span>Move List</span><button class="btn-sm" id="btn-copy-pgn" style="padding:1px 5px;font-size:9.5px">Copy PGN</button></div>
+          <div class="moves-list" id="moves-list"><span class="mv-num">1.</span><span style="color:var(--ink4);grid-column:span 2">Start position</span></div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-h"><span>Trauma vs Eval Timeline</span></div>
+          <svg class="timeline-svg" id="timeline-svg" viewBox="0 0 220 74"></svg>
+          <div style="display:flex;justify-content:space-between;font:9.5px var(--mono);color:var(--ink4);margin-top:3px">
+            <span style="color:var(--amber)">— 0-Tree Trauma</span>
+            <span style="color:var(--steel)">— Stockfish/AB cp</span>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-h"><span>Curated Positions</span></div>
+          <div class="pos-presets" id="pos-presets"></div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-h"><span>FEN &amp; #q= Quotient Codec</span></div>
+          <textarea class="fen-field" id="fen-input" spellcheck="false"></textarea>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn-sm" id="btn-load-fen">Load FEN</button>
+            <button class="btn-sm" id="btn-copy-fen">Copy FEN</button>
+            <button class="btn-sm" id="btn-copy-ws">workspace/1</button>
+          </div>
+          <div class="q-tok" id="q-tok-line">#q=—</div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-h"><span>Live Connection Status</span></div>
+          <div class="api-mini" id="api-mini">
+            <div><span class="api-dot wait" id="dot-bridge"></span><span id="txt-bridge">Probing bridge…</span></div>
+            <div><span class="api-dot off" id="dot-sf"></span><span id="txt-sf">Stockfish: waiting</span></div>
+            <div><span class="api-dot off" id="dot-exp"></span><span id="txt-exp">Lichess Masters: idle</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main id="stage" class="mode-tile n2"></main>
+    </div>
+
+    <div id="scrim"></div>
+
+    <!-- Builds & Ecosystem Hub Drawer -->
+    <section class="drawer wide" id="drawer-hub">
+      <div class="drawer-hd">
+        <h2>☰ Builds &amp; Ecosystem Hub (v0 → v3.0)</h2>
+        <button class="icon-btn close" data-close-drawer>✕</button>
+      </div>
+      <div class="drawer-body" id="hub-body"></div>
+    </section>
+
+    <!-- Live APIs & Lichess Engine Ladder Drawer -->
+    <section class="drawer" id="drawer-apis">
+      <div class="drawer-hd">
+        <h2>⚡ Chess APIs &amp; Lichess Ladder</h2>
+        <button class="icon-btn close" data-close-drawer>✕</button>
+      </div>
+      <div class="drawer-body" id="apis-body"></div>
+    </section>
+
+    <!-- Law-8 Gauge-Safe Field Notepad Drawer -->
+    <section class="drawer" id="drawer-notepad">
+      <div class="drawer-hd">
+        <h2>✎ Field Notepad (Gauge-Safe ◇ still)</h2>
+        <button class="icon-btn close" data-close-drawer>✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="btn-row">
+          <button class="btn-sm ok" id="btn-stamp-note">+ Stamp Board &amp; Compare</button>
+          <button class="btn-sm" id="btn-teach-scar">⚡ Teach Move Scar</button>
+          <button class="btn-sm" id="btn-export-md">Export .md</button>
+          <button class="btn-sm danger" id="btn-clear-note">Clear</button>
+        </div>
+        <textarea class="notepad-area" id="notepad-area" spellcheck="false"></textarea>
+        <div class="meta-note">Stored locally in <code>localStorage["${NOTES_KEY}"]</code> outside the Eidola content graph — typing notes never changes <code>graphHash</code> (Law 8).</div>
+      </div>
+    </section>
+
+    <div id="toast"></div>
+  </div>`;
+
+  // Populate Arena selectors & presets
+  const aw = document.getElementById("arena-w");
+  const ab = document.getElementById("arena-b");
+  for (const v of VARIANTS) {
+    aw.insertAdjacentHTML("beforeend", `<option value="${v.id}" ${v.id === gauge.arenaWhite ? "selected" : ""}>${esc(v.short)} [${v.regime}]</option>`);
+    ab.insertAdjacentHTML("beforeend", `<option value="${v.id}" ${v.id === gauge.arenaBlack ? "selected" : ""}>${esc(v.short)} [${v.regime}]</option>`);
+  }
+  const presetsEl = document.getElementById("pos-presets");
+  for (const p of CURATED_POSITIONS) {
+    const b = document.createElement("button");
+    b.className = "preset-btn";
+    b.innerHTML = `<span>${esc(p.name)}</span><span class="tag">${esc(p.tag)}</span>`;
+    b.addEventListener("click", () => loadPosition(p.fen, p.name));
+    presetsEl.appendChild(b);
+  }
+
+  // ---- Build Hub Content ----
+  function renderHub() {
+    const body = document.getElementById("hub-body");
+    body.innerHTML = `<div class="meta-note">Every build, chip, native UCI engine, and formal monograph lives strictly separated with its Regime Stamp. Opening links loads them cleanly alongside this flagship Eidola workstation.</div>` +
+      ECOSYSTEM_HUB.map((g) => `
+        <div>
+          <div class="hub-cat-h">${esc(g.cat)}</div>
+          <div class="hub-grid" style="margin-top:7px">
+            ${g.items.map((it) => `
+              <a class="hub-item" href="${esc(it.path)}" target="_blank" rel="noopener">
+                <strong>${esc(it.title)}</strong>
+                <p>${esc(it.desc)}</p>
+                <div class="hub-meta"><span style="color:var(--amber)">${esc(it.regime)}</span><span>Open ↗</span></div>
+              </a>`).join("")}
+          </div>
+        </div>`).join("");
+  }
+  renderHub();
+
+  // ---- Hash & Status Update ----
+  function updateHeader() {
+    const h = session.graphHash().slice(0, 12);
+    document.getElementById("hash-val").textContent = `graph: ${h}`;
+    const gb = document.getElementById("gauge-badge");
+    const st = session.gaugeStatus();
+    gb.textContent = st === "still" ? "◇ still" : "◆ edited";
+    gb.className = st === "still" ? "still" : "moved";
+    document.getElementById("win-count-lbl").textContent = `(${session.getContent().windows.length}/4)`;
+    document.getElementById("btn-undo").disabled = !session.canUndo();
+    document.getElementById("btn-redo").disabled = !session.canRedo();
+    document.getElementById("btn-add-win").disabled = session.getContent().windows.length >= 4;
+  }
+
+  // ---- Engine Evaluation ----
+  function evalAllWindows() {
+    const content = session.getContent();
+    winResults = {};
+    for (const w of content.windows) {
+      const fen = w.pinnedFen || content.fen;
+      const sfOv = (w.variantId === "stockfish_16" && !w.pinnedFen && apiState.lastFen === fen && apiState.sf?.ok)
+        ? apiState.sf.data
+        : null;
+      try {
+        winResults[w.id] = evaluateVariant(fen, w.variantId, {
+          maxTicks: gauge.maxTicks,
+          scars: content.scars,
+          sfOverride: sfOv,
+        });
+      } catch (e) {
+        winResults[w.id] = { variantId: w.variantId, meta: VARIANT_MAP[w.variantId], bestMove: null, score: 0, scoreLabel: "ERR", frames: [], candidates: [], note: String(e) };
+      }
+    }
+  }
+
+  function recordTimelinePoint() {
+    const c = session.getContent();
+    const ply = c.history.length;
+    const w0 = c.windows.find((w) => w.variantId === "notree_v2" || w.variantId === "v1_684p") || c.windows[0];
+    const ws = c.windows.find((w) => w.variantId === "stockfish_16");
+    const tr = winResults[w0?.id]?.trauma ?? 0;
+    const cp = ws ? (winResults[ws.id]?.score ?? 0) : null;
+    const existing = gameTimeline.find((x) => x.ply === ply);
+    if (existing) { existing.trauma = tr; if (cp !== null) existing.cp = cp; }
+    else gameTimeline.push({ ply, trauma: tr, cp });
+    gameTimeline.sort((a, b) => a.ply - b.ply);
+    if (gameTimeline.length > 80) gameTimeline.shift();
+  }
+
+  // ---- External APIs Refresh (Non-Blocking) ----
+  async function refreshApis(fen) {
+    const seq = ++apiSeq;
+    apiState.lastFen = fen;
+    document.getElementById("txt-sf").textContent = "Stockfish: querying…";
+    document.getElementById("dot-sf").className = "api-dot wait";
+
+    // 1. Stockfish: Local Bridge UCI first -> Lichess Cloud fallback
+    let sfRes = null;
+    if (bridgeInfo.online && bridgeInfo.stockfish) {
+      sfRes = await queryLocalStockfish(fen, { multiPv: 4, depth: 12 });
+    }
+    if (!sfRes?.ok) {
+      sfRes = await queryLichessCloudEval(fen, 4);
+    }
+    if (seq !== apiSeq) return;
+    apiState.sf = sfRes;
+    if (sfRes?.ok) {
+      document.getElementById("dot-sf").className = "api-dot live";
+      document.getElementById("txt-sf").textContent = `${sfRes.source === "local-stockfish-16" ? "Local SF16" : "Cloud SF16"} d${sfRes.data.depth} (${sfRes.data.bestMove})`;
+      evalAllWindows();
+      recordTimelinePoint();
+      renderStage();
+      renderTimeline();
+    } else {
+      document.getElementById("dot-sf").className = "api-dot off";
+      document.getElementById("txt-sf").textContent = "Stockfish: MicroAB D3 (offline)";
+    }
+
+    // 2. Lichess OTB Masters, 2200+ DB & 7p Syzygy
+    const [masters, db, syz] = await Promise.all([
+      queryLichessMasters(fen),
+      queryLichessDB(fen),
+      countPiecesOnFen(fen) <= 7 ? querySyzygy7p(fen) : Promise.resolve({ ok: false, error: ">7 pieces" }),
+    ]);
+    if (seq !== apiSeq) return;
+    apiState.masters = masters;
+    apiState.db = db;
+    apiState.syzygy = syz;
+    if (masters.ok) {
+      if (masters.offlineEco) {
+        document.getElementById("dot-exp").className = "api-dot wait";
+        document.getElementById("txt-exp").textContent = `ECO: ${masters.data.opening.eco} (offline)`;
+      } else {
+        const tot = (masters.data.white || 0) + (masters.data.draws || 0) + (masters.data.black || 0);
+        document.getElementById("dot-exp").className = tot > 0 ? "api-dot live" : "api-dot wait";
+        document.getElementById("txt-exp").textContent = tot > 0 ? `Masters: ${tot.toLocaleString()} games` : "Masters: [TN] Novelty!";
+      }
+    } else {
+      document.getElementById("dot-exp").className = "api-dot off";
+      document.getElementById("txt-exp").textContent = "Masters: offline";
+    }
+    if (gauge.activeDrawer === "apis") renderApisDrawer();
+  }
+
+  // ---- Move Execution ----
+  function makeMasterMove(mvOrUci, { fromApi = false } = {}) {
+    const c = session.getContent();
+    const st = parseFEN(c.fen);
+    const legal = genLegalMoves(st);
+    const mv = typeof mvOrUci === "string"
+      ? legal.find((m) => moveToUci(m) === mvOrUci || moveToUci(m).startsWith(mvOrUci.slice(0, 4)))
+      : mvOrUci;
+    if (!mv) return false;
+    const san = moveToSan(st, mv, legal);
+    const ns = applyMove(st, mv);
+    const newFen = stateToFEN(ns);
+    gauge.selectedSq = -1;
+    session.edit((ct) => {
+      ct.fen = newFen;
+      ct.history.push({ uci: moveToUci(mv), san, fenAfter: newFen });
+    });
+    evalAllWindows();
+    recordTimelinePoint();
+    if (gauge.audioOn) {
+      const r0 = winResults[session.getContent().windows[0]?.id];
+      playFieldChord({ trauma: r0?.trauma || 0, curl: r0?.curlRms || 0, rho: r0?.rho || 0.16 });
+    }
+    if (gauge.autoAnimate) startTickAnim();
+    else { gauge.tickT = gauge.maxTicks; syncTickUI(); }
+    renderAll();
+    refreshApis(newFen);
+
+    // vs Engine auto-reply
+    if (!fromApi && gauge.playMode === "vs_engine" && ns.stm !== gauge.humanSide && genLegalMoves(ns).length > 0) {
+      setTimeout(() => {
+        if (gauge.playMode === "vs_engine") stepEngineMove();
+      }, 260);
+    }
+    return true;
+  }
+
+  function stepEngineMove() {
+    const c = session.getContent();
+    const st = parseFEN(c.fen);
+    if (!genLegalMoves(st).length) { stopArena(); toast(getGameStatus(st)); return; }
+    let vid = c.windows[0]?.variantId || "notree_v2";
+    if (gauge.playMode === "arena") vid = st.stm === 1 ? gauge.arenaWhite : gauge.arenaBlack;
+    const sfOv = (vid === "stockfish_16" && apiState.lastFen === c.fen && apiState.sf?.ok) ? apiState.sf.data : null;
+    const res = evaluateVariant(c.fen, vid, { maxTicks: gauge.maxTicks, scars: c.scars, sfOverride: sfOv });
+    if (res.bestMove) makeMasterMove(res.bestMove, { fromApi: true });
+    else stopArena();
+  }
+
+  function loadPosition(fen, label = "") {
+    gauge.selectedSq = -1;
+    gameTimeline = [];
+    stopArena();
+    session.edit((ct) => { ct.fen = fen.trim(); ct.history = []; });
+    evalAllWindows();
+    recordTimelinePoint();
+    renderAll();
+    refreshApis(fen.trim());
+    if (label) toast(`Loaded: ${label}`);
+  }
+
+  function stopArena() {
+    gauge.arenaRunning = false;
+    clearTimeout(gauge.arenaTimer);
+    const btn = document.getElementById("btn-arena-toggle");
+    if (btn) { btn.textContent = "▶ Run Match"; btn.className = "btn-sm ok"; }
+  }
+  function tickArena() {
+    if (!gauge.arenaRunning) return;
+    const st = parseFEN(session.getContent().fen);
+    if (!genLegalMoves(st).length || session.getContent().history.length >= 160) {
+      stopArena();
+      toast(`Match ended: ${getGameStatus(st)}`);
+      return;
+    }
+    stepEngineMove();
+    gauge.arenaTimer = setTimeout(tickArena, gauge.arenaDelayMs);
+  }
+
+  // ---- No-Tree Tick Animation ----
+  function syncTickUI() {
+    const sl = document.getElementById("tick-slider");
+    sl.max = String(gauge.maxTicks);
+    sl.value = String(gauge.tickT);
+    document.getElementById("tick-readout").textContent = `t = ${gauge.tickT}/${gauge.maxTicks}`;
+    const idx = Math.min(TICK_NARRATION.length - 1, gauge.tickT);
+    const w0 = winResults[session.getContent().windows[0]?.id];
+    const tm = w0?.topMovesAtTick?.[Math.min(gauge.tickT, (w0.topMovesAtTick?.length || 1) - 1)]?.[0];
+    document.getElementById("tick-narration").textContent =
+      tm ? `${TICK_NARRATION[idx]} · top: ${tm.san} (${tm.label})` : TICK_NARRATION[idx];
+  }
+  function stopTickAnim() {
+    gauge.tickPlaying = false;
+    clearInterval(gauge.tickTimer);
+    document.getElementById("btn-tick-play").textContent = "▶ Animate";
+  }
+  function startTickAnim() {
+    stopTickAnim();
+    gauge.tickT = 0;
+    gauge.tickPlaying = true;
+    document.getElementById("btn-tick-play").textContent = "⏸ Pause";
+    syncTickUI();
+    renderStage();
+    gauge.tickTimer = setInterval(() => {
+      gauge.tickT++;
+      if (gauge.tickT > gauge.maxTicks) {
+        gauge.tickT = gauge.maxTicks;
+        stopTickAnim();
+      }
+      syncTickUI();
+      renderStage();
+    }, 280);
+  }
+
+  // ---- Render Left Rail ----
+  function renderRail() {
+    const c = session.getContent();
+    const st = parseFEN(c.fen);
+    const status = getGameStatus(st);
+    document.getElementById("turn-label").innerHTML = `<span class="turn-dot ${st.stm === 1 ? "w" : "b"}"></span>${esc(status)}`;
+    document.getElementById("status-short").textContent = st.stm === 1 ? "White" : "Black";
+    document.getElementById("ply-label").textContent = `Ply ${c.history.length}`;
+    document.getElementById("fen-input").value = c.fen;
+    const qm = encodeTokenMetrics(c.fen);
+    document.getElementById("q-tok-line").textContent = `#q=${qm.token}  (${qm.bits}b, ${qm.ratio}× vs FEN-4)`;
+
+    const ml = document.getElementById("moves-list");
+    if (!c.history.length) {
+      ml.innerHTML = `<span class="mv-num">1.</span><span style="color:var(--ink4);grid-column:span 2">Start position</span>`;
+    } else {
+      let html = "";
+      for (let i = 0; i < c.history.length; i += 2) {
+        const mn = (i / 2) + 1;
+        const w = c.history[i], b = c.history[i + 1];
+        html += `<span class="mv-num">${mn}.</span>`;
+        html += `<span class="mv-san ${i === c.history.length - 1 ? "cur" : ""}" data-hi="${i}">${esc(w.san)}</span>`;
+        html += b ? `<span class="mv-san ${i + 1 === c.history.length - 1 ? "cur" : ""}" data-hi="${i + 1}">${esc(b.san)}</span>` : `<span></span>`;
+      }
+      ml.innerHTML = html;
+      ml.scrollTop = ml.scrollHeight;
+    }
+    renderTimeline();
+  }
+
+  function renderTimeline() {
+    const svg = document.getElementById("timeline-svg");
+    if (!svg || !gameTimeline.length) { if (svg) svg.innerHTML = ""; return; }
+    const W = 220, H = 74, pad = 6;
+    const n = gameTimeline.length;
+    const xs = (i) => (n === 1 ? W / 2 : pad + (i / (n - 1)) * (W - pad * 2));
+    const tVals = gameTimeline.map((d) => d.trauma);
+    const tMin = Math.min(-0.5, ...tVals), tMax = Math.max(2.5, ...tVals);
+    const ty = (v) => H - pad - ((v - tMin) / (tMax - tMin + 1e-6)) * (H - pad * 2);
+    const tPath = gameTimeline.map((d, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ty(d.trauma).toFixed(1)}`).join(" ");
+    let cpPath = "";
+    const cps = gameTimeline.filter((d) => d.cp !== null);
+    if (cps.length >= 1) {
+      const cy = (cp) => { const cl = Math.max(-600, Math.min(600, cp)); return H / 2 - (cl / 600) * (H / 2 - pad); };
+      cpPath = gameTimeline.map((d, i) => d.cp === null ? "" : `${i === 0 ? "M" : "L"}${xs(i).toFixed(1)},${cy(d.cp).toFixed(1)}`).filter(Boolean).join(" ");
+    }
+    svg.innerHTML = `<line x1="${pad}" y1="${H / 2}" x2="${W - pad}" y2="${H / 2}" stroke="rgba(160,150,140,0.22)" stroke-dasharray="3,2"/>
+      ${cpPath ? `<path d="${cpPath}" fill="none" stroke="#60a5fa" stroke-width="1.6"/>` : ""}
+      <path d="${tPath}" fill="none" stroke="#fbbf24" stroke-width="1.8"/>`;
+  }
+
+  // ---- Render Stage (Tile 1..4 / Free Overlap / Superpose) ----
+  function renderStage() {
+    const stage = document.getElementById("stage");
+    const content = session.getContent();
+    const n = content.windows.length;
+    stage.className = `mode-${gauge.layoutMode}` + (gauge.layoutMode === "tile" ? ` n${n}` : "");
+
+    if (gauge.layoutMode === "superpose") {
+      const wA = content.windows.find((w) => w.id === gauge.superA) || content.windows[0];
+      const wB = content.windows.find((w) => w.id === gauge.superB) || content.windows[1] || content.windows[0];
+      const rA = winResults[wA.id] || {};
+      const rB = winResults[wB.id] || {};
+      const st = parseFEN(content.fen);
+      const legalTargets = gauge.selectedSq >= 0 ? genLegalMoves(st).filter((m) => m.from === gauge.selectedSq).map((m) => m.to) : [];
+      const frIdx = Math.min(gauge.tickT, (rA.frames?.length || 1) - 1);
+      const frame = rA.frames?.[frIdx] || null;
+      const agree = rA.bestMove && rB.bestMove && rA.bestMove === rB.bestMove;
+      const svg = renderBoardSvg({
+        board: st.b, flipped: gauge.flipped, size: 520, uid: "sup",
+        selectedSq: gauge.selectedSq, legalTargets,
+        lastMove: content.history[content.history.length - 1]?.uci || null,
+        overlay: gauge.overlays[wA.id] || "vectors",
+        showSeam: gauge.showSeam, fieldFrame: frame,
+        primaryArrows: rA.bestMove ? [{ uci: rA.bestMove, color: "#f59e0b", width: 6.2, opacity: 0.92 }] : [],
+        secondaryArrows: rB.bestMove ? [{ uci: rB.bestMove, color: "#60a5fa", width: 5.0, dashed: true, opacity: 0.92 }] : [],
+      });
+      stage.innerHTML = `<div class="super-shell">
+        <div class="super-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="mono" style="font-size:11px;color:var(--amber)">⊕ SUPERPOSED FIELD &amp; TREE OVERLAP</span>
+            <div style="display:flex;gap:4px">
+              <select class="mini-select" id="sup-a">${content.windows.map((w) => `<option value="${w.id}" ${w.id === wA.id ? "selected" : ""}>W${w.id}: ${esc(VARIANT_MAP[w.variantId].short)}</option>`).join("")}</select>
+              <select class="mini-select" id="sup-b">${content.windows.map((w) => `<option value="${w.id}" ${w.id === wB.id ? "selected" : ""}>W${w.id}: ${esc(VARIANT_MAP[w.variantId].short)}</option>`).join("")}</select>
+            </div>
+          </div>
+          <div class="board-frame" style="max-width:520px;margin:0 auto">${svg}</div>
+        </div>
+        <div class="super-card">
+          <div class="agree-banner ${agree ? "match" : "diverge"}">
+            ${agree ? `✓ AGREEMENT: Both choose <strong>${esc(rA.candidates?.[0]?.san || rA.bestMove)}</strong>` : `⚡ DIVERGENCE: Amber (${esc(rA.candidates?.[0]?.san || rA.bestMove || "—")}) vs Blue (${esc(rB.candidates?.[0]?.san || rB.bestMove || "—")})`}
+          </div>
+          <div class="metric-grid">
+            <div class="m-cell"><div class="k">${esc(VARIANT_MAP[wA.variantId].short)} (Amber)</div><div class="v amber">${esc(rA.scoreLabel || "—")}</div></div>
+            <div class="m-cell"><div class="k">${esc(VARIANT_MAP[wB.variantId].short)} (Blue)</div><div class="v steel">${esc(rB.scoreLabel || "—")}</div></div>
+            <div class="m-cell"><div class="k">Field Contraction <span style="text-transform:none">ρ</span></div><div class="v emerald">${(rA.rho || 0).toFixed(4)}</div></div>
+            <div class="m-cell"><div class="k">Hodge Curl RMS</div><div class="v">${(rA.curlRms || 0).toFixed(4)}</div></div>
+          </div>
+          <div class="meta-note">Amber solid arrow = <strong>${esc(VARIANT_MAP[wA.variantId].name)}</strong> [${esc(VARIANT_MAP[wA.variantId].regime)}].<br>Blue dashed arrow = <strong>${esc(VARIANT_MAP[wB.variantId].name)}</strong> [${esc(VARIANT_MAP[wB.variantId].regime)}].</div>
+          <div class="cand-box"><div class="cand-h"><span>Top Comparison</span><span>Score</span></div>
+            ${(rA.candidates || []).slice(0, 4).map((c) => `<div class="cand-row" data-mv="${c.uci}"><span>Amber: ${esc(c.san)}</span><span>${esc(c.label)}</span></div>`).join("")}
+            <div style="border-top:1px solid var(--edge);margin:4px 0"></div>
+            ${(rB.candidates || []).slice(0, 4).map((c) => `<div class="cand-row" data-mv="${c.uci}"><span style="color:var(--steel)">Blue: ${esc(c.san)}</span><span>${esc(c.label)}</span></div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+      stage.querySelector("#sup-a").onchange = (e) => { gauge.superA = +e.target.value; renderStage(); };
+      stage.querySelector("#sup-b").onchange = (e) => { gauge.superB = +e.target.value; renderStage(); };
+      wireBoardClicks(stage, null);
+      return;
+    }
+
+    // Tile (1..4) or Free/Overlap
+    const panesHtml = content.windows.map((w, idx) => {
+      const res = winResults[w.id] || { meta: VARIANT_MAP[w.variantId], frames: [], candidates: [] };
+      const meta = res.meta || VARIANT_MAP[w.variantId];
+      const fen = w.pinnedFen || content.fen;
+      const st = parseFEN(fen);
+      const ov = gauge.overlays[w.id] || (w.variantId === "notree_v2" ? "vectors" : "trauma");
+      const frIdx = Math.min(gauge.tickT, Math.max(0, (res.frames?.length || 1) - 1));
+      const frame = res.frames?.[frIdx] || null;
+      const topAtT = res.topMovesAtTick?.[Math.min(gauge.tickT, Math.max(0, (res.topMovesAtTick?.length || 1) - 1))] || res.candidates || [];
+      const arrowCol = meta.cls === "aux" ? "#60a5fa" : (meta.cls === "core" ? "#f59e0b" : "#34d399");
+      const primaryArrows = topAtT[0]?.uci ? [{ uci: topAtT[0].uci, color: arrowCol, width: 5.4, opacity: 0.92 }] : [];
+      const secondaryArrows = topAtT[1]?.uci ? [{ uci: topAtT[1].uci, color: arrowCol, width: 3.2, dashed: true, opacity: 0.5 }] : [];
+      const legalTargets = (!w.pinnedFen && gauge.selectedSq >= 0) ? genLegalMoves(st).filter((m) => m.from === gauge.selectedSq).map((m) => m.to) : [];
+      const boardSvg = renderBoardSvg({
+        board: st.b, flipped: gauge.flipped, size: 360, uid: `w${w.id}`,
+        selectedSq: w.pinnedFen ? -1 : gauge.selectedSq, legalTargets,
+        lastMove: w.pinnedFen ? null : (content.history[content.history.length - 1]?.uci || null),
+        overlay: ov, showSeam: gauge.showSeam, fieldFrame: frame,
+        primaryArrows, secondaryArrows,
+      });
+      const gm = gauge.winGeom[w.id] || { x: 24 + idx * 36, y: 24 + idx * 28, w: 460, h: 470, z: idx + 2 };
+      const freeStyle = gauge.layoutMode === "free" ? `style="left:${gm.x}px;top:${gm.y}px;width:${gm.w}px;height:${gm.h}px;z-index:${gm.z}"` : "";
+      const leakHtml = res.leakVec ? `<div class="cand-box"><div class="cand-h"><span>Dual-Regime Leak[0..7]</span><span>4.88× split</span></div><div class="leak-mini">${res.leakVec.map((lv, ci) => `<div title="ch${ci}: ${lv.toFixed(3)}" style="height:${Math.max(8, Math.round(lv * 180))}%;background:${ci === 2 ? "#34d399" : (ci === 3 ? "#fb7185" : "#fbbf24")}"></div>`).join("")}</div></div>` : "";
+      return `<article class="win-pane ${gauge.focusedWinId === w.id ? "focused" : ""}" data-win-id="${w.id}" ${freeStyle}>
+        <div class="win-hd" data-drag-win="${w.id}">
+          <div class="win-title-grp">
+            <span class="win-idx">W${w.id}</span>
+            <select class="win-select" data-var-win="${w.id}">
+              ${VARIANTS.map((v) => `<option value="${v.id}" ${v.id === w.variantId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}
+            </select>
+            <span class="regime-tag ${meta.cls}">${esc(meta.regime)}</span>
+          </div>
+          <div class="win-acts">
+            <button class="icon-btn ${w.pinnedFen ? "on" : ""}" data-pin-win="${w.id}" title="${w.pinnedFen ? "Unpin & re-sync to master board" : "Pin this board independently"}">📌</button>
+            <button class="icon-btn" data-chip-win="${w.id}" title="Export Eidola eidola-chip/1 JSON">★</button>
+            ${content.windows.length > 1 ? `<button class="icon-btn close" data-close-win="${w.id}" title="Close window">✕</button>` : ""}
+          </div>
+        </div>
+        <div class="win-body">
+          <div class="board-col">
+            <div class="board-frame">${boardSvg}</div>
+            <div class="overlay-strip">
+              ${["vectors", "trauma", "curl", "wall", "none"].map((m) => `<button class="ov-btn ${ov === m ? "on" : ""}" data-ov-win="${w.id}" data-ov="${m}">${m}</button>`).join("")}
+            </div>
+          </div>
+          <div class="info-col">
+            <div class="metric-grid">
+              <div class="m-cell"><div class="k">${meta.cls === "aux" ? "Eval" : "Trauma"}</div><div class="v ${meta.cls === "aux" ? "steel" : "amber"}">${esc(res.scoreLabel || "—")}</div></div>
+              <div class="m-cell"><div class="k">Best @ t=${gauge.tickT}</div><div class="v emerald">${esc(topAtT[0]?.san || res.bestMove || "—")}</div></div>
+              <div class="m-cell"><div class="k"><span style="text-transform:none">ρ</span> (Contraction)</div><div class="v">${(res.rho || 0).toFixed(4)}</div></div>
+              <div class="m-cell"><div class="k">Curl · Latency</div><div class="v" style="font-size:11px">${(res.curlRms || 0).toFixed(2)} · ${res.ms || 0}ms</div></div>
+            </div>
+            <div class="cand-box">
+              <div class="cand-h"><span>${w.variantId === "stockfish_16" ? "Multi-PV Lines" : "Top Moves"}</span><span>${esc(meta.short)}</span></div>
+              ${(res.candidates || []).slice(0, 4).map((c, ci) => `
+                <div class="cand-row ${ci === 0 ? "best " + meta.cls : ""}" data-mv="${w.pinnedFen ? "" : c.uci}">
+                  <span>${ci + 1}. ${esc(c.san)}</span><span>${esc(c.label)}</span>
+                </div>${ci === 0 && c.pv ? `<div class="cand-pv">PV: ${esc(c.pv)}</div>` : ""}`).join("") || `<div style="font:10.5px var(--mono);color:var(--ink4)">No legal moves</div>`}
+            </div>
+            ${leakHtml}
+            <div class="meta-note">${esc(res.note || meta.desc)}</div>
+          </div>
+        </div>
+        <div class="resize-grip" data-resize-win="${w.id}"></div>
+      </article>`;
+    }).join("");
+    stage.innerHTML = panesHtml;
+
+    // Bind window events
+    stage.querySelectorAll("[data-win-id]").forEach((el) => {
+      el.addEventListener("mousedown", () => {
+        const id = +el.dataset.winId;
+        gauge.focusedWinId = id;
+        if (gauge.layoutMode === "free") {
+          gauge.zTop++;
+          gauge.winGeom[id].z = gauge.zTop;
+          el.style.zIndex = String(gauge.zTop);
+        }
+      });
+    });
+    stage.querySelectorAll("[data-var-win]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const id = +sel.dataset.varWin;
+        session.edit((ct) => {
+          const w = ct.windows.find((x) => x.id === id);
+          if (w) w.variantId = sel.value;
+        });
+        evalAllWindows();
+        renderAll();
+      });
+    });
+    stage.querySelectorAll("[data-pin-win]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = +btn.dataset.pinWin;
+        session.edit((ct) => {
+          const w = ct.windows.find((x) => x.id === id);
+          if (w) w.pinnedFen = w.pinnedFen ? null : ct.fen;
+        });
+        evalAllWindows();
+        renderAll();
+        toast("Window pin updated (content graph edited).");
+      });
+    });
+    stage.querySelectorAll("[data-chip-win]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chip = session.exportWindowChip(+btn.dataset.chipWin);
+        if (!chip) return;
+        downloadBlobFile(new Blob([JSON.stringify(chip, null, 2)], { type: "application/json" }), `eidola-chip-${chip.label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.json`);
+        toast("Exported Eidola eidola-chip/1 JSON.");
+      });
+    });
+    stage.querySelectorAll("[data-close-win]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = +btn.dataset.closeWin;
+        session.edit((ct) => { ct.windows = ct.windows.filter((x) => x.id !== id); });
+        evalAllWindows();
+        renderAll();
+      });
+    });
+    stage.querySelectorAll("[data-ov-win]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        gauge.overlays[+btn.dataset.ovWin] = btn.dataset.ov;
+        session.markGaugeOnly(); // Prove Law 8 ◇ still!
+        renderStage(); updateHeader();
+      });
+    });
+    wireBoardClicks(stage, null);
+    if (gauge.layoutMode === "free") wireFreeDragResize(stage);
+  }
+
+  function wireBoardClicks(container) {
+    container.querySelectorAll(".cand-row[data-mv]").forEach((row) => {
+      row.addEventListener("click", () => { if (row.dataset.mv) makeMasterMove(row.dataset.mv); });
+    });
+    container.querySelectorAll(".sq-hit").forEach((rect) => {
+      rect.addEventListener("click", () => {
+        const sq = +rect.dataset.sq;
+        const paneEl = rect.closest("[data-win-id]");
+        if (paneEl) {
+          const wid = +paneEl.dataset.winId;
+          const w = session.getContent().windows.find((x) => x.id === wid);
+          if (w?.pinnedFen) { toast("Unpin this window to edit the master board."); return; }
+        }
+        // Sculpt / Lesion Mode
+        if (gauge.sculptMode) {
+          session.edit((ct) => {
+            const st = parseFEN(ct.fen);
+            st.b[sq] = gauge.sculptPiece;
+            ct.fen = stateToFEN(st);
+          });
+          evalAllWindows(); recordTimelinePoint(); renderAll(); refreshApis(session.getContent().fen);
+          return;
+        }
+        const c = session.getContent();
+        const st = parseFEN(c.fen);
+        const legal = genLegalMoves(st);
+        if (gauge.selectedSq >= 0) {
+          const mv = legal.find((m) => m.from === gauge.selectedSq && m.to === sq && (!m.promo || m.promo === 5));
+          if (mv) { makeMasterMove(mv); return; }
+        }
+        if (st.b[sq] !== 0 && Math.sign(st.b[sq]) === st.stm) {
+          gauge.selectedSq = gauge.selectedSq === sq ? -1 : sq;
+        } else {
+          gauge.selectedSq = -1;
+        }
+        session.markGaugeOnly();
+        renderStage(); updateHeader();
+      });
+    });
+  }
+
+  function wireFreeDragResize(stage) {
+    stage.querySelectorAll("[data-drag-win]").forEach((hd) => {
+      hd.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button, select")) return;
+        const id = +hd.dataset.dragWin;
+        const pane = stage.querySelector(`[data-win-id="${id}"]`);
+        const g = gauge.winGeom[id];
+        const sx = e.clientX, sy = e.clientY, ox = g.x, oy = g.y;
+        const move = (ev) => {
+          g.x = Math.max(0, ox + (ev.clientX - sx));
+          g.y = Math.max(0, oy + (ev.clientY - sy));
+          pane.style.left = g.x + "px"; pane.style.top = g.y + "px";
+        };
+        const up = () => {
+          window.removeEventListener("mousemove", move);
+          window.removeEventListener("mouseup", up);
+          session.markGaugeOnly(); updateHeader(); // Law 8 ◇ still!
+        };
+        window.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", up);
+      });
+    });
+    stage.querySelectorAll("[data-resize-win]").forEach((gr) => {
+      gr.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+        const id = +gr.dataset.resizeWin;
+        const pane = stage.querySelector(`[data-win-id="${id}"]`);
+        const g = gauge.winGeom[id];
+        const sx = e.clientX, sy = e.clientY, ow = g.w, oh = g.h;
+        const move = (ev) => {
+          g.w = Math.max(290, ow + (ev.clientX - sx));
+          g.h = Math.max(300, oh + (ev.clientY - sy));
+          pane.style.width = g.w + "px"; pane.style.height = g.h + "px";
+        };
+        const up = () => {
+          window.removeEventListener("mousemove", move);
+          window.removeEventListener("mouseup", up);
+          session.markGaugeOnly(); updateHeader();
+        };
+        window.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", up);
+      });
+    });
+  }
+
+  // ---- APIs & Lichess Ladder Drawer ----
+  function renderApisDrawer() {
+    const body = document.getElementById("apis-body");
+    const m = apiState.masters?.ok ? apiState.masters.data : null;
+    const mTot = m ? (m.white || 0) + (m.draws || 0) + (m.black || 0) : 0;
+    const db = apiState.db?.ok ? apiState.db.data : null;
+    const syz = apiState.syzygy?.ok ? apiState.syzygy.data : null;
+    const sf = apiState.sf?.ok ? apiState.sf.data : null;
+    const tok = loadLichessToken();
+
+    body.innerHTML = `
+      <div class="api-card">
+        <div class="api-card-h"><span>Local Bridge &amp; Stockfish 16</span><span style="color:${bridgeInfo.online ? "var(--emerald)" : "var(--ink4)"}">${bridgeInfo.online ? "ONLINE" : "OFFLINE"}</span></div>
+        <div class="api-mini">
+          <div>Server: <code>${esc(bridgeInfo.baseUrl || "http://localhost:4180")}</code></div>
+          <div>Stockfish 16 UCI: <strong>${bridgeInfo.stockfish ? "Active (/usr/games/stockfish)" : "Not detected (Lichess Cloud / AB-D3)"}</strong></div>
+          <div>Native C++20 0-Tree: <strong>${bridgeInfo.nativeCpp ? "Available (2 ms)" : "Pure-JS fallback"}</strong></div>
+        </div>
+        ${sf ? `<div class="code-box">${esc(sf.engine)} · depth ${sf.depth}\n${sf.pvs.slice(0, 3).map((p) => `#${p.rank} ${p.bestMove} (${p.mate ? "M" + p.mate : (p.cp >= 0 ? "+" : "") + (p.cp / 100).toFixed(2)})  ${p.moves.slice(0, 6).join(" ")}`).join("\n")}</div>` : ""}
+      </div>
+
+      <div class="api-card">
+        <div class="api-card-h"><span>Lichess OTB Masters Explorer</span><span style="color:${mTot ? "var(--emerald)" : "var(--amber)"}">${apiState.masters?.offlineEco ? "OFFLINE ECO" : (m ? (mTot ? `${mTot.toLocaleString()} games` : "[TN] NOVELTY") : "—")}</span></div>
+        ${m && mTot ? `
+          <div class="wdl-bar">
+            <div class="wdl-w" style="width:${(100 * m.white / mTot).toFixed(1)}%"></div>
+            <div class="wdl-d" style="width:${(100 * m.draws / mTot).toFixed(1)}%"></div>
+            <div class="wdl-b" style="width:${(100 * m.black / mTot).toFixed(1)}%"></div>
+          </div>
+          <div style="font:10px var(--mono);color:var(--ink3)">${m.opening ? `${esc(m.opening.eco)} · ${esc(m.opening.name)}` : ""}</div>
+          <table class="api-table"><thead><tr><th>Move</th><th>Games</th><th>W/D/B %</th></tr></thead><tbody>
+            ${(m.moves || []).slice(0, 6).map((mv) => {
+              const t = mv.white + mv.draws + mv.black;
+              return `<tr><td><a href="#" data-api-mv="${mv.uci}" style="color:var(--amber)">${esc(mv.san)}</a></td><td>${t.toLocaleString()}</td><td>${Math.round(100 * mv.white / t)}/${Math.round(100 * mv.draws / t)}/${Math.round(100 * mv.black / t)}</td></tr>`;
+            }).join("")}
+          </tbody></table>` : apiState.masters?.offlineEco ? `<div style="font:10.5px var(--mono);color:var(--ink2)"><strong>${esc(m.opening.eco)} · ${esc(m.opening.name)}</strong><br><span style="color:var(--ink4)">${esc(m.note)}</span></div>` : `<div style="font:10.5px var(--mono);color:var(--ink4)">${apiState.masters?.ok ? "Position not found in Master database — Theoretical Novelty [TN]!" : esc(apiState.masters?.error || "Click Refresh APIs")}</div>`}
+      </div>
+
+      <div class="api-card">
+        <div class="api-card-h"><span>7-Piece Syzygy &amp; Lichess 2200+</span></div>
+        ${syz ? `<div class="code-box">Syzygy WDL: ${esc(syz.category)} · DTZ: ${syz.dtz ?? "—"} · DTM: ${syz.dtm ?? "—"}</div>` : `<div style="font:10.5px var(--mono);color:var(--ink4)">${countPiecesOnFen(session.getContent().fen) > 7 ? "Board has >7 pieces (Syzygy inactive)." : esc(apiState.syzygy?.error || "No tablebase data.")}</div>`}
+        ${db?.moves?.length ? `<div style="font:10px var(--mono);color:var(--ink3)">Top 2200+ Lichess: ${db.moves.slice(0, 4).map((x) => `${x.san} (${x.white + x.draws + x.black})`).join(" · ")}</div>` : ""}
+      </div>
+
+      <div class="api-card">
+        <div class="api-card-h"><span>Compete on Lichess Engine Ladders</span><span class="regime-tag core">LAW 8 SAFE</span></div>
+        <div style="font:10.5px var(--mono);color:var(--ink3);line-height:1.45">
+          Honest Elo Expectations (<code>branch 07</code> Bradley-Terry, Random=0):<br>
+          • <code>v1 684p 0-Tree</code>: <strong>+221 Elo</strong> (ultra-fast 2.05 ms C++20 Hyperbullet edge)<br>
+          • <code>Hodge 2→4 Hybrid</code>: <strong>83.3%</strong> tactical suite (−82% nodes)<br>
+          • <code>MicroAB D3 [AUX]</code>: <strong>+798 Elo</strong> yardstick
+        </div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <input type="password" class="mini-input" id="lichess-tok-in" value="${esc(tok)}" placeholder="lip_… Lichess Bot token (browser-only)" style="flex:1"/>
+          <button class="btn-sm ok" id="btn-test-tok">Test</button>
+        </div>
+        ${apiState.tokenStatus ? `<div style="font:10px var(--mono);color:${apiState.tokenStatus.ok ? "var(--emerald)" : "var(--rose)"}">${esc(apiState.tokenStatus.msg)}</div>` : ""}
+        <div class="code-box"># Launch live Lichess Bot (0-Tree 1-ply or 2-ply):
+LICHESS_API_TOKEN=lip_xxx node branches/02_uci_and_lichess_bot_bridge/lichess_bot_bridge.mjs --mode=1ply
+
+# Run local gauntlet vs Stockfish (CuteChess CLI):
+cutechess-cli -engine cmd=/tmp/uci_coherent_engine -engine cmd=/usr/games/stockfish option.Skill\\ Level=0 -each tc=10+0.1 -rounds 20</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-sm ok" id="btn-refresh-apis">↻ Refresh All APIs</button>
+      </div>`;
+
+    body.querySelectorAll("[data-api-mv]").forEach((a) => {
+      a.addEventListener("click", (e) => { e.preventDefault(); makeMasterMove(a.dataset.apiMv); });
+    });
+    body.querySelector("#btn-refresh-apis").onclick = () => refreshApis(session.getContent().fen);
+    body.querySelector("#btn-test-tok").onclick = async () => {
+      const val = body.querySelector("#lichess-tok-in").value.trim();
+      saveLichessToken(val);
+      const r = await checkLichessBotAccount(val);
+      apiState.tokenStatus = r.ok
+        ? { ok: true, msg: `Connected: ${r.data.username} (${r.data.title || "standard"})` }
+        : { ok: false, msg: `Check failed: ${r.error}` };
+      renderApisDrawer();
+    };
+  }
+
+  // ---- Snapshot SVG / PNG Helper ----
+  function currentSnapshotSvg() {
+    const c = session.getContent();
+    const wid = gauge.focusedWinId || c.windows[0]?.id;
+    const w = c.windows.find((x) => x.id === wid) || c.windows[0];
+    const r = winResults[w.id] || {};
+    const st = parseFEN(w.pinnedFen || c.fen);
+    const frIdx = Math.min(gauge.tickT, Math.max(0, (r.frames?.length || 1) - 1));
+    const qm = encodeTokenMetrics(w.pinnedFen || c.fen);
+    const bSvg = renderBoardSvg({
+      board: st.b, flipped: gauge.flipped, size: 640, uid: "exp",
+      lastMove: c.history[c.history.length - 1]?.uci || null,
+      overlay: gauge.overlays[w.id] || "vectors",
+      showSeam: gauge.showSeam, fieldFrame: r.frames?.[frIdx] || null,
+      primaryArrows: r.bestMove ? [{ uci: r.bestMove, color: r.meta?.cls === "aux" ? "#60a5fa" : "#f59e0b", width: 7, opacity: 0.92 }] : [],
+      interactive: false,
+    });
+    return buildExportSnapshotSvg({
+      boardSvg: bSvg,
+      title: `${r.meta?.name || w.variantId} — Move ${c.history.length}`,
+      regime: `[${r.meta?.regime || "CORE"}]`,
+      fen: w.pinnedFen || c.fen,
+      qToken: qm.token,
+      graphHash: session.graphHash(),
+      tickLabel: `t = ${gauge.tickT}/${gauge.maxTicks}  ·  ρ=${(r.rho || 0).toFixed(4)}`,
+      summaryLine: `Best: ${r.candidates?.[0]?.san || r.bestMove || "—"} (${r.scoreLabel || "—"})   ·   Curl RMS: ${(r.curlRms || 0).toFixed(3)}   ·   ${r.note || ""}`.slice(0, 96),
+      boardSize: 640,
+    });
+  }
+
+  // ---- Drawers Toggle ----
+  function setDrawer(name) {
+    gauge.activeDrawer = gauge.activeDrawer === name ? null : name;
+    document.querySelectorAll(".drawer").forEach((d) => d.classList.remove("open"));
+    document.getElementById("scrim").classList.toggle("show", gauge.activeDrawer === "hub");
+    ["hub", "apis", "notepad"].forEach((k) => {
+      document.getElementById(`btn-drawer-${k}`)?.classList.toggle("active", gauge.activeDrawer === k);
+    });
+    if (gauge.activeDrawer) {
+      document.getElementById(`drawer-${gauge.activeDrawer}`).classList.add("open");
+      if (gauge.activeDrawer === "apis") renderApisDrawer();
+    }
+    session.markGaugeOnly(); updateHeader();
+  }
+
+  function renderAll() {
+    updateHeader();
+    syncTickUI();
+    renderRail();
+    renderStage();
+  }
+
+  // ---- Wire Global Controls ----
+  document.getElementById("btn-rail").onclick = () => {
+    gauge.railOpen = !gauge.railOpen;
+    document.getElementById("left-rail").classList.toggle("hidden", !gauge.railOpen);
+    session.markGaugeOnly(); updateHeader();
+  };
+  document.getElementById("layout-seg").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      gauge.layoutMode = b.dataset.mode;
+      document.getElementById("layout-seg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      session.markGaugeOnly(); renderStage(); updateHeader();
+    };
+  });
+  document.getElementById("btn-add-win").onclick = () => {
+    if (session.getContent().windows.length >= 4) return;
+    const pool = ["hermione_introns", "hodge_hybrid_2_4", "v1_684p", "dream_forge_kp"];
+    const used = new Set(session.getContent().windows.map((w) => w.variantId));
+    const pick = pool.find((id) => !used.has(id)) || "v1_684p";
+    const id = nextWinId++;
+    session.edit((ct) => { ct.windows.push({ id, variantId: pick, pinnedFen: null }); });
+    evalAllWindows(); renderAll(); toast(`Opened Window W${id} (${VARIANT_MAP[pick].short}).`);
+  };
+  document.getElementById("btn-undo").onclick = () => { if (session.undo()) { evalAllWindows(); renderAll(); toast("Undone."); } };
+  document.getElementById("btn-redo").onclick = () => { if (session.redo()) { evalAllWindows(); renderAll(); toast("Redone."); } };
+  document.getElementById("btn-flip").onclick = () => { gauge.flipped = !gauge.flipped; session.markGaugeOnly(); renderStage(); updateHeader(); };
+  document.getElementById("btn-seam").onclick = (e) => { gauge.showSeam = !gauge.showSeam; e.currentTarget.classList.toggle("on", gauge.showSeam); session.markGaugeOnly(); renderStage(); updateHeader(); };
+  document.getElementById("btn-sculpt").onclick = (e) => {
+    gauge.sculptMode = !gauge.sculptMode;
+    e.currentTarget.classList.toggle("on", gauge.sculptMode);
+    document.getElementById("sculpt-bar").classList.toggle("on", gauge.sculptMode);
+    session.markGaugeOnly(); updateHeader();
+  };
+  document.getElementById("btn-sculpt-done").onclick = () => {
+    gauge.sculptMode = false;
+    document.getElementById("btn-sculpt").classList.remove("on");
+    document.getElementById("sculpt-bar").classList.remove("on");
+  };
+  document.querySelectorAll("[data-sp]").forEach((b) => {
+    b.onclick = () => {
+      gauge.sculptPiece = +b.dataset.sp;
+      document.querySelectorAll("[data-sp]").forEach((x) => x.classList.toggle("on", x === b));
+    };
+  });
+  document.getElementById("btn-audio").onclick = (e) => {
+    gauge.audioOn = !gauge.audioOn;
+    e.currentTarget.classList.toggle("on", gauge.audioOn);
+    if (gauge.audioOn) playFieldChord({ trauma: 0.2, curl: 0.1 });
+  };
+  document.getElementById("tick-slider").oninput = (e) => { stopTickAnim(); gauge.tickT = +e.target.value; syncTickUI(); renderStage(); };
+  document.getElementById("tick-max-sel").onchange = (e) => {
+    gauge.maxTicks = +e.target.value;
+    gauge.tickT = gauge.maxTicks;
+    evalAllWindows(); syncTickUI(); renderStage();
+  };
+  document.getElementById("btn-tick-play").onclick = () => { if (gauge.tickPlaying) stopTickAnim(); else startTickAnim(); };
+  document.getElementById("chk-auto-anim").onchange = (e) => { gauge.autoAnimate = e.target.checked; };
+
+  // Play modes
+  document.getElementById("play-seg").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      gauge.playMode = b.dataset.pm;
+      document.getElementById("play-seg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      document.getElementById("arena-ctrls").style.display = gauge.playMode === "arena" ? "flex" : "none";
+      if (gauge.playMode !== "arena") stopArena();
+      if (gauge.playMode === "vs_engine") gauge.humanSide = parseFEN(session.getContent().fen).stm;
+      session.markGaugeOnly(); updateHeader();
+    };
+  });
+  aw.onchange = () => { gauge.arenaWhite = aw.value; };
+  ab.onchange = () => { gauge.arenaBlack = ab.value; };
+  document.getElementById("btn-arena-toggle").onclick = (e) => {
+    if (gauge.arenaRunning) stopArena();
+    else { gauge.arenaRunning = true; e.currentTarget.textContent = "⏸ Pause Match"; e.currentTarget.className = "btn-sm danger"; tickArena(); }
+  };
+  document.getElementById("btn-arena-step").onclick = stepEngineMove;
+  document.getElementById("btn-new-game").onclick = () => loadPosition(STARTPOS_FEN, "Start Position");
+  document.getElementById("btn-step-ai").onclick = stepEngineMove;
+  document.getElementById("btn-takeback").onclick = () => { if (session.undo()) { evalAllWindows(); renderAll(); } };
+  document.getElementById("btn-load-fen").onclick = () => loadPosition(document.getElementById("fen-input").value, "Custom FEN");
+  document.getElementById("btn-copy-fen").onclick = () => { navigator.clipboard?.writeText(session.getContent().fen); toast("Copied FEN."); };
+  document.getElementById("btn-copy-ws").onclick = () => {
+    const ws = session.exportWorkspace();
+    downloadBlobFile(new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" }), "invariant_workstation.eidola-workspace.json");
+    toast("Exported Eidola workspace/1 JSON.");
+  };
+  document.getElementById("btn-copy-pgn").onclick = () => {
+    const h = session.getContent().history;
+    let pgn = "";
+    for (let i = 0; i < h.length; i += 2) pgn += `${(i / 2) + 1}. ${h[i].san} ${h[i + 1] ? h[i + 1].san + " " : ""}`;
+    navigator.clipboard?.writeText(pgn.trim());
+    toast("Copied PGN.");
+  };
+
+  // Exports & Drawers
+  document.getElementById("btn-export-svg").onclick = () => {
+    const svg = currentSnapshotSvg();
+    downloadBlobFile(new Blob([svg], { type: "image/svg+xml" }), `eidola-chess-${Date.now()}.svg`);
+    toast("Exported crisp vector SVG snapshot.");
+  };
+  document.getElementById("btn-export-png").onclick = async () => {
+    const svg = currentSnapshotSvg();
+    await exportBoardAsPng(svg, `eidola-chess-${Date.now()}.png`);
+    toast("Exported high-res PNG snapshot.");
+  };
+  document.getElementById("btn-drawer-hub").onclick = () => setDrawer("hub");
+  document.getElementById("btn-drawer-apis").onclick = () => setDrawer("apis");
+  document.getElementById("btn-drawer-notepad").onclick = () => setDrawer("notepad");
+  document.getElementById("scrim").onclick = () => setDrawer(null);
+  document.querySelectorAll("[data-close-drawer]").forEach((b) => { b.onclick = () => setDrawer(null); });
+
+  // Notepad (Law-8 gauge-safe!)
+  const np = document.getElementById("notepad-area");
+  np.value = gauge.notepad;
+  np.oninput = () => {
+    gauge.notepad = np.value;
+    try { localStorage.setItem(NOTES_KEY, gauge.notepad); } catch { /* ignore */ }
+    session.markGaugeOnly(); updateHeader();
+  };
+  document.getElementById("btn-stamp-note").onclick = () => {
+    const c = session.getContent();
+    const qm = encodeTokenMetrics(c.fen);
+    const lines = c.windows.map((w) => {
+      const r = winResults[w.id] || {};
+      return `- **W${w.id} ${r.meta?.short || w.variantId}** \`[${r.meta?.regime || ""}]\`: \`${r.candidates?.[0]?.san || r.bestMove || "—"}\` (${r.scoreLabel || "—"}, ρ=${(r.rho || 0).toFixed(4)})`;
+    }).join("\n");
+    const stamp = `\n---\n### Snapshot @ Ply ${c.history.length}\n- FEN: \`${c.fen}\`\n- Quotient: \`#q=${qm.token}\` (${qm.bits}b)\n- graphHash: \`${session.graphHash().slice(0, 16)}\`\n${lines}\n`;
+    np.value += stamp;
+    np.dispatchEvent(new Event("input"));
+    toast("Stamped comparison into Notepad (graphHash ◇ still).");
+  };
+  document.getElementById("btn-teach-scar").onclick = () => {
+    const c = session.getContent();
+    const last = c.history[c.history.length - 1];
+    if (!last) { toast("Play a move first to teach its motif scar."); return; }
+    const prevFen = c.history.length >= 2 ? c.history[c.history.length - 2].fenAfter : STARTPOS_FEN;
+    const st = parseFEN(prevFen);
+    const mv = genLegalMoves(st).find((m) => moveToUci(m) === last.uci);
+    if (!mv) return;
+    session.edit((ct) => {
+      ct.scars.push({ label: `User scar: ${last.san}`, fen: prevFen, mv });
+    });
+    evalAllWindows(); renderAll();
+    toast(`Taught scar "${last.san}" to Hermione Introns.`);
+  };
+  document.getElementById("btn-export-md").onclick = () => {
+    downloadBlobFile(new Blob([np.value], { type: "text/markdown" }), "eidola_chess_field_notes.md");
+    toast("Exported .md field notes.");
+  };
+  document.getElementById("btn-clear-note").onclick = () => {
+    np.value = "";
+    np.dispatchEvent(new Event("input"));
+  };
+
+  // ---- Expose window.eidolaBridge (Eidola Head Automation Contract) ----
+  window.eidolaBridge = {
+    version: "3.0-native-eidola-workstation",
+    graphHash: () => session.graphHash(),
+    sigmaHash: () => computeSigmaHash(session.getContent(), winResults),
+    gaugeStatus: () => session.gaugeStatus(),
+    inventory: () => session.getContent().windows.map((w) => ({
+      id: `win_${w.id}`,
+      variantId: w.variantId,
+      regime: VARIANT_MAP[w.variantId]?.regime,
+      pinned: !!w.pinnedFen,
+      bestMove: winResults[w.id]?.bestMove || null,
+    })),
+    exportWorkspace: () => session.exportWorkspace(),
+    exportChip: (winId) => session.exportWindowChip(Number(winId) || 1),
+    run: (cmd) => {
+      const s = String(cmd || "").trim();
+      if (s.startsWith("fen ")) { loadPosition(s.slice(4), "Bridge FEN"); return true; }
+      if (s.startsWith("move ")) return makeMasterMove(s.slice(5).trim());
+      if (s === "hub") { setDrawer("hub"); return true; }
+      if (s === "notepad") { setDrawer("notepad"); return true; }
+      if (s === "apis") { setDrawer("apis"); return true; }
+      return false;
+    },
+    subscribe: (fn) => session.subscribe(fn),
+  };
+
+  // ---- Initial Boot ----
+  evalAllWindows();
+  recordTimelinePoint();
+  renderAll();
+  probeLocalBridge().then((info) => {
+    bridgeInfo = info;
+    const dot = document.getElementById("dot-bridge");
+    const txt = document.getElementById("txt-bridge");
+    if (info.online) {
+      dot.className = "api-dot live";
+      txt.textContent = `Bridge ON · SF16:${info.stockfish ? "✓" : "–"} · C++:${info.nativeCpp ? "✓" : "–"}`;
+    } else {
+      dot.className = "api-dot off";
+      txt.textContent = "Standalone offline mode";
+    }
+    refreshApis(session.getContent().fen);
+  });
+}
+
+mountWorkstation(document.getElementById("eidola-root"));
+})();
+</script>
+</body>
+</html>

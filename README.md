@@ -12,6 +12,7 @@
 
 | Path | Git Ref | Tree Policy | Headline Verified Result |
 |---|---|---|---|
+| [`app/invariant_eidola_workstation.html`](./app/invariant_eidola_workstation.html) | `v3.0-native-eidola-workstation` | **Flagship Native Eidola App** | Runs **all 8 variants** (`NoTree-v2`, `v1`, Hermione Introns, Dream-Forge K+P, Hodge `2→4`, Stockfish 16 NNUE) in **1–4 tiled / overlapping / superposed windows**, live `t=0..12` thinking scrubber, Lichess APIs & ladder, Hub menu, Notepad (`◇ still`), SVG/PNG export |
 | [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md) | `main` | Guide | Plain-English essay covering the whole paradigm with separate collapsible Math Boxes |
 | [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) | `main` | **Ledger** | 6 explicit regime stamps, anti-smuggling audit across `v0`→`v1`→`branches/01..10`, and Compression-Frontier Principle |
 | [`exploring_related_math/`](./exploring_related_math/README.md) | `branch/10-exploring-related-math` | Theory & Probes | 5 formal conjecture families, 3 pure-Python probes (`test_conjectures.py`), Tug-of-War $\infty$-Laplacian & open gaps |
