@@ -1,0 +1,11 @@
+# Isolated Experimental Branches (`branches/`)
+
+**Policy:** Starting after `v1_invariant_vector_core`, every new tool, API integration, lab, or cross-domain experiment lives in its **own self-contained folder** under `branches/` (and is mirrored by a corresponding git branch `branch/<name>`). No branch mutates `versions/v0_original_google_doc/` or `versions/v1_invariant_vector_core/`. All chess branches share the exact **684-parameter `CHAMPION_B64` contract** (`912` ASCII Base64 chars / `684` signed `int8` bytes).
+
+| Folder | Git Branch | Focus |
+|---|---|---|
+| [`01_precedent_and_novelty_explorer/`](./01_precedent_and_novelty_explorer/README.md) | `branch/01-precedent-explorer` | Open-source CC0 ECO (`lichess-org/chess-openings`), local PGN & Polyglot `.bin` indexing, live Lichess OTB Masters & 7-piece Syzygy Tablebase APIs, optional `LICHESS_API_TOKEN` billions explorer, live **Theoretical Novelty (`TN`)** study of the Zero-Assumption Champion, and standalone browser app |
+| [`02_uci_and_lichess_bot_bridge/`](./02_uci_and_lichess_bot_bridge/README.md) | `branch/02-uci-lichess-bot` | Native C++20 UCI engine + zero-build Node.js UCI wrapper (CuteChess, En Croissant, Arena) + zero-dependency Lichess Bot NDJSON streaming daemon with `--self-test` mock server |
+| [`03_quotient_url_and_living_audio_lab/`](./03_quotient_url_and_living_audio_lab/README.md) | `branch/03-quotient-url-audio` | Lossless combinatorial `BigInt` `#q=<token>` URL board codec (~16–22 chars vs 60+ char FEN), zero-sample procedural WebAudio Hodge-curl/lesion synthesizer, and `js13k` Deluxe bundle (`<= 13,312` B) |
+| [`04_hodge_laplacian_and_pn_hybrid_lab/`](./04_hodge_laplacian_and_pn_hybrid_lab/README.md) | `branch/04-hodge-tactical-hybrid` | Exact discrete Hodge decomposition + **Curl-Triggered Selective Horizon Extension** (2+2 ply) benchmarked across 24 curated tactical positions + interactive SVG microscope |
+| [`05_cross_topology_hex_invariant_lab/`](./05_cross_topology_hex_invariant_lab/README.md) | `branch/05-cross-topology-hex` | Proves cross-domain universality on **$7\times 7$ Hex** with a 498-param zero-assumption $\mathbb{Z}_2$ cellular automaton, 80-gen C++20 evolution, 200-game tournament, and playable Hex lab |

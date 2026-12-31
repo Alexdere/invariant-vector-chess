@@ -1,0 +1,86 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+
+const ROOT = import.meta.dirname;
+
+function runNodeTest(relPath) {
+  console.log(`\n>>> Running ${relPath}`);
+  execFileSync(process.execPath, [path.join(ROOT, relPath)], {
+    cwd: path.join(ROOT, path.dirname(relPath)),
+    stdio: "inherit"
+  });
+}
+
+function walk(dir, out = []) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === ".git" || ent.name === "node_modules") continue;
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+// 1. Run all executable test suites
+runNodeTest("versions/v1_invariant_vector_core/tests/verify_all.mjs");
+runNodeTest("branches/01_precedent_and_novelty_explorer/test_precedent.mjs");
+runNodeTest("branches/02_uci_and_lichess_bot_bridge/test_uci.mjs");
+runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs");
+
+// 2. Validate required JSON artifacts parse cleanly
+console.log("\n>>> Checking key JSON artifacts");
+const requiredJson = [
+  "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
+  "versions/v1_invariant_vector_core/arena/champion_genome.json",
+  "versions/v1_invariant_vector_core/arena/evolution_metrics.json",
+  "versions/v1_invariant_vector_core/compression/codec_metrics.json",
+  "versions/v1_invariant_vector_core/dist/size_budget.json",
+  "branches/01_precedent_and_novelty_explorer/data/eco_openings_cc0.json",
+  "branches/01_precedent_and_novelty_explorer/data/champion_precedent_study.json",
+  "branches/03_quotient_url_and_living_audio_lab/dist/deluxe_budget.json",
+  "branches/04_hodge_laplacian_and_pn_hybrid_lab/tactical_suite_bench.json",
+  "branches/05_cross_topology_hex_invariant_lab/hex_metrics.json"
+];
+for (const rel of requiredJson) {
+  const full = path.join(ROOT, rel);
+  assert.ok(fs.existsSync(full), `Missing JSON: ${rel}`);
+  JSON.parse(fs.readFileSync(full, "utf8"));
+  console.log(`PASS JSON: ${rel}`);
+}
+
+// 3. Syntax-check every non-v0 HTML file's inline <script> blocks
+console.log("\n>>> Syntax-checking all v1 & branch HTML files");
+const allFiles = walk(ROOT);
+for (const f of allFiles) {
+  const rel = path.relative(ROOT, f);
+  if (!f.endsWith(".html") || rel.startsWith("versions/v0_original_google_doc/")) continue;
+  const html = fs.readFileSync(f, "utf8");
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length > 0, `No <script> in ${rel}`);
+  for (const m of scripts) {
+    if (/\bexport\s/.test(m[1]) || /\bimport\s/.test(m[1])) continue;
+    new vm.Script(m[1], { filename: rel });
+  }
+  console.log(`PASS HTML JS: ${rel}`);
+}
+
+// 4. Verify zero compiled ELF binaries or __pycache__ directories remain
+console.log("\n>>> Checking repository cleanliness (no ELF binaries, no __pycache__)");
+for (const f of allFiles) {
+  const rel = path.relative(ROOT, f);
+  assert.ok(!rel.includes("__pycache__"), `Found __pycache__ artifact: ${rel}`);
+  const st = fs.statSync(f);
+  if (st.size >= 4) {
+    const fd = fs.openSync(f, "r");
+    const hdr = Buffer.alloc(4);
+    fs.readSync(fd, hdr, 0, 4, 0);
+    fs.closeSync(fd);
+    const isElf = hdr[0] === 0x7f && hdr[1] === 0x45 && hdr[2] === 0x4c && hdr[3] === 0x46;
+    assert.ok(!isElf, `Found stray ELF binary in repo: ${rel}`);
+  }
+}
+console.log("PASS: No __pycache__ or ELF binaries found anywhere in repository.");
+console.log("\n=== MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");

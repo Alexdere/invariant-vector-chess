@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hodge-Curl Tactical Hybrid Microscope (24 Verified Positions)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a27;
+    --panel-2: #182132;
+    --border: #26334a;
+    --text: #e6edf7;
+    --muted: #8ea0bd;
+    --ok: #34d399;
+    --fail: #f87171;
+    --grad: #38bdf8;
+    --curl: #f59e0b;
+    --blk: #ec4899;
+    --accent: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at 80% 0%, #192238 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: rgba(11,15,23,0.9);
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  header p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  }
+  .badge strong { color: var(--text); }
+  main {
+    display: grid;
+    grid-template-columns: 270px minmax(360px, 1fr) 330px;
+    gap: 16px;
+    padding: 16px 22px 26px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1120px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.32);
+  }
+  .card h2 {
+    margin: 0 0 10px; font-size: 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted);
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .fpill {
+    font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer;
+  }
+  .fpill.active { border-color: var(--grad); color: var(--text); background: rgba(56,189,248,0.16); }
+  .pos-list { max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .pos-item {
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel-2); cursor: pointer; transition: border-color 0.12s;
+  }
+  .pos-item:hover { border-color: #4b6188; }
+  .pos-item.active { border-color: var(--grad); background: #1c2c44; }
+  .pos-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 600; }
+  .pos-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+  .dot-row { display: inline-flex; gap: 3px; }
+  .sdot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .board-wrap {
+    display: flex; justify-content: center; align-items: center;
+    background: #0d1320; border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+  }
+  svg#board-svg { width: 100%; max-width: 500px; height: auto; user-select: none; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+  .tgl {
+    font-size: 0.76rem; padding: 5px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer;
+  }
+  .tgl.on { color: var(--text); border-color: var(--accent); background: rgba(167,139,250,0.16); }
+  .solver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .sp {
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; background: var(--panel-2);
+  }
+  .sp.ok { border-color: rgba(52,211,153,0.55); }
+  .sp.fail { border-color: rgba(248,113,113,0.45); }
+  .sp .name { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .sp .mv { font-size: 1rem; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+  .sp .meta { font-size: 0.7rem; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+  .bar-wrap { margin: 8px 0 12px; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 3px; }
+  .bar-track { height: 9px; border-radius: 999px; background: #0f1623; overflow: hidden; display: flex; border: 1px solid var(--border); }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.73rem; color: var(--muted); margin-top: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+  .fen-box {
+    margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #0d1320;
+    border: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 0.7rem;
+    color: var(--muted); word-break: break-all;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 6px; }
+  th, td { padding: 4px 5px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); text-align: left; }
+  td.num { text-align: right; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Hodge-Curl Tactical Hybrid Microscope</h1>
+    <p>Exact Discrete Hodge-Helmholtz Decomposition (CG residual &lt; 1e-10) + Selective 2→4 Ply Horizon Extension · Champion 684p Genome</p>
+  </div>
+  <div class="badges">
+    <div class="badge">1-Ply: <strong>14/24 (58.3%)</strong></div>
+    <div class="badge">2-Ply: <strong>16/24 (66.7%)</strong></div>
+    <div class="badge">Curl-Hybrid: <strong style="color:var(--ok)">20/24 (83.3%)</strong></div>
+    <div class="badge">Full-3Ply: <strong>22/24 (91.7%)</strong></div>
+    <div class="badge">Nodes Saved: <strong style="color:var(--grad)">82.0%</strong></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>24 Verified Tactical Positions</h2>
+    <div class="filter-pills" id="cat-filters"></div>
+    <div class="pos-list" id="pos-list"></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">
+      <div>
+        <h2 id="pos-title" style="margin:0;color:var(--text);text-transform:none;font-size:1rem">Select Position</h2>
+        <div id="pos-note" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <div id="expected-pill" class="badge" style="white-space:nowrap"></div>
+    </div>
+
+    <div class="toggles">
+      <button class="tgl on" data-layer="grad">Gradient Flow Arrows (F_grad)</button>
+      <button class="tgl on" data-layer="curl">Curl Triangles (Ψ)</button>
+      <button class="tgl on" data-layer="blk">Blockade / Pin Markers</button>
+      <button class="tgl on" data-layer="moves">Solver Move Arrows</button>
+    </div>
+
+    <div class="board-wrap">
+      <svg id="board-svg" viewBox="0 0 480 480"></svg>
+    </div>
+
+    <div class="legend">
+      <span><i class="sw" style="background:var(--grad)"></i>F_grad flow</span>
+      <span><i class="sw" style="background:var(--curl)"></i>Curl triangle Ψ</span>
+      <span><i class="sw" style="background:var(--blk)"></i>X-ray pin / blockade</span>
+      <span><i class="sw" style="background:var(--ok)"></i>Curl-Hybrid move</span>
+      <span><i class="sw" style="background:var(--fail)"></i>2-Ply move (if diff)</span>
+    </div>
+    <div class="fen-box" id="fen-box"></div>
+  </section>
+
+  <section class="card">
+    <h2>Side-by-Side Solver Comparison</h2>
+    <div class="solver-grid" id="solver-grid"></div>
+
+    <h2>Exact Hodge-Helmholtz Spectrum</h2>
+    <div class="bar-wrap">
+      <div class="bar-lbl">
+        <span>Grad <strong id="g-pct" style="color:var(--grad)">0%</strong></span>
+        <span>Curl <strong id="c-pct" style="color:var(--curl)">0%</strong></span>
+        <span>Harm <strong id="h-pct" style="color:var(--accent)">0%</strong></span>
+      </div>
+      <div class="bar-track">
+        <div id="bar-g" style="background:var(--grad);height:100%"></div>
+        <div id="bar-c" style="background:var(--curl);height:100%"></div>
+        <div id="bar-h" style="background:var(--accent);height:100%"></div>
+      </div>
+      <div id="hodge-meta" style="font-size:0.72rem;color:var(--muted);font-family:ui-monospace,monospace;margin-top:6px"></div>
+    </div>
+
+    <h2>Aggregate Benchmark Summary</h2>
+    <table>
+      <thead><tr><th>Solver</th><th class="num">Solved</th><th class="num">Nodes</th><th class="num">ms</th></tr></thead>
+      <tbody id="summary-body"></tbody>
+    </table>
+    <div style="font-size:0.72rem;color:var(--muted);margin-top:8px" id="agg-footnote"></div>
+  </section>
+</main>
+
+<script>
+const BENCH_DATA = {"suite_size":24,"perft_verified":true,"perft_report":"Startpos: d1=20 d2=400 d3=8902 d4=197281 | Kiwipete: d1=48 d2=2039 d3=97862","champion_w_count":684,"champion_b64_len":912,"max_laplacian_residual":9.838213e-11,"summary":{"solvers":{"one_ply":{"name":"1-Ply Pure Field","solved":14,"solve_rate":0.5833,"mean_nodes":31.54,"mean_ms":1.75},"two_ply":{"name":"2-Ply Spinal Reflex","solved":16,"solve_rate":0.6667,"mean_nodes":62.17,"mean_ms":3.51},"curl_hybrid":{"name":"Curl-Triggered Selective Hybrid","solved":20,"solve_rate":0.8333,"mean_nodes":158.71,"mean_ms":8.82},"full_three_ply":{"name":"Full 3-Ply Brute Minimax","solved":22,"solve_rate":0.9167,"mean_nodes":883.29,"mean_ms":48.21}},"nodes_saved_vs_full3_pct":82.03,"curl_correlation_with_tactical_error":-0.1819},"positions":[{"id":"M1-01","category":"Mate-in-1","name":"Scholar's Kiss (Qxf7#)","fen":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4","note":"Classic diagonal battery checkmate on f7.","expected":["h5f7"],"hodge":{"grad_frac":0.69361,"curl_frac":0.22881,"harmonic_frac":0.077578,"lap_residual":8.21481e-11,"lap_iters":41,"energy_err":8.08598e-12,"n_edges":169,"n_tris":61,"beta0":1,"beta1":106,"blockades":[8,11,13,15,48],"top_grad_edges":[[34,41,1.46],[21,36,-1.33],[34,43,1.32],[7,31,-1.32],[34,52,1.23],[21,31,-1.22],[4,31,-1.17],[13,34,-1.17],[31,45,1.16],[6,7,1.14],[52,60,-1.12],[42,57,-1.1]],"top_curl_tris":[[3,11,18,-1.68],[5,14,23,-0.84],[5,7,23,0.769],[2,9,16,-0.756],[4,13,31,-0.662],[40,49,58,-0.6],[3,4,21,0.592],[44,51,58,-0.583]],"v_curl":[0.986,0.272,2.27,4.79,2.46,1.7,0,1.38,0.149,1.14,0.934,4.41,0.0933,0.893,1.41,0.746,1.26,0.469,3.94,0.638,0.54,2.9,1.05,1.28,0.228,0,0,0.351,0.523,0,0,2.79,0,0,0.444,0.547,0.279,0,0.229,0.154,1.58,0.222,0.222,0.0556,0.681,0,0,0.873,0.362,0.72,0,0.958,0,0,0,0.159,0.873,0.722,1.35,0,0.222,0.222,0.557,1.16]},"solvers":{"one_ply":{"solved":true,"move":"h5f7","nodes":43,"ms":2.23},"two_ply":{"solved":true,"move":"h5f7","nodes":71,"ms":3.92},"curl_hybrid":{"solved":true,"move":"h5f7","nodes":43,"ms":2.13,"ext_candidates":0},"full_three_ply":{"solved":true,"move":"h5f7","nodes":1664,"ms":93.5}}},{"id":"M1-02","category":"Mate-in-1","name":"Smothered Corner (Nf7#)","fen":"r5rk/6pp/7N/8/8/8/6PP/6K1 w - - 0 1","note":"Knight seals king trapped by its own rook and pawns.","expected":["h6f7"],"hodge":{"grad_frac":0.94733,"curl_frac":0.027099,"harmonic_frac":0.025574,"lap_residual":4.30614e-12,"lap_iters":22,"energy_err":3.74456e-12,"n_edges":46,"n_tris":11,"beta0":1,"beta1":14,"blockades":[14],"top_grad_edges":[[6,23,-1.3],[0,2,-1.05],[0,1,-1.05],[0,5,-1.05],[0,4,-1.05],[0,3,-1.05],[54,62,-1.05],[23,38,1.02],[0,8,-1],[0,16,-1],[0,24,-1],[0,32,-1]],"top_curl_tris":[[6,14,22,-0.423],[6,7,14,-0.328],[6,14,23,-0.308],[0,6,7,0.253],[6,46,54,-0.167],[0,1,6,0.0361],[0,2,6,0.0361],[0,3,6,0.0361]],"v_curl":[0.0757,0.00261,0.00261,0.00261,0.00261,0.00261,0.499,0.177,0,0,0,0,0,0,0.544,0,0,0,0,0,0,0,0.358,0.179,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.000748,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0,0,0,0]},"solvers":{"one_ply":{"solved":true,"move":"h6f7","nodes":11,"ms":0.596},"two_ply":{"solved":true,"move":"h6f7","nodes":28,"ms":1.46},"curl_hybrid":{"solved":true,"move":"h6f7","nodes":11,"ms":0.535,"ext_candidates":0},"full_three_ply":{"solved":true,"move":"h6f7","nodes":108,"ms":5.87}}},{"id":"M1-03","category":"Mate-in-1","name":"Supported Queen Kiss (Qxg7#)","fen":"5rk1/5ppp/8/6Q1/8/6R1/5PPP/6K1 w - - 0 1","note":"Queen lands on g7 supported directly by g-file rook.","expected":["g5g7"],"hodge":{"grad_frac":0.81334,"curl_frac":0.15267,"harmonic_frac":0.033986,"lap_residual":1.20581e-11,"lap_iters":29,"energy_err":2.01794e-11,"n_edges":71,"n_tris":22,"beta0":1,"beta1":29,"blockades":[13,14,30],"top_grad_edges":[[6,30,-1.49],[30,44,1.2],[30,38,1.13],[43,46,-1],[42,46,-1],[41,46,-1],[40,46,-1],[1,5,1],[2,5,1],[0,5,1],[4,5,1],[13,20,-1]],"top_curl_tris":[[6,14,30,-0.845],[45,46,53,-0.677],[14,23,30,-0.53],[14,21,30,-0.53],[46,47,55,0.467],[5,13,21,-0.44],[45,46,54,0.437],[46,55,62,-0.432]],"v_curl":[0,0,0,0,0,0.778,1.57,0.102,0,0,0,0,0,0.335,1.54,0,0,0,0,0,0,0.949,0.198,0.561,0,0,0,0,0,0,1.52,0,0,0,0,0,0,0,0.0243,0,0,0,0,0,0.0292,0.484,3.64,0.346,0,0,0,0,0,1.32,0.992,1.21,0,0,0,0,0,0,1.18,0]},"solvers":{"one_ply":{"solved":true,"move":"g5g7","nodes":33,"ms":1.74},"two_ply":{"solved":true,"move":"g5g7","nodes":33,"ms":1.81},"curl_hybrid":{"solved":true,"move":"g5g7","nodes":33,"ms":1.6,"ext_candidates":0},"full_three_ply":{"solved":true,"move":"g5g7","nodes":1708,"ms":96}}},{"id":"M2-01","category":"Mate-in-2","name":"Philidor Smothered Sac (Qg8+)","fen":"5r1k/6pp/7N/8/2Q5/8/6PP/6K1 w - - 0 1","note":"Queen sacrifice Qg8+ forces Rxg8, then Nf7# smothered mate.","expected":["c4g8"],"hodge":{"grad_frac":0.96748,"curl_frac":0.005772,"harmonic_frac":0.026751,"lap_residual":1.64877e-11,"lap_iters":26,"energy_err":2.46416e-11,"n_edges":60,"n_tris":1,"beta0":1,"beta1":15,"blockades":[],"top_grad_edges":[[5,21,-1.52],[61,62,-1.15],[53,62,-1.13],[5,53,-1.13],[5,61,-1.11],[5,6,-1.1],[5,13,-1.04],[2,5,1.03],[5,37,-1.03],[2,34,-1.03],[34,37,1.03],[23,29,1.03]],"top_curl_tris":[[5,6,7,0.333]],"v_curl":[0,0,0,0,0,0.222,0.222,0.222,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"solvers":{"one_ply":{"solved":false,"move":"h6f7","nodes":34,"ms":1.92},"two_ply":{"solved":false,"move":"h6g4","nodes":66,"ms":3.65},"curl_hybrid":{"solved":true,"move":"c4g8","nodes":114,"ms":6.23,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"c4g8","nodes":1426,"ms":76.8}}},{"id":"M2-02","category":"Mate-in-2","name":"Dark-Square Mate Net (Qh6)","fen":"5rk1/5p1p/5Bp1/8/8/7Q/5PPP/6K1 w - - 0 1","note":"Quiet mating net threat Qg7# unstoppable despite black rook.","expected":["h3h6"],"hodge":{"grad_frac":0.87753,"curl_frac":0.04049,"harmonic_frac":0.081976,"lap_residual":1.02781e-11,"lap_iters":28,"energy_err":1.51346e-12,"n_edges":63,"n_tris":8,"beta0":1,"beta1":24,"blockades":[13],"top_grad_edges":[[5,21,-1.43],[15,47,-1.41],[55,62,-1.17],[44,47,-1.13],[42,47,-1.13],[39,47,-1.13],[6,7,-1.12],[46,47,-1.12],[7,47,-1.02],[1,5,1],[0,5,1],[4,5,1]],"top_curl_tris":[[3,5,21,0.482],[46,47,55,0.452],[5,6,7,-0.395],[46,47,54,-0.357],[5,7,21,-0.305],[15,23,47,-0.167],[5,6,13,0.132],[45,47,54,0.119]],"v_curl":[0,0,0,0.464,0,0.946,0.243,0.257,0,0,0,0,0,0.0348,0,0.0556,0,0,0,0,0,0.943,0,0.0556,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0283,0.341,0.34,0,0,0,0,0,0,0.198,0.409,0,0,0,0,0,0,0,0]},"solvers":{"one_ply":{"solved":false,"move":"h3h7","nodes":33,"ms":1.93},"two_ply":{"solved":false,"move":"f6h4","nodes":83,"ms":4.65},"curl_hybrid":{"solved":false,"move":"f6e7","nodes":144,"ms":7.33,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"h3h6","nodes":1456,"ms":77.7}}},{"id":"M2-03","category":"Mate-in-2","name":"Double-Rook Sac (Rd8+)","fen":"r2r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1","note":"Rook exchange sacrifice deflects both defenders for back-rank mate.","expected":["d2d8"],"hodge":{"grad_frac":0.8983,"curl_frac":0.060682,"harmonic_frac":0.041018,"lap_residual":9.13368e-11,"lap_iters":35,"energy_err":1.13189e-11,"n_edges":76,"n_tris":26,"beta0":1,"beta1":32,"blockades":[51],"top_grad_edges":[[3,51,-1.8],[3,59,-1.37],[51,53,1.13],[2,3,1.05],[1,3,1.05],[61,62,-1.04],[6,13,-1.02],[6,15,-1.02],[49,51,-1],[51,52,1],[50,51,-1],[57,59,-1]],"top_curl_tris":[[59,62,63,0.531],[3,6,7,-0.526],[0,3,4,-0.252],[0,5,6,0.25],[3,51,59,-0.187],[0,3,5,-0.186],[59,61,62,-0.156],[0,2,3,-0.123]],"v_curl":[0.383,0.0303,0.0303,1.43,0.127,0.331,0.939,0.552,0,0,0,0.0176,0,0,0,0,0,0,0,0.0176,0,0,0,0,0,0,0,0.0176,0,0,0,0,0,0,0,0.0176,0,0,0,0,0,0,0,0.0176,0,0,0,0,0,0,0,0.51,0,0,0,0,0,0,0,1.64,0,0.0488,0.779,0.564]},"solvers":{"one_ply":{"solved":true,"move":"d2d8","nodes":23,"ms":1.39},"two_ply":{"solved":true,"move":"d2d8","nodes":23,"ms":1.23},"curl_hybrid":{"solved":true,"move":"d2d8","nodes":88,"ms":3.6,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"d2d8","nodes":310,"ms":17.7}}},{"id":"BR-01","category":"Back-Rank","name":"Morphy Queen Sac (Qd8+)","fen":"2r3k1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1","note":"Qd8+ Rxd8 Rxd8# classic queen-sacrifice back-rank motif.","expected":["d3d8"],"hodge":{"grad_frac":0.91016,"curl_frac":0.050167,"harmonic_frac":0.039677,"lap_residual":6.04618e-11,"lap_iters":33,"energy_err":3.72324e-12,"n_edges":78,"n_tris":13,"beta0":1,"beta1":30,"blockades":[],"top_grad_edges":[[43,46,1.33],[43,44,1.28],[2,3,-1.27],[43,47,1.25],[43,45,1.21],[15,43,-1.1],[43,57,1.1],[43,51,1.1],[61,62,-1.09],[34,43,-1.06],[42,43,-1.06],[43,50,1.06]],"top_curl_tris":[[2,6,7,-0.531],[59,62,63,0.492],[15,22,43,-0.333],[43,59,61,0.31],[59,61,62,-0.273],[3,43,59,-0.201],[11,43,59,-0.201],[19,43,59,-0.201]],"v_curl":[0,0,0.779,0.0809,0,0.0488,0.779,0.564,0,0,0,0.0809,0,0,0,0.222,0,0,0,0.0809,0,0,0.222,0,0,0,0,0.0809,0,0,0,0,0,0,0,0.0809,0,0,0,0,0,0,0,0.702,0,0,0,0,0,0,0,0.0605,0,0,0,0,0,0.0605,0,1.21,0,0.172,0.902,0.485]},"solvers":{"one_ply":{"solved":false,"move":"d3h7","nodes":38,"ms":1.91},"two_ply":{"solved":false,"move":"d3f1","nodes":200,"ms":10.9},"curl_hybrid":{"solved":true,"move":"d3d8","nodes":163,"ms":8.48,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"d3d8","nodes":1814,"ms":92.1}}},{"id":"BR-02","category":"Back-Rank","name":"Battery Exchange (Qe8+)","fen":"r3r1k1/5ppp/8/8/8/4Q3/5PPP/4R1K1 w - - 0 1","note":"Qe8+ Rxe8 Rxe8# clears the e-file for forced mate.","expected":["e3e8"],"hodge":{"grad_frac":0.88579,"curl_frac":0.073176,"harmonic_frac":0.041033,"lap_residual":2.40329e-11,"lap_iters":34,"energy_err":5.55644e-12,"n_edges":87,"n_tris":31,"beta0":1,"beta1":39,"blockades":[44],"top_grad_edges":[[4,44,-1.78],[4,60,-1.49],[44,46,1.33],[44,52,1.27],[44,47,1.27],[44,45,1.2],[4,20,-1.15],[44,58,1.15],[61,62,-1.12],[0,2,-1.03],[0,1,-1.03],[0,3,-1.03]],"top_curl_tris":[[44,60,62,0.766],[44,53,62,-0.756],[4,6,7,-0.504],[60,62,63,0.34],[4,44,60,-0.304],[44,46,53,-0.252],[0,5,6,0.25],[36,44,60,-0.241]],"v_curl":[0.295,0.0101,0.0101,0.0101,1.69,0.395,0.963,0.507,0,0,0,0,0.112,0,0,0,0,0,0,0,0.112,0,0,0,0,0,0,0,0.112,0,0,0,0,0,0,0,0.112,0,0,0,0,0,0,0,0.96,4.97e-06,0.127,0,0,0,0,0,0.0778,0.888,0,0,0,0,0.0544,0,2.09,0.00248,1.83,0.231]},"solvers":{"one_ply":{"solved":true,"move":"e3e8","nodes":36,"ms":1.93},"two_ply":{"solved":true,"move":"e3e8","nodes":36,"ms":1.65},"curl_hybrid":{"solved":true,"move":"e3e8","nodes":122,"ms":4.78,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"e3e8","nodes":375,"ms":19.3}}},{"id":"BR-03","category":"Back-Rank","name":"Black Back-Rank Strike (Qxd1#)","fen":"6k1/5ppp/8/8/8/5q2/5PPP/3R2K1 b - - 0 1","note":"Black queen punishes unguarded back rank immediately.","expected":["f3d1"],"hodge":{"grad_frac":0.90655,"curl_frac":0.043062,"harmonic_frac":0.050384,"lap_residual":6.18013e-11,"lap_iters":27,"energy_err":8.26432e-11,"n_edges":63,"n_tris":11,"beta0":1,"beta1":20,"blockades":[],"top_grad_edges":[[45,59,-1.71],[45,54,-1.41],[45,53,-1.27],[61,62,-1.24],[21,45,1.21],[6,13,-1.14],[59,61,1.11],[6,15,-1.04],[13,20,-1],[6,7,-1],[51,59,-1],[35,59,-1]],"top_curl_tris":[[59,62,63,0.443],[45,46,53,-0.373],[45,46,54,0.327],[27,45,59,0.301],[43,45,59,0.301],[45,59,63,-0.227],[44,45,53,0.209],[59,61,62,-0.193]],"v_curl":[0,0,0,0,0,0,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0.181,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.181,0.0874,0.891,0.248,0.0238,0,0,0,0,0,0.521,0.167,0,0,0,0,1.22,0,0.0669,0.639,0.698]},"solvers":{"one_ply":{"solved":true,"move":"f3d1","nodes":29,"ms":1.46},"two_ply":{"solved":true,"move":"f3d1","nodes":30,"ms":1.54},"curl_hybrid":{"solved":true,"move":"f3d1","nodes":29,"ms":1.39,"ext_candidates":0},"full_three_ply":{"solved":true,"move":"f3d1","nodes":475,"ms":25.4}}},{"id":"NF-01","category":"Knight Fork","name":"Royal Rook Fork (Nc7+)","fen":"r3k3/pp3ppp/8/3N4/8/8/PPP2PPP/4K3 w - - 0 1","note":"Knight checks king and forks unprotected rook on a8 (+5).","expected":["d5c7"],"hodge":{"grad_frac":0.90268,"curl_frac":0.038194,"harmonic_frac":0.05913,"lap_residual":9.32795e-13,"lap_iters":42,"energy_err":2.27374e-12,"n_edges":60,"n_tris":4,"beta0":1,"beta1":14,"blockades":[8],"top_grad_edges":[[27,42,1.4],[0,3,-1.06],[9,18,-1],[43,50,-1],[0,2,-1],[0,1,-1],[53,60,-1],[60,61,1],[59,60,-1],[52,60,-1],[51,60,-1],[44,53,-1]],"top_curl_tris":[[0,4,5,-0.531],[0,8,16,-0.417],[0,40,48,-0.167],[0,3,4,0.156]],"v_curl":[1.18,0,0,0.0488,0.779,0.564,0,0,0.347,0,0,0,0,0,0,0,0.347,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"solvers":{"one_ply":{"solved":false,"move":"e1d2","nodes":24,"ms":1.34},"two_ply":{"solved":false,"move":"e1d2","nodes":134,"ms":7.04},"curl_hybrid":{"solved":true,"move":"d5c7","nodes":143,"ms":7.62,"ext_candidates":3},"full_three_ply":{"solved":true,"move":"d5c7","nodes":596,"ms":32}}},{"id":"NF-02","category":"Knight Fork","name":"Royal Queen Fork (Nd6+)","fen":"4k3/pp3ppp/8/5q2/4N3/8/PPP2PPP/4K3 w - - 0 1","note":"Knight checks king on e8 and forks queen on f5 (+9).","expected":["e4d6"],"hodge":{"grad_frac":0.9275,"curl_frac":0.036014,"harmonic_frac":0.036491,"lap_residual":9.40488e-11,"lap_iters":38,"energy_err":1.48646e-11,"n_edges":71,"n_tris":11,"beta0":2,"beta1":24,"blockades":[36],"top_grad_edges":[[29,36,-1.65],[36,42,1.32],[20,29,1.26],[22,29,1.26],[60,61,1.24],[4,11,-1.21],[36,46,1.13],[51,60,-1.04],[29,53,-1.01],[21,29,1],[44,53,-1],[3,4,1]],"top_curl_tris":[[29,43,50,-0.333],[15,22,29,-0.297],[36,46,53,-0.293],[13,20,29,-0.257],[21,29,36,0.223],[29,45,53,-0.207],[26,29,36,0.164],[29,30,36,-0.164]],"v_curl":[0,0,0,0,0,0,0,0,0,0,0,0,0,0.328,0,0.176,0,0,0,0,0.132,0.075,0.265,0,0,0,0.0537,0,0,1.34,0.0537,0,0,0,0,0,0.813,0,0,0,0,0,0,0.222,0,0.0857,0.172,0,0,0,0.222,0,0,0.307,0,0,0,0,0,0,0,0,0,0]},"solvers":{"one_ply":{"solved":false,"move":"e1e2","nodes":23,"ms":1.42},"two_ply":{"solved":true,"move":"e4d6","nodes":26,"ms":1.35},"curl_hybrid":{"solved":true,"move":"e4d6","nodes":328,"ms":18.2,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"e4d6","nodes":180,"ms":9.72}}},{"id":"NF-03","category":"Knight Fork","name":"Black Royal Fork (Nf3+)","fen":"4k3/ppp2ppp/8/8/3n4/8/PPP2P1P/4K1QR b - - 0 1","note":"Black knight jumps to f3 forking White king and queen (+9).","expected":["d4f3"],"hodge":{"grad_frac":0.85041,"curl_frac":0.08468,"harmonic_frac":0.064906,"lap_residual":9.82611e-12,"lap_iters":47,"energy_err":1.24416e-11,"n_edges":73,"n_tris":14,"beta0":1,"beta1":23,"blockades":[53,55],"top_grad_edges":[[46,62,-1.39],[35,50,-1.29],[14,62,-1.18],[35,62,-1.12],[13,20,-1.02],[54,62,-1],[38,62,-1],[30,62,-1],[18,35,1],[29,35,1],[25,35,1],[4,5,-1]],"top_curl_tris":[[44,53,62,-0.687],[53,60,62,-0.483],[59,60,62,-0.428],[47,55,63,-0.416],[35,41,50,-0.333],[46,55,62,-0.277],[60,61,63,0.25],[61,62,63,-0.188]],"v_curl":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0556,0.0556,0,0,0,0,0,0,0.0556,0.0556,0,0,0,0,0,0,0,0,0,0,0,0.222,0,0,0,0,0,0.222,0,0,0.943,0,0.309,0.345,0,0,0.222,0,0,0.877,0,0.499,0,0,0,0.366,1.37,0.294,1.98,0.701]},"solvers":{"one_ply":{"solved":false,"move":"d4c2","nodes":24,"ms":1.31},"two_ply":{"solved":false,"move":"d4c2","nodes":27,"ms":1.58},"curl_hybrid":{"solved":true,"move":"d4f3","nodes":144,"ms":7.95,"ext_candidates":3},"full_three_ply":{"solved":true,"move":"d4f3","nodes":581,"ms":31}}},{"id":"PN-01","category":"Pin","name":"Rook Pins & Wins Queen (Rxe5)","fen":"4k3/ppp2ppp/8/4q3/8/8/PPP2PPP/4R1K1 w - - 0 1","note":"Exact e-file rook alignment skewers/captures pinned queen (+9).","expected":["e1e5"],"hodge":{"grad_frac":0.89743,"curl_frac":0.051043,"harmonic_frac":0.051532,"lap_residual":3.28556e-12,"lap_iters":45,"energy_err":1.98952e-13,"n_edges":82,"n_tris":15,"beta0":1,"beta1":28,"blockades":[28],"top_grad_edges":[[28,60,-1.78],[20,28,1.5],[21,28,1.44],[12,28,1.42],[19,28,1.33],[28,49,-1.29],[56,60,-1.26],[44,60,-1.1],[28,55,-1.07],[61,62,-1.06],[4,60,-1.05],[43,50,-1]],"top_curl_tris":[[60,62,63,0.531],[28,42,49,-0.333],[14,21,28,-0.333],[10,19,28,-0.333],[28,46,55,-0.333],[4,12,60,-0.25],[4,12,28,-0.25],[20,28,60,-0.208]],"v_curl":[0,0,0,0,0.462,0,0,0,0,0,0.222,0,0.462,0,0.222,0,0,0,0,0.222,0.0868,0.222,0,0,0,0,0,0,1.38,0,0,0,0,0,0,0,0.0556,0,0,0,0,0,0.222,0,0.0556,0,0.222,0,0,0.222,0,0,0.0556,0,0,0.222,0.0868,0,0,0,1.27,0.0488,0.779,0.564]},"solvers":{"one_ply":{"solved":true,"move":"e1e5","nodes":23,"ms":1.27},"two_ply":{"solved":true,"move":"e1e5","nodes":25,"ms":0.942},"curl_hybrid":{"solved":true,"move":"e1e5","nodes":105,"ms":5.65,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"e1e5","nodes":230,"ms":12.2}}},{"id":"PN-02","category":"Pin","name":"Diagonal Pin Wins Queen (Bb5)","fen":"4k3/pp3ppp/2q5/8/P7/8/1PP2PPP/R2QKB2 w - - 0 1","note":"Bishop protected by a4 pins Black queen to e8 king (+6).","expected":["f1b5"],"hodge":{"grad_frac":0.88952,"curl_frac":0.059044,"harmonic_frac":0.051439,"lap_residual":8.74125e-11,"lap_iters":43,"energy_err":2.27374e-13,"n_edges":97,"n_tris":21,"beta0":1,"beta1":44,"blockades":[32],"top_grad_edges":[[18,50,-1.34],[18,32,-1.28],[18,20,-1.27],[58,59,-1.22],[18,54,-1.2],[43,59,-1.19],[18,22,-1.16],[17,18,1.16],[52,60,-1.16],[45,59,-1.11],[18,21,-1.1],[16,18,1.1]],"top_curl_tris":[[47,54,61,-0.583],[41,50,59,-0.548],[24,32,56,-0.38],[18,25,32,-0.333],[4,11,18,-0.333],[18,45,54,-0.333],[59,60,61,0.282],[52,60,61,0.25]],"v_curl":[0,0,0,0,0.222,0,0,0,0.0556,0.0547,0,0.222,0,0,0,0,0.0634,0.0703,0.777,0,0,0,0,0,0.289,0.222,0,0,0,0,0,0,0.618,0,0,0,0,0,0,0,0,0.6,0.0556,0.0857,0,0.222,0,0.681,0,0,0.795,0.0048,0.122,0,0.903,0,0.513,0.0116,0.0116,0.867,0.369,1.07,0,0]},"solvers":{"one_ply":{"solved":false,"move":"e1d2","nodes":35,"ms":1.96},"two_ply":{"solved":false,"move":"d1e2","nodes":193,"ms":11.6},"curl_hybrid":{"solved":false,"move":"d1e2","nodes":351,"ms":22.3,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"f1b5","nodes":3460,"ms":191}}},{"id":"PN-03","category":"Pin","name":"Win Pinned Knight (Qxd5)","fen":"3k4/pp3ppp/8/3n4/8/3Q4/PPP2PPP/3R2K1 w - - 0 1","note":"Queen captures pinned knight along d-file battery (+4).","expected":["d3d5"],"hodge":{"grad_frac":0.88562,"curl_frac":0.058119,"harmonic_frac":0.056258,"lap_residual":4.76468e-11,"lap_iters":42,"energy_err":1.93268e-11,"n_edges":81,"n_tris":13,"beta0":1,"beta1":31,"blockades":[27,43],"top_grad_edges":[[43,46,1.23],[27,43,-1.23],[27,59,-1.22],[15,43,-1.2],[10,27,1.19],[12,27,1.19],[43,47,1.18],[61,62,-1.12],[43,45,1.11],[43,51,1],[9,18,-1],[2,3,1]],"top_curl_tris":[[27,43,59,-0.699],[59,62,63,0.504],[43,57,59,-0.472],[27,43,44,0.429],[27,42,43,-0.412],[3,11,43,-0.333],[15,22,43,-0.333],[35,43,59,-0.278]],"v_curl":[0,0,0,0.222,0,0,0,0,0,0,0,0.222,0,0,0,0.222,0,0,0,0,0,0,0.222,0,0,0,0,0.863,0,0,0,0,0,0,0,0.155,0,0,0,0,0,0.00024,0.369,1.24,0.368,0,0,0,0,0,0.00168,0.0187,0,0,0,0,0,0.445,0,1.64,0,0.103,0.86,0.509]},"solvers":{"one_ply":{"solved":true,"move":"d3d5","nodes":39,"ms":2.15},"two_ply":{"solved":true,"move":"d3d5","nodes":42,"ms":2.46},"curl_hybrid":{"solved":false,"move":"d3h7","nodes":203,"ms":11.8,"ext_candidates":4},"full_three_ply":{"solved":false,"move":"d3h7","nodes":1564,"ms":84.5}}},{"id":"DF-01","category":"Deflection","name":"Deflect Rook Guard (Re8+)","fen":"2r3k1/5ppp/8/2q5/8/2Q5/5PPP/4R1K1 w - - 0 1","note":"Re8+ forces Rxe8, deflecting rook from guarding Qc5 (+4).","expected":["e1e8"],"hodge":{"grad_frac":0.87102,"curl_frac":0.080717,"harmonic_frac":0.048261,"lap_residual":9.83821e-11,"lap_iters":35,"energy_err":5.21538e-12,"n_edges":99,"n_tris":31,"beta0":1,"beta1":44,"blockades":[26,53],"top_grad_edges":[[26,42,-1.62],[26,62,-1.46],[2,42,-1.43],[42,46,1.38],[42,47,1.31],[42,45,1.25],[10,26,1.18],[18,26,1.18],[42,50,1.18],[58,60,-1.14],[42,58,1.11],[60,61,1.09]],"top_curl_tris":[[26,53,62,-0.789],[26,44,53,-0.618],[60,62,63,0.531],[2,26,42,-0.445],[2,6,7,-0.429],[2,5,26,-0.351],[26,28,42,-0.347],[14,21,42,-0.333]],"v_curl":[0,0,1.64,0,0,0.22,0.82,0.551,0,0,0.102,0,0,0,0.222,0,0,0,0.102,0,0,0.222,0,0,0.0662,0,1.88,0,0.229,0,0,0,0,0.0662,0.0863,0.0662,0,0,0,0,0.0662,0,1.73,0,0.739,0,0,0,0,0,0.0746,0,0,1.03,0,0,0.0487,0,0.084,0,1.41,0.0488,2.03,0.564]},"solvers":{"one_ply":{"solved":false,"move":"c3c5","nodes":38,"ms":2.12},"two_ply":{"solved":false,"move":"c3c5","nodes":52,"ms":3.06},"curl_hybrid":{"solved":false,"move":"c3c5","nodes":214,"ms":12,"ext_candidates":7},"full_three_ply":{"solved":false,"move":"c3c5","nodes":793,"ms":41.7}}},{"id":"DF-02","category":"Deflection","name":"Back-Rank Deflection (Rd8+)","fen":"3r2k1/5ppp/8/8/4q3/4Q3/5PPP/3R2K1 w - - 0 1","note":"Rd8+ forces back-rank collapse before Black can trade queens.","expected":["d1d8"],"hodge":{"grad_frac":0.92675,"curl_frac":0.044681,"harmonic_frac":0.028572,"lap_residual":7.5697e-11,"lap_iters":36,"energy_err":1.24061e-11,"n_edges":103,"n_tris":25,"beta0":1,"beta1":47,"blockades":[],"top_grad_edges":[[3,59,-2.03],[36,44,-1.61],[20,36,1.29],[3,4,-1.29],[22,36,1.28],[44,46,1.26],[59,60,1.23],[44,47,1.21],[12,36,1.18],[28,36,1.18],[44,52,1.18],[0,3,1.13]],"top_curl_tris":[[3,6,7,-0.531],[59,62,63,0.531],[44,53,62,-0.45],[15,22,36,-0.333],[36,45,54,-0.333],[35,36,44,0.204],[36,37,44,-0.204],[36,43,44,-0.204]],"v_curl":[0,0,0,0.779,0.0581,0.0488,0.779,0.564,0,0,0,5.62e-31,0.0581,0,0,0.222,0,0,0,5.62e-31,0.0581,0,0.222,0,0,0,0,5.52e-31,0.0581,0,0,0,0,0,0,0.0836,0.912,0.0836,0,0,0,0,0,0.0836,0.828,0.234,0.0612,0,0,0,0,3.49e-31,0.0581,0.361,0.222,0,0,0,0,0.779,0.0581,0.0488,1.18,0.564]},"solvers":{"one_ply":{"solved":false,"move":"e3e4","nodes":39,"ms":2.22},"two_ply":{"solved":true,"move":"d1d8","nodes":58,"ms":3.36},"curl_hybrid":{"solved":true,"move":"d1d8","nodes":124,"ms":7.08,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"d1d8","nodes":383,"ms":20.4}}},{"id":"DF-03","category":"Deflection","name":"Overload Back Rank (Qd8+)","fen":"3r1rk1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1","note":"Qd8 forces rook capture leaving f8 overloaded (+10).","expected":["d3d8"],"hodge":{"grad_frac":0.88429,"curl_frac":0.063982,"harmonic_frac":0.051723,"lap_residual":3.93854e-12,"lap_iters":36,"energy_err":7.10543e-14,"n_edges":86,"n_tris":30,"beta0":1,"beta1":40,"blockades":[13,43],"top_grad_edges":[[3,43,-1.66],[43,46,1.39],[3,59,-1.37],[43,44,1.36],[43,47,1.28],[43,51,1.23],[43,45,1.22],[3,4,-1.17],[43,57,1.14],[43,61,1.11],[61,62,-1.07],[29,43,-1.03]],"top_curl_tris":[[59,62,63,0.487],[5,13,21,-0.45],[43,59,61,0.355],[15,22,43,-0.333],[59,61,62,-0.289],[3,43,59,-0.258],[5,6,7,-0.249],[3,43,51,-0.219]],"v_curl":[0.0589,0.0589,0.0589,1.03,0.0827,0.802,0.144,0.124,0,0,0,0.0775,0,0.335,0,0.222,0,0,0,0.0775,0,0.404,0.222,0,0,0,0,0.0775,0,0,0,0,0,0,0,0.0775,0,0,0,0,0,0,0,0.975,0,0.0556,0,0,0,0,0,0.112,0,0.0556,0,0,0,0.0886,0,1.66,0,0.214,0.923,0.474]},"solvers":{"one_ply":{"solved":true,"move":"d3d8","nodes":38,"ms":2.1},"two_ply":{"solved":true,"move":"d3d8","nodes":46,"ms":2.35},"curl_hybrid":{"solved":true,"move":"d3d8","nodes":129,"ms":6.67,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"d3d8","nodes":491,"ms":25.5}}},{"id":"DA-01","category":"Discovered Attack","name":"Bishop Uncovers Queen (Bxh7+)","fen":"6k1/ppp2ppp/8/3q4/8/3B4/PPP2PPP/3Q2K1 w - - 0 1","note":"Checking bishop clears d-file so White queen wins Black queen (+7).","expected":["d3h7"],"hodge":{"grad_frac":0.86559,"curl_frac":0.09307,"harmonic_frac":0.041343,"lap_residual":9.71343e-11,"lap_iters":45,"energy_err":1.81231e-10,"n_edges":96,"n_tris":24,"beta0":1,"beta1":40,"blockades":[43],"top_grad_edges":[[27,59,-1.64],[27,43,-1.54],[27,48,-1.34],[20,27,1.3],[51,59,-1.19],[27,35,-1.19],[45,59,-1.16],[19,27,1.15],[18,27,1.07],[59,61,1.05],[52,59,-1.05],[11,27,1]],"top_curl_tris":[[27,43,59,-1.13],[41,50,59,-0.53],[59,62,63,0.428],[13,20,27,-0.406],[25,27,43,0.355],[27,29,43,-0.355],[27,34,43,-0.355],[27,36,43,-0.355]],"v_curl":[0,0,0,0,0,0,0.0957,0,0,0.222,0,0,0,0.248,0,0.222,0,0,0.222,0,0.33,0,0.222,0,0,0.253,0,2.66,0,0.253,0,0.135,0,0,0.253,0.0264,0.253,0,0,0,0,0.802,0,1.57,0,0.267,0,0,0.231,0,0.749,0.0264,0.0182,0,0.175,0,0,0.156,0,3.47,0,0.0728,0.602,0.754]},"solvers":{"one_ply":{"solved":true,"move":"d3h7","nodes":33,"ms":1.94},"two_ply":{"solved":true,"move":"d3h7","nodes":35,"ms":1.87},"curl_hybrid":{"solved":true,"move":"d3h7","nodes":277,"ms":16,"ext_candidates":7},"full_three_ply":{"solved":true,"move":"d3h7","nodes":731,"ms":39.6}}},{"id":"DA-02","category":"Discovered Attack","name":"Knight Uncovers Rook (Nf6+/Nd6+)","fen":"4k3/ppp2ppp/8/4q3/4N3/8/PPP2PPP/4R1K1 w - - 0 1","note":"Moving knight reveals discovered check from Re1 winning queen (+6).","expected":["e4f6","e4d6"],"hodge":{"grad_frac":0.86489,"curl_frac":0.092863,"harmonic_frac":0.042243,"lap_residual":4.35251e-11,"lap_iters":48,"energy_err":1.20792e-12,"n_edges":87,"n_tris":18,"beta0":1,"beta1":32,"blockades":[36],"top_grad_edges":[[28,60,-1.61],[28,36,-1.59],[20,28,1.34],[44,60,-1.34],[28,49,-1.27],[36,46,1.19],[52,60,-1.18],[56,60,-1.18],[12,28,1.14],[21,28,1.1],[61,62,-1.05],[19,28,1.04]],"top_curl_tris":[[28,36,60,-1.16],[60,62,63,0.531],[10,19,28,-0.486],[14,21,28,-0.486],[21,28,36,0.458],[19,28,36,0.458],[36,46,53,-0.441],[4,12,28,-0.333]],"v_curl":[0,0,0,0,0.222,0,0,0,0,0,0.472,0,0.222,0,0.472,0,0,0,0,0.447,0,0.447,0,0,0,0,0.0925,0,2.56,0,0.0925,0,0,0,0,0,2.39,0,0,0,0,0,0.24,0,0.0133,0,0.56,0,0,0.197,0,0,0.0133,0.389,0,0.102,0.0133,0,0,0,2.97,0.0488,0.779,0.564]},"solvers":{"one_ply":{"solved":false,"move":"e1e3","nodes":28,"ms":1.55},"two_ply":{"solved":false,"move":"e1f1","nodes":131,"ms":9.5},"curl_hybrid":{"solved":true,"move":"e4f6","nodes":396,"ms":22.3,"ext_candidates":7},"full_three_ply":{"solved":true,"move":"e4d6","nodes":918,"ms":55.5}}},{"id":"DA-03","category":"Discovered Attack","name":"Bishop Capture w/ Check (Bxg5+)","fen":"4k3/ppp2ppp/8/6q1/8/4B3/PPP2PPP/4R1K1 w - - 0 1","note":"Bishop captures queen while uncovering check from e1 rook (+9).","expected":["e3g5"],"hodge":{"grad_frac":0.86328,"curl_frac":0.083271,"harmonic_frac":0.053445,"lap_residual":7.37268e-11,"lap_iters":45,"energy_err":9.59233e-12,"n_edges":88,"n_tris":18,"beta0":2,"beta1":33,"blockades":[44,54],"top_grad_edges":[[30,44,-1.39],[22,30,1.33],[30,62,-1.32],[8,44,-1.29],[21,30,1.27],[12,30,1.21],[4,60,-1.18],[23,30,1.18],[3,30,1.18],[58,60,-1.14],[28,30,1.14],[60,61,1.11]],"top_curl_tris":[[30,44,62,-0.675],[60,62,63,0.606],[44,53,62,-0.542],[30,54,62,-0.466],[8,17,44,-0.333],[4,12,60,-0.333],[44,58,60,0.326],[30,46,54,-0.322]],"v_curl":[0,0,0,0,0.222,0,0,0,0.222,0,0,0,0.222,0,0.38,0,0,0.222,0,0,0,0.123,4.62e-06,0.124,0,0,0.137,0,0,0,2.3,0,0,0,0,0,0,0.137,0,0,0,0,0,0,1.36,0,0.207,0,0,0,0,0.0255,0,0.589,0.341,0,0,0,0.185,0,1.43,0.106,2.55,0.734]},"solvers":{"one_ply":{"solved":true,"move":"e3g5","nodes":28,"ms":1.65},"two_ply":{"solved":true,"move":"e3g5","nodes":34,"ms":1.97},"curl_hybrid":{"solved":true,"move":"e3g5","nodes":136,"ms":7.96,"ext_candidates":7},"full_three_ply":{"solved":true,"move":"e3g5","nodes":375,"ms":21.2}}},{"id":"HB-01","category":"Hanging/Bait","name":"Free Queen Capture (Qxd5)","fen":"4k3/ppp2ppp/8/3q4/8/8/PPP2PPP/3Q2K1 w - - 0 1","note":"Direct capture of completely undefended Black queen (+10).","expected":["d1d5"],"hodge":{"grad_frac":0.91162,"curl_frac":0.060218,"harmonic_frac":0.028158,"lap_residual":9.70878e-11,"lap_iters":44,"energy_err":2.24176e-10,"n_edges":89,"n_tris":18,"beta0":1,"beta1":32,"blockades":[],"top_grad_edges":[[27,59,-1.72],[20,27,1.41],[27,48,-1.37],[19,27,1.32],[18,27,1.2],[45,59,-1.2],[3,27,1.18],[11,27,1.18],[3,4,1.12],[4,11,-1.12],[59,61,1.04],[43,59,-1.02]],"top_curl_tris":[[41,50,59,-0.419],[27,41,48,-0.398],[59,62,63,0.387],[27,59,63,-0.385],[9,18,27,-0.333],[13,20,27,-0.333],[27,45,54,-0.331],[27,43,59,-0.322]],"v_curl":[0,0,0,0.0826,0,0,0,0,0,0.222,0,0.0826,0,0.222,0,0,0,0,0.222,0.0826,0.222,0,0,0,0,0,0,1.45,0,0,0,0.059,0,0,0,0.059,0,0,0,0,0,0.749,0,0.195,0,0.224,0,0,0.316,0,0.784,0.059,0,0,0.22,0,0,0,0,2.21,0,0.0835,0.541,0.893]},"solvers":{"one_ply":{"solved":true,"move":"d1d5","nodes":27,"ms":1.56},"two_ply":{"solved":true,"move":"d1d5","nodes":40,"ms":1.89},"curl_hybrid":{"solved":true,"move":"d1d5","nodes":358,"ms":20.6,"ext_candidates":4},"full_three_ply":{"solved":true,"move":"d1d5","nodes":389,"ms":21.2}}},{"id":"HB-02","category":"Hanging/Bait","name":"Ignore Bait Pawn (Ra8+)","fen":"r5k1/5ppp/8/8/8/8/1p3PPP/R2Q2K1 w - - 0 1","note":"Punish back rank instead of chasing passed pawn bait.","expected":["a1a8"],"hodge":{"grad_frac":0.93444,"curl_frac":0.046082,"harmonic_frac":0.019474,"lap_residual":7.34004e-11,"lap_iters":36,"energy_err":4.70521e-11,"n_edges":75,"n_tris":19,"beta0":1,"beta1":28,"blockades":[],"top_grad_edges":[[0,56,-1.97],[45,59,-1.46],[49,56,-1.37],[0,5,-1.16],[32,59,-1.12],[57,59,-1.09],[0,3,-1.08],[3,59,-1.08],[0,32,-1.04],[6,13,-1.02],[6,15,-1.02],[0,4,-1]],"top_curl_tris":[[0,6,7,-0.531],[59,62,63,0.527],[49,56,58,0.345],[56,61,62,-0.25],[56,59,60,0.249],[56,59,61,0.184],[32,56,59,-0.161],[0,5,6,0.156]],"v_curl":[0.785,0,0,0,0,0.0488,0.779,0.564,0.000202,0,0,0,0,0,0,0,0.000202,0,0,0,0,0,0,0,0.000202,0,0,0,0,0,0,0,0.039,0,0,0,0,0,0,0,0.000202,0,0,0,0,0,0,0,0.000202,0.247,0,0,0,0,0,0,0.595,0.0318,0.21,0.935,0.124,0.328,0.938,0.555]},"solvers":{"one_ply":{"solved":true,"move":"a1a8","nodes":35,"ms":1.94},"two_ply":{"solved":true,"move":"a1a8","nodes":35,"ms":2.02},"curl_hybrid":{"solved":true,"move":"a1a8","nodes":35,"ms":1.76,"ext_candidates":0},"full_three_ply":{"solved":true,"move":"a1a8","nodes":515,"ms":29.2}}},{"id":"HB-03","category":"Hanging/Bait","name":"Poisoned Pawn Counter (Rxd1)","fen":"3r2k1/5ppp/8/8/1q6/6P1/4PPBP/R2Q2K1 b - - 0 1","note":"Black rook exploits unguarded White back rank (+4).","expected":["d8d1"],"hodge":{"grad_frac":0.91484,"curl_frac":0.05217,"harmonic_frac":0.032986,"lap_residual":8.95974e-11,"lap_iters":45,"energy_err":1.48219e-11,"n_edges":107,"n_tris":21,"beta0":1,"beta1":48,"blockades":[],"top_grad_edges":[[3,59,-2.06],[33,60,-1.26],[33,38,-1.21],[43,59,-1.15],[3,5,-1.1],[5,33,1.1],[57,59,-1.05],[32,59,-1.05],[58,59,-1.05],[0,54,-1.04],[35,59,-1.04],[51,59,-1.04]],"top_curl_tris":[[59,62,63,0.66],[3,6,7,-0.531],[45,52,59,-0.521],[54,62,63,-0.433],[54,61,62,0.361],[56,61,62,-0.34],[56,59,60,0.276],[56,59,61,0.193]],"v_curl":[0,0,0,0.787,0,0.0488,0.779,0.564,0,0,0,0.000273,0,0,0,0,0,0,0,0.000273,0,0,0,0,0,0,0,0.000273,0,0,0,0,0.0198,0,0,0.000273,0,0,0,0,0,0,0,0.0527,0,0.543,0,0,0,0,0,0.000273,0.808,0,0.948,0,0.527,0.0198,0.0198,2.11,0.152,0.439,1.55,0.674]},"solvers":{"one_ply":{"solved":true,"move":"d8d1","nodes":43,"ms":2.45},"two_ply":{"solved":true,"move":"d8d1","nodes":44,"ms":2.32},"curl_hybrid":{"solved":true,"move":"d8d1","nodes":119,"ms":7.58,"ext_candidates":2},"full_three_ply":{"solved":true,"move":"d8d1","nodes":657,"ms":38}}}]};
+
+const UNICODE_PIECES = {
+  "P": "♙", "N": "♘", "B": "♗", "R": "♖", "Q": "♕", "K": "♔",
+  "p": "♟", "n": "♞", "b": "♝", "r": "♜", "q": "♛", "k": "♚"
+};
+
+function parseFenBoard(fen) {
+  const rows = fen.split(" ")[0].split("/");
+  const b = [];
+  for (const row of rows) {
+    for (const ch of row) {
+      if (ch >= "1" && ch <= "8") {
+        for (let k = 0; k < Number(ch); k++) b.push("");
+      } else {
+        b.push(ch);
+      }
+    }
+  }
+  return b;
+}
+
+function algToSq(s) {
+  const files = "abcdefgh";
+  return (8 - Number(s[1])) * 8 + files.indexOf(s[0]);
+}
+
+function sqCenter(sq) {
+  const r = (sq / 8) | 0, c = sq % 8;
+  return [c * 60 + 30, r * 60 + 30];
+}
+
+// Headless smoke export
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { BENCH_DATA, parseFenBoard, algToSq };
+}
+
+if (typeof document !== "undefined") {
+  const layers = { grad: true, curl: true, blk: true, moves: true };
+  let activeCat = "All";
+  let selectedId = BENCH_DATA.positions[3].id; // default to Philidor Smothered Sac (M2-01)!
+
+  const cats = ["All", ...new Set(BENCH_DATA.positions.map(p => p.category))];
+  const catBox = document.getElementById("cat-filters");
+  catBox.innerHTML = cats.map(c => `<button class="fpill${c === "All" ? " active" : ""}" data-cat="${c}">${c}</button>`).join("");
+  catBox.querySelectorAll(".fpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.getAttribute("data-cat");
+      catBox.querySelectorAll(".fpill").forEach(x => x.classList.toggle("active", x === btn));
+      renderList();
+    });
+  });
+
+  document.querySelectorAll(".tgl").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const l = btn.getAttribute("data-layer");
+      layers[l] = !layers[l];
+      btn.classList.toggle("on", layers[l]);
+      renderDetail();
+    });
+  });
+
+  function dotColor(ok) { return ok ? "#34d399" : "#f87171"; }
+
+  function renderList() {
+    const list = document.getElementById("pos-list");
+    const items = BENCH_DATA.positions.filter(p => activeCat === "All" || p.category === activeCat);
+    list.innerHTML = items.map(p => {
+      const sv = p.solvers;
+      return `<div class="pos-item${p.id === selectedId ? " active" : ""}" data-id="${p.id}">
+        <div class="pos-top">
+          <span>${p.id} · ${p.category}</span>
+          <span class="dot-row" title="1Ply · 2Ply · Hybrid · Full3">
+            <i class="sdot" style="background:${dotColor(sv.one_ply.solved)}"></i>
+            <i class="sdot" style="background:${dotColor(sv.two_ply.solved)}"></i>
+            <i class="sdot" style="background:${dotColor(sv.curl_hybrid.solved)}"></i>
+            <i class="sdot" style="background:${dotColor(sv.full_three_ply.solved)}"></i>
+          </span>
+        </div>
+        <div class="pos-sub">
+          <span>${p.name}</span>
+          <span>curl ${(100 * p.hodge.curl_frac).toFixed(1)}%</span>
+        </div>
+      </div>`;
+    }).join("");
+    list.querySelectorAll(".pos-item").forEach(el => {
+      el.addEventListener("click", () => {
+        selectedId = el.getAttribute("data-id");
+        renderList();
+        renderDetail();
+      });
+    });
+  }
+
+  function renderDetail() {
+    const p = BENCH_DATA.positions.find(x => x.id === selectedId) || BENCH_DATA.positions[0];
+    document.getElementById("pos-title").textContent = `${p.id}: ${p.name}`;
+    document.getElementById("pos-note").textContent = p.note;
+    document.getElementById("expected-pill").innerHTML = `Expected: <strong>${p.expected.join(" / ")}</strong>`;
+    document.getElementById("fen-box").textContent = `FEN: ${p.fen}`;
+
+    const sv = p.solvers;
+    const solverEntries = [
+      ["1-Ply Pure Field", sv.one_ply],
+      ["2-Ply Spinal", sv.two_ply],
+      ["Curl-Hybrid (2→4)", sv.curl_hybrid],
+      ["Full 3-Ply Brute", sv.full_three_ply]
+    ];
+    document.getElementById("solver-grid").innerHTML = solverEntries.map(([label, d]) => `
+      <div class="sp ${d.solved ? "ok" : "fail"}">
+        <div class="name">${label}</div>
+        <div class="mv" style="color:${d.solved ? "var(--ok)" : "var(--fail)"}">${d.solved ? "✓" : "✗"} ${d.move}</div>
+        <div class="meta">${d.nodes} nodes · ${d.ms.toFixed(2)} ms</div>
+      </div>
+    `).join("");
+
+    const h = p.hodge;
+    const gp = (100 * h.grad_frac).toFixed(1);
+    const cp = (100 * h.curl_frac).toFixed(1);
+    const hp = (100 * h.harmonic_frac).toFixed(1);
+    document.getElementById("g-pct").textContent = gp + "%";
+    document.getElementById("c-pct").textContent = cp + "%";
+    document.getElementById("h-pct").textContent = hp + "%";
+    document.getElementById("bar-g").style.width = gp + "%";
+    document.getElementById("bar-c").style.width = cp + "%";
+    document.getElementById("bar-h").style.width = hp + "%";
+    document.getElementById("hodge-meta").textContent =
+      `edges=${h.n_edges} · tris=${h.n_tris} · β0=${h.beta0} · β1=${h.beta1} · CG res=${h.lap_residual.toExponential(2)} (${h.lap_iters} it)`;
+
+    // Render SVG board + Hodge overlays
+    const board = parseFenBoard(p.fen);
+    const maxVC = Math.max(1e-6, ...h.v_curl);
+    const parts = [];
+    parts.push(`<defs>
+      <marker id="arr-grad" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" fill-opacity="0.85"/>
+      </marker>
+      <marker id="arr-hyb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+      </marker>
+      <marker id="arr-two" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+      </marker>
+    </defs>`);
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = r * 8 + c;
+        const light = (r + c) % 2 === 0;
+        const base = light ? "#253147" : "#182132";
+        parts.push(`<rect x="${c*60}" y="${r*60}" width="60" height="60" fill="${base}"/>`);
+        if (layers.curl && h.v_curl[sq] > 0) {
+          const op = Math.min(0.45, (h.v_curl[sq] / maxVC) * 0.45);
+          parts.push(`<rect x="${c*60}" y="${r*60}" width="60" height="60" fill="#f59e0b" fill-opacity="${op.toFixed(3)}"/>`);
+        }
+        if (layers.blk && h.blockades.includes(sq)) {
+          parts.push(`<rect x="${c*60+3}" y="${r*60+3}" width="54" height="54" fill="none" stroke="#ec4899" stroke-width="3" stroke-dasharray="6,3" rx="6"/>`);
+        }
+      }
+    }
+
+    // Curl triangles (Ψ)
+    if (layers.curl) {
+      for (const [u, v, w, psi] of h.top_curl_tris) {
+        if (Math.abs(psi) < 0.01) continue;
+        const [x1, y1] = sqCenter(u), [x2, y2] = sqCenter(v), [x3, y3] = sqCenter(w);
+        parts.push(`<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="#f59e0b" fill-opacity="0.11" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1.5"/>`);
+      }
+    }
+
+    // Gradient flow arrows (F_grad)
+    if (layers.grad) {
+      for (const [u, v, fg] of h.top_grad_edges) {
+        if (Math.abs(fg) < 0.05) continue;
+        const [x1, y1] = sqCenter(fg >= 0 ? u : v);
+        const [x2, y2] = sqCenter(fg >= 0 ? v : u);
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2.2" marker-end="url(#arr-grad)"/>`);
+      }
+    }
+
+    // Pieces
+    for (let sq = 0; sq < 64; sq++) {
+      const ch = board[sq];
+      if (!ch) continue;
+      const [cx, cy] = sqCenter(sq);
+      const isW = ch === ch.toUpperCase();
+      parts.push(`<text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="38" fill="${isW ? "#f8fafc" : "#0b0f17"}" stroke="${isW ? "#0b0f17" : "#cbd5e1"}" stroke-width="${isW ? "1.2" : "1.1"}">${UNICODE_PIECES[ch]}</text>`);
+    }
+
+    // Solver move arrows
+    if (layers.moves) {
+      if (sv.two_ply.move !== sv.curl_hybrid.move && sv.two_ply.move.length >= 4) {
+        const [x1, y1] = sqCenter(algToSq(sv.two_ply.move.slice(0, 2)));
+        const [x2, y2] = sqCenter(algToSq(sv.two_ply.move.slice(2, 4)));
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f87171" stroke-width="4" stroke-dasharray="7,4" marker-end="url(#arr-two)"/>`);
+      }
+      if (sv.curl_hybrid.move.length >= 4) {
+        const [x1, y1] = sqCenter(algToSq(sv.curl_hybrid.move.slice(0, 2)));
+        const [x2, y2] = sqCenter(algToSq(sv.curl_hybrid.move.slice(2, 4)));
+        parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#34d399" stroke-width="4.5" stroke-opacity="0.92" marker-end="url(#arr-hyb)"/>`);
+      }
+    }
+
+    document.getElementById("board-svg").innerHTML = parts.join("");
+  }
+
+  // Aggregate summary table
+  const sum = BENCH_DATA.summary;
+  const rows = [sum.solvers.one_ply, sum.solvers.two_ply, sum.solvers.curl_hybrid, sum.solvers.full_three_ply];
+  document.getElementById("summary-body").innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td class="num">${r.solved}/${BENCH_DATA.suite_size} (${(100*r.solve_rate).toFixed(1)}%)</td>
+      <td class="num">${r.mean_nodes.toFixed(1)}</td>
+      <td class="num">${r.mean_ms.toFixed(2)}</td>
+    </tr>
+  `).join("");
+  document.getElementById("agg-footnote").textContent =
+    `Nodes saved (Curl-Hybrid vs Full-3Ply): ${sum.nodes_saved_vs_full3_pct.toFixed(1)}% · Pearson r(curl_frac, 2-ply error) = ${sum.curl_correlation_with_tactical_error.toFixed(4)} · Max CG res = ${BENCH_DATA.max_laplacian_residual.toExponential(2)}`;
+
+  renderList();
+  renderDetail();
+}
+</script>
+</body>
+</html>

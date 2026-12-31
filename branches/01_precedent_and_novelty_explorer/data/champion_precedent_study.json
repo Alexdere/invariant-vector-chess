@@ -1,0 +1,3873 @@
+{
+  "generatedAt": "2026-12-31T09:55:30.705Z",
+  "championB64Length": 912,
+  "ecoSource": {
+    "url": "https://github.com/lichess-org/chess-openings",
+    "license": "CC0-1.0",
+    "count": 3865
+  },
+  "mastersEndpoint": "https://explorer.lichess.ovh/masters",
+  "httpStats": {
+    "networkCalls": 1,
+    "cacheHits": 86,
+    "retries429": 0
+  },
+  "summary": {
+    "1ply": {
+      "scenarios": 9,
+      "totalQueriedPlies": 45,
+      "totalMovesInMasters": 19,
+      "fractionMovesInMasters": 0.4222,
+      "openingMovesFractionInMasters": 0.4444,
+      "meanTotalPlyAtTN": 6.89,
+      "meanOpeningPlyAtTN": 4.2,
+      "meanBookContinuationPliesBeforeTN": 2.75,
+      "uniqueEcoOpeningsEntered": [
+        "B00: King's Pawn Game",
+        "C00: French Defense",
+        "C00: French Defense: Queen's Knight",
+        "B00: Nimzowitsch Defense: French Connection",
+        "A40: Horwitz Defense",
+        "A13: English Opening: Agincourt Defense",
+        "A04: Zukertort Opening: Queen's Gambit Invitation",
+        "C80: Ruy Lopez: Open",
+        "C10: French Defense: Rubinstein Variation"
+      ],
+      "citedGameEntries": 24
+    },
+    "2ply": {
+      "scenarios": 9,
+      "totalQueriedPlies": 42,
+      "totalMovesInMasters": 16,
+      "fractionMovesInMasters": 0.381,
+      "openingMovesFractionInMasters": 0.4,
+      "meanTotalPlyAtTN": 6.56,
+      "meanOpeningPlyAtTN": 3.8,
+      "meanBookContinuationPliesBeforeTN": 2.5,
+      "uniqueEcoOpeningsEntered": [
+        "A00: Van't Kruijs Opening",
+        "C20: King's Pawn Game",
+        "C25: Vienna Game",
+        "C25: Vienna Game: Max Lange Defense",
+        "A40: Horwitz Defense",
+        "A13: English Opening: Agincourt Defense",
+        "A04: Zukertort Opening: Queen's Gambit Invitation",
+        "C80: Ruy Lopez: Open",
+        "C10: French Defense: Rubinstein Variation"
+      ],
+      "citedGameEntries": 23
+    }
+  },
+  "scenarios": {
+    "1ply": [
+      {
+        "id": "startpos_white",
+        "label": "White from Startpos",
+        "mode": "1ply",
+        "seedMoves": [],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "startEco": null,
+        "queriedPlies": 6,
+        "seenInMasterGames": 3,
+        "seenFraction": 0.5,
+        "noveltyPlyInWindow": 4,
+        "noveltyPlyFromStart": 4,
+        "spontaneousEcoOpenings": [
+          "B00: King's Pawn Game",
+          "C00: French Defense",
+          "C00: French Defense: Queen's Knight",
+          "B00: Nimzowitsch Defense: French Connection"
+        ],
+        "citedGames": [
+          {
+            "id": "dfYKaW8J",
+            "url": "https://lichess.org/dfYKaW8J",
+            "white": "Carlsen, M.",
+            "whiteRating": 2839,
+            "black": "Nakamura, Hi",
+            "blackRating": 2816,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-10",
+            "atPly": 1,
+            "afterSan": "e4"
+          },
+          {
+            "id": "bjSF8DMw",
+            "url": "https://lichess.org/bjSF8DMw",
+            "white": "Nakamura, Hi",
+            "whiteRating": 2816,
+            "black": "Carlsen, M.",
+            "blackRating": 2839,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-10",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "5C7mGGJp",
+            "url": "https://lichess.org/5C7mGGJp",
+            "white": "Carlsen, M.",
+            "whiteRating": 2875,
+            "black": "Grischuk, A.",
+            "blackRating": 2775,
+            "winner": "white",
+            "year": 2019,
+            "month": "2019-06",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 1,
+            "step": 1,
+            "side": "W",
+            "san": "e4",
+            "uci": "e2e4",
+            "fenAfter": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+            "trauma": 2.1865,
+            "eco": {
+              "eco": "B00",
+              "name": "King's Pawn Game"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 2997412,
+            "positionWDL": [
+              958331,
+              1346565,
+              692516
+            ],
+            "moveMasterGames": 1368125,
+            "moveMasterRank": 1,
+            "averageRating": 2390,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "dfYKaW8J",
+              "url": "https://lichess.org/dfYKaW8J",
+              "white": "Carlsen, M.",
+              "whiteRating": 2839,
+              "black": "Nakamura, Hi",
+              "blackRating": 2816,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 2,
+            "step": 2,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.2168,
+            "eco": {
+              "eco": "C00",
+              "name": "French Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1368125,
+            "positionWDL": [
+              431551,
+              610338,
+              326236
+            ],
+            "moveMasterGames": 158336,
+            "moveMasterRank": 3,
+            "averageRating": 2384,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "bjSF8DMw",
+              "url": "https://lichess.org/bjSF8DMw",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2816,
+              "black": "Carlsen, M.",
+              "blackRating": 2839,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 3,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 1.9786,
+            "eco": {
+              "eco": "C00",
+              "name": "French Defense: Queen's Knight"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 158336,
+            "positionWDL": [
+              55138,
+              65586,
+              37612
+            ],
+            "moveMasterGames": 1082,
+            "moveMasterRank": 5,
+            "averageRating": 2362,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "5C7mGGJp",
+              "url": "https://lichess.org/5C7mGGJp",
+              "white": "Carlsen, M.",
+              "whiteRating": 2875,
+              "black": "Grischuk, A.",
+              "blackRating": 2775,
+              "winner": "white",
+              "year": 2019,
+              "month": "2019-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 4,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.0562,
+            "eco": {
+              "eco": "B00",
+              "name": "Nimzowitsch Defense: French Connection"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1129,
+            "positionWDL": [
+              363,
+              443,
+              323
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "cyTuZNOg",
+              "url": "https://lichess.org/cyTuZNOg",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2787,
+              "black": "Harikrishna, P.",
+              "blackRating": 2763,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-05"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 5,
+            "side": "W",
+            "san": "Rb1",
+            "uci": "a1b1",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3",
+            "trauma": 1.9803,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 136,
+            "positionWDL": [
+              59,
+              33,
+              44
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "MBc89M2y",
+              "url": "https://lichess.org/MBc89M2y",
+              "white": "Fedorov, Alexei",
+              "whiteRating": 2646,
+              "black": "Conquest, Stuart",
+              "blackRating": 2529,
+              "winner": "draw",
+              "year": 2000,
+              "month": "2000-07"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 6,
+            "side": "B",
+            "san": "Rb8",
+            "uci": "a8b8",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4",
+            "trauma": 1.9652,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_e4",
+        "label": "Black vs 1.e4",
+        "mode": "1ply",
+        "seedMoves": [
+          "e4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+        "startEco": {
+          "eco": "B00",
+          "name": "King's Pawn Game"
+        },
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 4,
+        "spontaneousEcoOpenings": [
+          "C00: French Defense",
+          "C00: French Defense: Queen's Knight",
+          "B00: Nimzowitsch Defense: French Connection"
+        ],
+        "citedGames": [
+          {
+            "id": "bjSF8DMw",
+            "url": "https://lichess.org/bjSF8DMw",
+            "white": "Nakamura, Hi",
+            "whiteRating": 2816,
+            "black": "Carlsen, M.",
+            "blackRating": 2839,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-10",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "5C7mGGJp",
+            "url": "https://lichess.org/5C7mGGJp",
+            "white": "Carlsen, M.",
+            "whiteRating": 2875,
+            "black": "Grischuk, A.",
+            "blackRating": 2775,
+            "winner": "white",
+            "year": 2019,
+            "month": "2019-06",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          },
+          {
+            "id": "cyTuZNOg",
+            "url": "https://lichess.org/cyTuZNOg",
+            "white": "Nakamura, Hi",
+            "whiteRating": 2787,
+            "black": "Harikrishna, P.",
+            "blackRating": 2763,
+            "winner": "white",
+            "year": 2016,
+            "month": "2016-05",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.2168,
+            "eco": {
+              "eco": "C00",
+              "name": "French Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1368125,
+            "positionWDL": [
+              431551,
+              610338,
+              326236
+            ],
+            "moveMasterGames": 158336,
+            "moveMasterRank": 3,
+            "averageRating": 2384,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "bjSF8DMw",
+              "url": "https://lichess.org/bjSF8DMw",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2816,
+              "black": "Carlsen, M.",
+              "blackRating": 2839,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 1.9786,
+            "eco": {
+              "eco": "C00",
+              "name": "French Defense: Queen's Knight"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 158336,
+            "positionWDL": [
+              55138,
+              65586,
+              37612
+            ],
+            "moveMasterGames": 1082,
+            "moveMasterRank": 5,
+            "averageRating": 2362,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "5C7mGGJp",
+              "url": "https://lichess.org/5C7mGGJp",
+              "white": "Carlsen, M.",
+              "whiteRating": 2875,
+              "black": "Grischuk, A.",
+              "blackRating": 2775,
+              "winner": "white",
+              "year": 2019,
+              "month": "2019-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.0562,
+            "eco": {
+              "eco": "B00",
+              "name": "Nimzowitsch Defense: French Connection"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1129,
+            "positionWDL": [
+              363,
+              443,
+              323
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "cyTuZNOg",
+              "url": "https://lichess.org/cyTuZNOg",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2787,
+              "black": "Harikrishna, P.",
+              "blackRating": 2763,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-05"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "Rb1",
+            "uci": "a1b1",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3",
+            "trauma": 1.9803,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 136,
+            "positionWDL": [
+              59,
+              33,
+              44
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "MBc89M2y",
+              "url": "https://lichess.org/MBc89M2y",
+              "white": "Fedorov, Alexei",
+              "whiteRating": 2646,
+              "black": "Conquest, Stuart",
+              "blackRating": 2529,
+              "winner": "draw",
+              "year": 2000,
+              "month": "2000-07"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Rb8",
+            "uci": "a8b8",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4",
+            "trauma": 1.9652,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_d4",
+        "label": "Black vs 1.d4",
+        "mode": "1ply",
+        "seedMoves": [
+          "d4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1",
+        "startEco": {
+          "eco": "A40",
+          "name": "Queen's Pawn Game"
+        },
+        "queriedPlies": 7,
+        "seenInMasterGames": 4,
+        "seenFraction": 0.5714,
+        "noveltyPlyInWindow": 5,
+        "noveltyPlyFromStart": 6,
+        "spontaneousEcoOpenings": [
+          "A40: Horwitz Defense"
+        ],
+        "citedGames": [
+          {
+            "id": "cJsGI6A4",
+            "url": "https://lichess.org/cJsGI6A4",
+            "white": "Carlsen, M.",
+            "whiteRating": 2859,
+            "black": "Ding Liren",
+            "blackRating": 2811,
+            "winner": "draw",
+            "year": 2023,
+            "month": "2023-01",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "7nbTX8Jv",
+            "url": "https://lichess.org/7nbTX8Jv",
+            "white": "Carlsen, M.",
+            "whiteRating": 2881,
+            "black": "Caruana, F.",
+            "blackRating": 2791,
+            "winner": "white",
+            "year": 2014,
+            "month": "2014-06",
+            "atPly": 3,
+            "afterSan": "e4"
+          },
+          {
+            "id": "WMxFBmkB",
+            "url": "https://lichess.org/WMxFBmkB",
+            "white": "Aronian, L.",
+            "whiteRating": 2775,
+            "black": "Carlsen, M.",
+            "blackRating": 2872,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-12",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.1776,
+            "eco": {
+              "eco": "A40",
+              "name": "Horwitz Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1070515,
+            "positionWDL": [
+              342556,
+              488326,
+              239633
+            ],
+            "moveMasterGames": 42784,
+            "moveMasterRank": 3,
+            "averageRating": 2401,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "cJsGI6A4",
+              "url": "https://lichess.org/cJsGI6A4",
+              "white": "Carlsen, M.",
+              "whiteRating": 2859,
+              "black": "Ding Liren",
+              "blackRating": 2811,
+              "winner": "draw",
+              "year": 2023,
+              "month": "2023-01"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "e4",
+            "uci": "e2e4",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3 0 2",
+            "trauma": 2.1222,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 42784,
+            "positionWDL": [
+              14651,
+              17630,
+              10503
+            ],
+            "moveMasterGames": 4555,
+            "moveMasterRank": 3,
+            "averageRating": 2388,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "7nbTX8Jv",
+              "url": "https://lichess.org/7nbTX8Jv",
+              "white": "Carlsen, M.",
+              "whiteRating": 2881,
+              "black": "Caruana, F.",
+              "blackRating": 2791,
+              "winner": "white",
+              "year": 2014,
+              "month": "2014-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 1 3",
+            "trauma": 1.9727,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 146450,
+            "positionWDL": [
+              50738,
+              62130,
+              33582
+            ],
+            "moveMasterGames": 3,
+            "moveMasterRank": 11,
+            "averageRating": 2300,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "WMxFBmkB",
+              "url": "https://lichess.org/WMxFBmkB",
+              "white": "Aronian, L.",
+              "whiteRating": 2775,
+              "black": "Carlsen, M.",
+              "blackRating": 2872,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-12"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 2 3",
+            "trauma": 2.0572,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 16,
+            "positionWDL": [
+              6,
+              5,
+              5
+            ],
+            "moveMasterGames": 2,
+            "moveMasterRank": 2,
+            "averageRating": 2418,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "3VFtYD2s",
+              "url": "https://lichess.org/3VFtYD2s",
+              "white": "Lagarde, Max",
+              "whiteRating": 2615,
+              "black": "Bauer, Ch",
+              "blackRating": 2644,
+              "winner": "draw",
+              "year": 2018,
+              "month": "2018-07"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Nxd4",
+            "uci": "c6d4",
+            "fenAfter": "r1bqkbnr/pppp1ppp/4p3/8/3nP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+            "trauma": 1.362,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 108,
+            "positionWDL": [
+              51,
+              24,
+              33
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "3VFtYD2s",
+              "url": "https://lichess.org/3VFtYD2s",
+              "white": "Lagarde, Max",
+              "whiteRating": 2615,
+              "black": "Bauer, Ch",
+              "blackRating": 2644,
+              "winner": "draw",
+              "year": 2018,
+              "month": "2018-07"
+            }
+          },
+          {
+            "plyFromStart": 7,
+            "step": 6,
+            "side": "W",
+            "san": "Qxd4",
+            "uci": "d1d4",
+            "fenAfter": "r1bqkbnr/pppp1ppp/4p3/8/3QP3/2N5/PPP2PPP/R1B1KBNR b KQkq - 0 4",
+            "trauma": 1.8395,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 8,
+            "step": 7,
+            "side": "B",
+            "san": "Nf6",
+            "uci": "g8f6",
+            "fenAfter": "r1bqkb1r/pppp1ppp/4pn2/8/3QP3/2N5/PPP2PPP/R1B1KBNR w KQkq - 1 5",
+            "trauma": 2.4564,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_c4",
+        "label": "Black vs 1.c4",
+        "mode": "1ply",
+        "seedMoves": [
+          "c4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq c3 0 1",
+        "startEco": {
+          "eco": "A10",
+          "name": "English Opening"
+        },
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 4,
+        "spontaneousEcoOpenings": [
+          "A13: English Opening: Agincourt Defense"
+        ],
+        "citedGames": [
+          {
+            "id": "hhaSI6SI",
+            "url": "https://lichess.org/hhaSI6SI",
+            "white": "Carlsen, Magnus",
+            "whiteRating": 2863,
+            "black": "Caruana, Fabiano",
+            "blackRating": 2835,
+            "winner": "white",
+            "year": 2020,
+            "month": "2020-06",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "ctr3HYrh",
+            "url": "https://lichess.org/ctr3HYrh",
+            "white": "Carlsen, M.",
+            "whiteRating": 2851,
+            "black": "Kramnik, Vladimir",
+            "blackRating": 2801,
+            "winner": "white",
+            "year": 2016,
+            "month": "2016-04",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          },
+          {
+            "id": "Z0HzvHCK",
+            "url": "https://lichess.org/Z0HzvHCK",
+            "white": "Romanov, E.",
+            "whiteRating": 2621,
+            "black": "Fedoseev, Vl3",
+            "blackRating": 2724,
+            "winner": "white",
+            "year": 2018,
+            "month": "2018-02",
+            "atPly": 5,
+            "afterSan": "e3"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.1689,
+            "eco": {
+              "eco": "A13",
+              "name": "English Opening: Agincourt Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 206316,
+            "positionWDL": [
+              68689,
+              91659,
+              45968
+            ],
+            "moveMasterGames": 32039,
+            "moveMasterRank": 3,
+            "averageRating": 2404,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "hhaSI6SI",
+              "url": "https://lichess.org/hhaSI6SI",
+              "white": "Carlsen, Magnus",
+              "whiteRating": 2863,
+              "black": "Caruana, Fabiano",
+              "blackRating": 2835,
+              "winner": "white",
+              "year": 2020,
+              "month": "2020-06"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 2.1801,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 32039,
+            "positionWDL": [
+              11407,
+              13697,
+              6935
+            ],
+            "moveMasterGames": 9979,
+            "moveMasterRank": 2,
+            "averageRating": 2456,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "ctr3HYrh",
+              "url": "https://lichess.org/ctr3HYrh",
+              "white": "Carlsen, M.",
+              "whiteRating": 2851,
+              "black": "Kramnik, Vladimir",
+              "blackRating": 2801,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-04"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.0014,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 9979,
+            "positionWDL": [
+              3640,
+              4298,
+              2041
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "ctr3HYrh",
+              "url": "https://lichess.org/ctr3HYrh",
+              "white": "Carlsen, M.",
+              "whiteRating": 2851,
+              "black": "Kramnik, Vladimir",
+              "blackRating": 2801,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-04"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 0 3",
+            "trauma": 2.0458,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 4,
+            "positionWDL": [
+              4,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "Z0HzvHCK",
+              "url": "https://lichess.org/Z0HzvHCK",
+              "white": "Romanov, E.",
+              "whiteRating": 2621,
+              "black": "Fedoseev, Vl3",
+              "blackRating": 2724,
+              "winner": "white",
+              "year": 2018,
+              "month": "2018-02"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Rb8",
+            "uci": "a8b8",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR w KQk - 1 4",
+            "trauma": 1.9528,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_nf3",
+        "label": "Black vs 1.Nf3",
+        "mode": "1ply",
+        "seedMoves": [
+          "Nf3"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+        "startEco": {
+          "eco": "A04",
+          "name": "Zukertort Opening"
+        },
+        "queriedPlies": 4,
+        "seenInMasterGames": 1,
+        "seenFraction": 0.25,
+        "noveltyPlyInWindow": 2,
+        "noveltyPlyFromStart": 3,
+        "spontaneousEcoOpenings": [
+          "A04: Zukertort Opening: Queen's Gambit Invitation"
+        ],
+        "citedGames": [
+          {
+            "id": "CchXqKRa",
+            "url": "https://lichess.org/CchXqKRa",
+            "white": "Carlsen, M.",
+            "whiteRating": 2864,
+            "black": "Ding Liren",
+            "blackRating": 2806,
+            "winner": "draw",
+            "year": 2022,
+            "month": "2022-05",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "UItHQndh",
+            "url": "https://lichess.org/UItHQndh",
+            "white": "Kramnik, Vladimir",
+            "whiteRating": 2812,
+            "black": "Carlsen, M.",
+            "blackRating": 2855,
+            "winner": "black",
+            "year": 2016,
+            "month": "2016-06",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          },
+          {
+            "id": "sRPn36QB",
+            "url": "https://lichess.org/sRPn36QB",
+            "white": "Brito, L.",
+            "whiteRating": 2259,
+            "black": "Hernandez Guerrero, G.",
+            "blackRating": 2547,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-08",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+            "trauma": 2.3042,
+            "eco": {
+              "eco": "A04",
+              "name": "Zukertort Opening: Queen's Gambit Invitation"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 303300,
+            "positionWDL": [
+              99692,
+              137008,
+              66600
+            ],
+            "moveMasterGames": 4434,
+            "moveMasterRank": 7,
+            "averageRating": 2368,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "CchXqKRa",
+              "url": "https://lichess.org/CchXqKRa",
+              "white": "Carlsen, M.",
+              "whiteRating": 2864,
+              "black": "Ding Liren",
+              "blackRating": 2806,
+              "winner": "draw",
+              "year": 2022,
+              "month": "2022-05"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq - 1 2",
+            "trauma": 2.1185,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 4434,
+            "positionWDL": [
+              1731,
+              1795,
+              908
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "UItHQndh",
+              "url": "https://lichess.org/UItHQndh",
+              "white": "Kramnik, Vladimir",
+              "whiteRating": 2812,
+              "black": "Carlsen, M.",
+              "blackRating": 2855,
+              "winner": "black",
+              "year": 2016,
+              "month": "2016-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3",
+            "trauma": 2.1379,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 11,
+            "positionWDL": [
+              4,
+              5,
+              2
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "sRPn36QB",
+              "url": "https://lichess.org/sRPn36QB",
+              "white": "Brito, L.",
+              "whiteRating": 2259,
+              "black": "Hernandez Guerrero, G.",
+              "blackRating": 2547,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-08"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1PN2/PPPP1PPP/R1BQKB1R b KQkq - 0 3",
+            "trauma": 1.9944,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 1,
+            "positionWDL": [
+              0,
+              0,
+              1
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "rM4zId5h",
+              "url": "https://lichess.org/rM4zId5h",
+              "white": "Gao, Rui",
+              "whiteRating": 2475,
+              "black": "Wang, Yue",
+              "blackRating": 2706,
+              "winner": "black",
+              "year": 2013,
+              "month": "2013-10"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sicilian_book",
+        "label": "Sicilian Defense Continuation",
+        "mode": "1ply",
+        "seedMoves": [
+          "e4",
+          "c5",
+          "Nf3",
+          "d6",
+          "d4",
+          "cxd4",
+          "Nxd4",
+          "Nf6",
+          "Nc3"
+        ],
+        "startFen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+        "startEco": {
+          "eco": "B54",
+          "name": "Sicilian Defense: Modern Variations, Main Line"
+        },
+        "queriedPlies": 3,
+        "seenInMasterGames": 0,
+        "seenFraction": 0,
+        "noveltyPlyInWindow": 1,
+        "noveltyPlyFromStart": 10,
+        "spontaneousEcoOpenings": [],
+        "citedGames": [
+          {
+            "id": "vDq0pmw3",
+            "url": "https://lichess.org/vDq0pmw3",
+            "white": "Ding, Liren",
+            "whiteRating": 2791,
+            "black": "Carlsen, Magnus",
+            "blackRating": 2863,
+            "winner": "white",
+            "year": 2020,
+            "month": "2020-08",
+            "atPly": 10,
+            "afterSan": "Nxe4"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 10,
+            "step": 1,
+            "side": "B",
+            "san": "Nxe4",
+            "uci": "f6e4",
+            "fenAfter": "rnbqkb1r/pp2pppp/3p4/8/3Nn3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+            "trauma": 1.6203,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 186090,
+            "positionWDL": [
+              54006,
+              90093,
+              41991
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "vDq0pmw3",
+              "url": "https://lichess.org/vDq0pmw3",
+              "white": "Ding, Liren",
+              "whiteRating": 2791,
+              "black": "Carlsen, Magnus",
+              "blackRating": 2863,
+              "winner": "white",
+              "year": 2020,
+              "month": "2020-08"
+            }
+          },
+          {
+            "plyFromStart": 11,
+            "step": 2,
+            "side": "W",
+            "san": "Nxe4",
+            "uci": "c3e4",
+            "fenAfter": "rnbqkb1r/pp2pppp/3p4/8/3NN3/8/PPP2PPP/R1BQKB1R b KQkq - 0 6",
+            "trauma": 1.4541,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 12,
+            "step": 3,
+            "side": "B",
+            "san": "Kd7",
+            "uci": "e8d7",
+            "fenAfter": "rnbq1b1r/pp1kpppp/3p4/8/3NN3/8/PPP2PPP/R1BQKB1R w KQ - 1 7",
+            "trauma": 2.3286,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "ruy_lopez_book",
+        "label": "Ruy Lopez Continuation",
+        "mode": "1ply",
+        "seedMoves": [
+          "e4",
+          "e5",
+          "Nf3",
+          "Nc6",
+          "Bb5",
+          "a6",
+          "Ba4",
+          "Nf6",
+          "O-O"
+        ],
+        "startFen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5",
+        "startEco": {
+          "eco": "C78",
+          "name": "Ruy Lopez: Morphy Defense"
+        },
+        "queriedPlies": 6,
+        "seenInMasterGames": 4,
+        "seenFraction": 0.6667,
+        "noveltyPlyInWindow": 5,
+        "noveltyPlyFromStart": 14,
+        "spontaneousEcoOpenings": [
+          "C80: Ruy Lopez: Open"
+        ],
+        "citedGames": [
+          {
+            "id": "91pLjvXB",
+            "url": "https://lichess.org/91pLjvXB",
+            "white": "Caruana, Fabiano",
+            "whiteRating": 2835,
+            "black": "Carlsen, Magnus",
+            "blackRating": 2863,
+            "winner": "draw",
+            "year": 2020,
+            "month": "2020-04",
+            "atPly": 10,
+            "afterSan": "Nxe4"
+          },
+          {
+            "id": "hFigNtet",
+            "url": "https://lichess.org/hFigNtet",
+            "white": "Caruana, F.",
+            "whiteRating": 2819,
+            "black": "Carlsen, M.",
+            "blackRating": 2875,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-06",
+            "atPly": 11,
+            "afterSan": "Bxc6"
+          },
+          {
+            "id": "rbhzia6u",
+            "url": "https://lichess.org/rbhzia6u",
+            "white": "Martirosyan, Haik M.",
+            "whiteRating": 2622,
+            "black": "Petrosyan, M..",
+            "blackRating": 2628,
+            "winner": "black",
+            "year": 2021,
+            "month": "2021-03",
+            "atPly": 12,
+            "afterSan": "dxc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 10,
+            "step": 1,
+            "side": "B",
+            "san": "Nxe4",
+            "uci": "f6e4",
+            "fenAfter": "r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 6",
+            "trauma": 1.1325,
+            "eco": {
+              "eco": "C80",
+              "name": "Ruy Lopez: Open"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 88735,
+            "positionWDL": [
+              24580,
+              49458,
+              14697
+            ],
+            "moveMasterGames": 8147,
+            "moveMasterRank": 3,
+            "averageRating": 2408,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "91pLjvXB",
+              "url": "https://lichess.org/91pLjvXB",
+              "white": "Caruana, Fabiano",
+              "whiteRating": 2835,
+              "black": "Carlsen, Magnus",
+              "blackRating": 2863,
+              "winner": "draw",
+              "year": 2020,
+              "month": "2020-04"
+            }
+          },
+          {
+            "plyFromStart": 11,
+            "step": 2,
+            "side": "W",
+            "san": "Bxc6",
+            "uci": "a4c6",
+            "fenAfter": "r1bqkb1r/1ppp1ppp/p1B5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 0 6",
+            "trauma": 2.3817,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 8147,
+            "positionWDL": [
+              2251,
+              4621,
+              1275
+            ],
+            "moveMasterGames": 7,
+            "moveMasterRank": 4,
+            "averageRating": 2442,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "hFigNtet",
+              "url": "https://lichess.org/hFigNtet",
+              "white": "Caruana, F.",
+              "whiteRating": 2819,
+              "black": "Carlsen, M.",
+              "blackRating": 2875,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-06"
+            }
+          },
+          {
+            "plyFromStart": 12,
+            "step": 3,
+            "side": "B",
+            "san": "dxc6",
+            "uci": "d7c6",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 7",
+            "trauma": 0.8058,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 7,
+            "positionWDL": [
+              0,
+              4,
+              3
+            ],
+            "moveMasterGames": 6,
+            "moveMasterRank": 1,
+            "averageRating": 2501,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "rbhzia6u",
+              "url": "https://lichess.org/rbhzia6u",
+              "white": "Martirosyan, Haik M.",
+              "whiteRating": 2622,
+              "black": "Petrosyan, M..",
+              "blackRating": 2628,
+              "winner": "black",
+              "year": 2021,
+              "month": "2021-03"
+            }
+          },
+          {
+            "plyFromStart": 13,
+            "step": 4,
+            "side": "W",
+            "san": "Nxe5",
+            "uci": "f3e5",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/4n3/8/PPPP1PPP/RNBQ1RK1 b kq - 0 7",
+            "trauma": 2.5208,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 18,
+            "positionWDL": [
+              1,
+              12,
+              5
+            ],
+            "moveMasterGames": 2,
+            "moveMasterRank": 3,
+            "averageRating": 2372,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "rbhzia6u",
+              "url": "https://lichess.org/rbhzia6u",
+              "white": "Martirosyan, Haik M.",
+              "whiteRating": 2622,
+              "black": "Petrosyan, M..",
+              "blackRating": 2628,
+              "winner": "black",
+              "year": 2021,
+              "month": "2021-03"
+            }
+          },
+          {
+            "plyFromStart": 14,
+            "step": 5,
+            "side": "B",
+            "san": "Nxf2",
+            "uci": "e4f2",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1nPP/RNBQ1RK1 w kq - 0 8",
+            "trauma": 0.9101,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 2,
+            "positionWDL": [
+              0,
+              1,
+              1
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "aB3ykyga",
+              "url": "https://lichess.org/aB3ykyga",
+              "white": "Bures, Jiljí",
+              "whiteRating": 2444,
+              "black": "Kerr, Stephen",
+              "blackRating": 2481,
+              "winner": "draw",
+              "year": 2014,
+              "month": "2014-04"
+            }
+          },
+          {
+            "plyFromStart": 15,
+            "step": 6,
+            "side": "W",
+            "san": "Kxf2",
+            "uci": "g1f2",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1KPP/RNBQ1R2 b kq - 0 8",
+            "trauma": 1.7853,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "qgd_book",
+        "label": "Queen's Gambit Declined Continuation",
+        "mode": "1ply",
+        "seedMoves": [
+          "d4",
+          "d5",
+          "c4",
+          "e6",
+          "Nc3",
+          "Nf6",
+          "Bg5"
+        ],
+        "startFen": "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+        "startEco": {
+          "eco": "D50",
+          "name": "Queen's Gambit Declined: Modern Variation"
+        },
+        "queriedPlies": 4,
+        "seenInMasterGames": 1,
+        "seenFraction": 0.25,
+        "noveltyPlyInWindow": 2,
+        "noveltyPlyFromStart": 9,
+        "spontaneousEcoOpenings": [],
+        "citedGames": [
+          {
+            "id": "87iVR0xv",
+            "url": "https://lichess.org/87iVR0xv",
+            "white": "So, W.",
+            "whiteRating": 2812,
+            "black": "Kramnik, V.",
+            "blackRating": 2808,
+            "winner": "draw",
+            "year": 2017,
+            "month": "2017-07",
+            "atPly": 8,
+            "afterSan": "dxc4"
+          },
+          {
+            "id": "exZKTEbF",
+            "url": "https://lichess.org/exZKTEbF",
+            "white": "Vidit, S.",
+            "whiteRating": 2720,
+            "black": "Erigaisi, Arjun",
+            "blackRating": 2776,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-08",
+            "atPly": 9,
+            "afterSan": "Bxf6"
+          },
+          {
+            "id": "9dsmkbVI",
+            "url": "https://lichess.org/9dsmkbVI",
+            "white": "Song, Guannan Terry",
+            "whiteRating": 2145,
+            "black": "Duran Vega, S..",
+            "blackRating": 2340,
+            "winner": "white",
+            "year": 2021,
+            "month": "2021-05",
+            "atPly": 11,
+            "afterSan": "Kd2"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 8,
+            "step": 1,
+            "side": "B",
+            "san": "dxc4",
+            "uci": "d5c4",
+            "fenAfter": "rnbqkb1r/ppp2ppp/4pn2/6B1/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5",
+            "trauma": 1.5156,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 8408,
+            "positionWDL": [
+              2630,
+              4359,
+              1419
+            ],
+            "moveMasterGames": 314,
+            "moveMasterRank": 4,
+            "averageRating": 2388,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "87iVR0xv",
+              "url": "https://lichess.org/87iVR0xv",
+              "white": "So, W.",
+              "whiteRating": 2812,
+              "black": "Kramnik, V.",
+              "blackRating": 2808,
+              "winner": "draw",
+              "year": 2017,
+              "month": "2017-07"
+            }
+          },
+          {
+            "plyFromStart": 9,
+            "step": 2,
+            "side": "W",
+            "san": "Bxf6",
+            "uci": "g5f6",
+            "fenAfter": "rnbqkb1r/ppp2ppp/4pB2/8/2pP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 5",
+            "trauma": 2.0764,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 314,
+            "positionWDL": [
+              103,
+              151,
+              60
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "exZKTEbF",
+              "url": "https://lichess.org/exZKTEbF",
+              "white": "Vidit, S.",
+              "whiteRating": 2720,
+              "black": "Erigaisi, Arjun",
+              "blackRating": 2776,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-08"
+            }
+          },
+          {
+            "plyFromStart": 10,
+            "step": 3,
+            "side": "B",
+            "san": "gxf6",
+            "uci": "g7f6",
+            "fenAfter": "rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+            "trauma": 1.0771,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 11,
+            "step": 4,
+            "side": "W",
+            "san": "Kd2",
+            "uci": "e1d2",
+            "fenAfter": "rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP1KPPPP/R2Q1BNR b kq - 1 6",
+            "trauma": 2.444,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 1,
+            "positionWDL": [
+              1,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "9dsmkbVI",
+              "url": "https://lichess.org/9dsmkbVI",
+              "white": "Song, Guannan Terry",
+              "whiteRating": 2145,
+              "black": "Duran Vega, S..",
+              "blackRating": 2340,
+              "winner": "white",
+              "year": 2021,
+              "month": "2021-05"
+            }
+          }
+        ]
+      },
+      {
+        "id": "french_book",
+        "label": "French Defense Continuation",
+        "mode": "1ply",
+        "seedMoves": [
+          "e4",
+          "e6",
+          "d4",
+          "d5",
+          "Nc3"
+        ],
+        "startFen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3",
+        "startEco": {
+          "eco": "C10",
+          "name": "French Defense: Paulsen Variation"
+        },
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 8,
+        "spontaneousEcoOpenings": [
+          "C10: French Defense: Rubinstein Variation"
+        ],
+        "citedGames": [
+          {
+            "id": "WMxFBmkB",
+            "url": "https://lichess.org/WMxFBmkB",
+            "white": "Aronian, L.",
+            "whiteRating": 2775,
+            "black": "Carlsen, M.",
+            "blackRating": 2872,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-12",
+            "atPly": 6,
+            "afterSan": "dxe4"
+          },
+          {
+            "id": "hVPOX7F4",
+            "url": "https://lichess.org/hVPOX7F4",
+            "white": "So, W.",
+            "whiteRating": 2815,
+            "black": "Carlsen, M.",
+            "blackRating": 2832,
+            "winner": "draw",
+            "year": 2017,
+            "month": "2017-11",
+            "atPly": 7,
+            "afterSan": "Nxe4"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 6,
+            "step": 1,
+            "side": "B",
+            "san": "dxe4",
+            "uci": "d5e4",
+            "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+            "trauma": 1.5914,
+            "eco": {
+              "eco": "C10",
+              "name": "French Defense: Rubinstein Variation"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 73664,
+            "positionWDL": [
+              26114,
+              31440,
+              16110
+            ],
+            "moveMasterGames": 6077,
+            "moveMasterRank": 3,
+            "averageRating": 2388,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "WMxFBmkB",
+              "url": "https://lichess.org/WMxFBmkB",
+              "white": "Aronian, L.",
+              "whiteRating": 2775,
+              "black": "Carlsen, M.",
+              "blackRating": 2872,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-12"
+            }
+          },
+          {
+            "plyFromStart": 7,
+            "step": 2,
+            "side": "W",
+            "san": "Nxe4",
+            "uci": "c3e4",
+            "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+            "trauma": 1.9591,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 6078,
+            "positionWDL": [
+              2181,
+              3046,
+              851
+            ],
+            "moveMasterGames": 6075,
+            "moveMasterRank": 1,
+            "averageRating": 2428,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "hVPOX7F4",
+              "url": "https://lichess.org/hVPOX7F4",
+              "white": "So, W.",
+              "whiteRating": 2815,
+              "black": "Carlsen, M.",
+              "blackRating": 2832,
+              "winner": "draw",
+              "year": 2017,
+              "month": "2017-11"
+            }
+          },
+          {
+            "plyFromStart": 8,
+            "step": 3,
+            "side": "B",
+            "san": "Qxd4",
+            "uci": "d8d4",
+            "fenAfter": "rnb1kbnr/ppp2ppp/4p3/8/3qN3/8/PPP2PPP/R1BQKBNR w KQkq - 0 5",
+            "trauma": 1.7058,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 9799,
+            "positionWDL": [
+              3586,
+              4812,
+              1401
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "hVPOX7F4",
+              "url": "https://lichess.org/hVPOX7F4",
+              "white": "So, W.",
+              "whiteRating": 2815,
+              "black": "Carlsen, M.",
+              "blackRating": 2832,
+              "winner": "draw",
+              "year": 2017,
+              "month": "2017-11"
+            }
+          },
+          {
+            "plyFromStart": 9,
+            "step": 4,
+            "side": "W",
+            "san": "Qxd4",
+            "uci": "d1d4",
+            "fenAfter": "rnb1kbnr/ppp2ppp/4p3/8/3QN3/8/PPP2PPP/R1B1KBNR b KQkq - 0 5",
+            "trauma": 0.8806,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 10,
+            "step": 5,
+            "side": "B",
+            "san": "Nd7",
+            "uci": "b8d7",
+            "fenAfter": "r1b1kbnr/pppn1ppp/4p3/8/3QN3/8/PPP2PPP/R1B1KBNR w KQkq - 1 6",
+            "trauma": 2.9452,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      }
+    ],
+    "2ply": [
+      {
+        "id": "startpos_white",
+        "label": "White from Startpos",
+        "mode": "2ply",
+        "seedMoves": [],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "startEco": null,
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 3,
+        "spontaneousEcoOpenings": [
+          "A00: Van't Kruijs Opening"
+        ],
+        "citedGames": [
+          {
+            "id": "dfYKaW8J",
+            "url": "https://lichess.org/dfYKaW8J",
+            "white": "Carlsen, M.",
+            "whiteRating": 2839,
+            "black": "Nakamura, Hi",
+            "blackRating": 2816,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-10",
+            "atPly": 1,
+            "afterSan": "e3"
+          },
+          {
+            "id": "cq4RO60z",
+            "url": "https://lichess.org/cq4RO60z",
+            "white": "Carlsen, M.",
+            "whiteRating": 2864,
+            "black": "Ding Liren",
+            "blackRating": 2799,
+            "winner": "draw",
+            "year": 2022,
+            "month": "2022-03",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "vzSCJMvp",
+            "url": "https://lichess.org/vzSCJMvp",
+            "white": "Vachier Lagrave, M.",
+            "whiteRating": 2763,
+            "black": "Nakamura, Hi",
+            "blackRating": 2736,
+            "winner": "draw",
+            "year": 2021,
+            "month": "2021-10",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 1,
+            "step": 1,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+            "trauma": 2.3042,
+            "eco": {
+              "eco": "A00",
+              "name": "Van't Kruijs Opening"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 2997412,
+            "positionWDL": [
+              958331,
+              1346565,
+              692516
+            ],
+            "moveMasterGames": 937,
+            "moveMasterRank": 10,
+            "averageRating": 2364,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "dfYKaW8J",
+              "url": "https://lichess.org/dfYKaW8J",
+              "white": "Carlsen, M.",
+              "whiteRating": 2839,
+              "black": "Nakamura, Hi",
+              "blackRating": 2816,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 2,
+            "step": 2,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.5766,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 937,
+            "positionWDL": [
+              289,
+              329,
+              319
+            ],
+            "moveMasterGames": 15,
+            "moveMasterRank": 8,
+            "averageRating": 2396,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "cq4RO60z",
+              "url": "https://lichess.org/cq4RO60z",
+              "white": "Carlsen, M.",
+              "whiteRating": 2864,
+              "black": "Ding Liren",
+              "blackRating": 2799,
+              "winner": "draw",
+              "year": 2022,
+              "month": "2022-03"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 3,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/2N1P3/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 2.3085,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 15,
+            "positionWDL": [
+              5,
+              8,
+              2
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "vzSCJMvp",
+              "url": "https://lichess.org/vzSCJMvp",
+              "white": "Vachier Lagrave, M.",
+              "whiteRating": 2763,
+              "black": "Nakamura, Hi",
+              "blackRating": 2736,
+              "winner": "draw",
+              "year": 2021,
+              "month": "2021-10"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 4,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.4153,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 5,
+            "step": 5,
+            "side": "W",
+            "san": "Rb1",
+            "uci": "a1b1",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1P3/PPPP1PPP/1RBQKBNR b Kkq - 3 3",
+            "trauma": 2.3148,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_e4",
+        "label": "Black vs 1.e4",
+        "mode": "2ply",
+        "seedMoves": [
+          "e4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+        "startEco": {
+          "eco": "B00",
+          "name": "King's Pawn Game"
+        },
+        "queriedPlies": 6,
+        "seenInMasterGames": 3,
+        "seenFraction": 0.5,
+        "noveltyPlyInWindow": 4,
+        "noveltyPlyFromStart": 5,
+        "spontaneousEcoOpenings": [
+          "C20: King's Pawn Game",
+          "C25: Vienna Game",
+          "C25: Vienna Game: Max Lange Defense"
+        ],
+        "citedGames": [
+          {
+            "id": "bjSF8DMw",
+            "url": "https://lichess.org/bjSF8DMw",
+            "white": "Nakamura, Hi",
+            "whiteRating": 2816,
+            "black": "Carlsen, M.",
+            "blackRating": 2839,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-10",
+            "atPly": 2,
+            "afterSan": "e5"
+          },
+          {
+            "id": "coR471p1",
+            "url": "https://lichess.org/coR471p1",
+            "white": "Mamedyarov, S.",
+            "whiteRating": 2764,
+            "black": "Carlsen, M.",
+            "blackRating": 2882,
+            "winner": "black",
+            "year": 2019,
+            "month": "2019-08",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e5",
+            "uci": "e7e5",
+            "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2",
+            "trauma": 2.496,
+            "eco": {
+              "eco": "C20",
+              "name": "King's Pawn Game"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1368125,
+            "positionWDL": [
+              431551,
+              610338,
+              326236
+            ],
+            "moveMasterGames": 332635,
+            "moveMasterRank": 2,
+            "averageRating": 2405,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "bjSF8DMw",
+              "url": "https://lichess.org/bjSF8DMw",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2816,
+              "black": "Carlsen, M.",
+              "blackRating": 2839,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 2.238,
+            "eco": {
+              "eco": "C25",
+              "name": "Vienna Game"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 332635,
+            "positionWDL": [
+              94478,
+              172904,
+              65253
+            ],
+            "moveMasterGames": 8496,
+            "moveMasterRank": 3,
+            "averageRating": 2367,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "bjSF8DMw",
+              "url": "https://lichess.org/bjSF8DMw",
+              "white": "Nakamura, Hi",
+              "whiteRating": 2816,
+              "black": "Carlsen, M.",
+              "blackRating": 2839,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-10"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.3111,
+            "eco": {
+              "eco": "C25",
+              "name": "Vienna Game: Max Lange Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 8538,
+            "positionWDL": [
+              2578,
+              3738,
+              2222
+            ],
+            "moveMasterGames": 1880,
+            "moveMasterRank": 2,
+            "averageRating": 2374,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "coR471p1",
+              "url": "https://lichess.org/coR471p1",
+              "white": "Mamedyarov, S.",
+              "whiteRating": 2764,
+              "black": "Carlsen, M.",
+              "blackRating": 2882,
+              "winner": "black",
+              "year": 2019,
+              "month": "2019-08"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "Rb1",
+            "uci": "a1b1",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3",
+            "trauma": 2.2057,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 2054,
+            "positionWDL": [
+              668,
+              818,
+              568
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "coR471p1",
+              "url": "https://lichess.org/coR471p1",
+              "white": "Mamedyarov, S.",
+              "whiteRating": 2764,
+              "black": "Carlsen, M.",
+              "blackRating": 2882,
+              "winner": "black",
+              "year": 2019,
+              "month": "2019-08"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Rb8",
+            "uci": "a8b8",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4",
+            "trauma": 2.2154,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 7,
+            "step": 6,
+            "side": "W",
+            "san": "b3",
+            "uci": "b2b3",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n5/4p3/4P3/1PN5/P1PP1PPP/1RBQKBNR b Kk - 0 4",
+            "trauma": 2.1303,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_d4",
+        "label": "Black vs 1.d4",
+        "mode": "2ply",
+        "seedMoves": [
+          "d4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1",
+        "startEco": {
+          "eco": "A40",
+          "name": "Queen's Pawn Game"
+        },
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 4,
+        "spontaneousEcoOpenings": [
+          "A40: Horwitz Defense"
+        ],
+        "citedGames": [
+          {
+            "id": "cJsGI6A4",
+            "url": "https://lichess.org/cJsGI6A4",
+            "white": "Carlsen, M.",
+            "whiteRating": 2859,
+            "black": "Ding Liren",
+            "blackRating": 2811,
+            "winner": "draw",
+            "year": 2023,
+            "month": "2023-01",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "7nbTX8Jv",
+            "url": "https://lichess.org/7nbTX8Jv",
+            "white": "Carlsen, M.",
+            "whiteRating": 2881,
+            "black": "Caruana, F.",
+            "blackRating": 2791,
+            "winner": "white",
+            "year": 2014,
+            "month": "2014-06",
+            "atPly": 3,
+            "afterSan": "e3"
+          },
+          {
+            "id": "wraeKNbi",
+            "url": "https://lichess.org/wraeKNbi",
+            "white": "Kempinski, Robert",
+            "whiteRating": 2498,
+            "black": "Nikolic, Predrag",
+            "blackRating": 2657,
+            "winner": "white",
+            "year": 2001,
+            "month": "2001-02",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.4843,
+            "eco": {
+              "eco": "A40",
+              "name": "Horwitz Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 1070515,
+            "positionWDL": [
+              342556,
+              488326,
+              239633
+            ],
+            "moveMasterGames": 42784,
+            "moveMasterRank": 3,
+            "averageRating": 2401,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "cJsGI6A4",
+              "url": "https://lichess.org/cJsGI6A4",
+              "white": "Carlsen, M.",
+              "whiteRating": 2859,
+              "black": "Ding Liren",
+              "blackRating": 2811,
+              "winner": "draw",
+              "year": 2023,
+              "month": "2023-01"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+            "trauma": 2.5466,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 42784,
+            "positionWDL": [
+              14651,
+              17630,
+              10503
+            ],
+            "moveMasterGames": 47,
+            "moveMasterRank": 8,
+            "averageRating": 2298,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "7nbTX8Jv",
+              "url": "https://lichess.org/7nbTX8Jv",
+              "white": "Carlsen, M.",
+              "whiteRating": 2881,
+              "black": "Caruana, F.",
+              "blackRating": 2791,
+              "winner": "white",
+              "year": 2014,
+              "month": "2014-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/3P4/4P3/PPP2PPP/RNBQKBNR w KQkq - 1 3",
+            "trauma": 2.2162,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 50,
+            "positionWDL": [
+              16,
+              10,
+              24
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "wraeKNbi",
+              "url": "https://lichess.org/wraeKNbi",
+              "white": "Kempinski, Robert",
+              "whiteRating": 2498,
+              "black": "Nikolic, Predrag",
+              "blackRating": 2657,
+              "winner": "white",
+              "year": 2001,
+              "month": "2001-02"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "Kd2",
+            "uci": "e1d2",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/3P4/4P3/PPPK1PPP/RNBQ1BNR b kq - 2 3",
+            "trauma": 2.804,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 1,
+            "positionWDL": [
+              1,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "Ju5F3ddo",
+              "url": "https://lichess.org/Ju5F3ddo",
+              "white": "Hernandez Gallardo, Francisco Javier",
+              "whiteRating": 2255,
+              "black": "Sanchez Almeyra, Jorge",
+              "blackRating": 2440,
+              "winner": "white",
+              "year": 1998,
+              "month": null
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Bb4+",
+            "uci": "f8b4",
+            "fenAfter": "r1bqk1nr/pppp1ppp/2n1p3/8/1b1P4/4P3/PPPK1PPP/RNBQ1BNR w kq - 3 4",
+            "trauma": 2.1508,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_c4",
+        "label": "Black vs 1.c4",
+        "mode": "2ply",
+        "seedMoves": [
+          "c4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq c3 0 1",
+        "startEco": {
+          "eco": "A10",
+          "name": "English Opening"
+        },
+        "queriedPlies": 5,
+        "seenInMasterGames": 2,
+        "seenFraction": 0.4,
+        "noveltyPlyInWindow": 3,
+        "noveltyPlyFromStart": 4,
+        "spontaneousEcoOpenings": [
+          "A13: English Opening: Agincourt Defense"
+        ],
+        "citedGames": [
+          {
+            "id": "hhaSI6SI",
+            "url": "https://lichess.org/hhaSI6SI",
+            "white": "Carlsen, Magnus",
+            "whiteRating": 2863,
+            "black": "Caruana, Fabiano",
+            "blackRating": 2835,
+            "winner": "white",
+            "year": 2020,
+            "month": "2020-06",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "ctr3HYrh",
+            "url": "https://lichess.org/ctr3HYrh",
+            "white": "Carlsen, M.",
+            "whiteRating": 2851,
+            "black": "Kramnik, Vladimir",
+            "blackRating": 2801,
+            "winner": "white",
+            "year": 2016,
+            "month": "2016-04",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          },
+          {
+            "id": "Z0HzvHCK",
+            "url": "https://lichess.org/Z0HzvHCK",
+            "white": "Romanov, E.",
+            "whiteRating": 2621,
+            "black": "Fedoseev, Vl3",
+            "blackRating": 2724,
+            "winner": "white",
+            "year": 2018,
+            "month": "2018-02",
+            "atPly": 5,
+            "afterSan": "e3"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2",
+            "trauma": 2.4335,
+            "eco": {
+              "eco": "A13",
+              "name": "English Opening: Agincourt Defense"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 206316,
+            "positionWDL": [
+              68689,
+              91659,
+              45968
+            ],
+            "moveMasterGames": 32039,
+            "moveMasterRank": 3,
+            "averageRating": 2404,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "hhaSI6SI",
+              "url": "https://lichess.org/hhaSI6SI",
+              "white": "Carlsen, Magnus",
+              "whiteRating": 2863,
+              "black": "Caruana, Fabiano",
+              "blackRating": 2835,
+              "winner": "white",
+              "year": 2020,
+              "month": "2020-06"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 1 2",
+            "trauma": 2.5419,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 32039,
+            "positionWDL": [
+              11407,
+              13697,
+              6935
+            ],
+            "moveMasterGames": 9979,
+            "moveMasterRank": 2,
+            "averageRating": 2456,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "ctr3HYrh",
+              "url": "https://lichess.org/ctr3HYrh",
+              "white": "Carlsen, M.",
+              "whiteRating": 2851,
+              "black": "Kramnik, Vladimir",
+              "blackRating": 2801,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-04"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3",
+            "trauma": 2.1343,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 9979,
+            "positionWDL": [
+              3640,
+              4298,
+              2041
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "ctr3HYrh",
+              "url": "https://lichess.org/ctr3HYrh",
+              "white": "Carlsen, M.",
+              "whiteRating": 2851,
+              "black": "Kramnik, Vladimir",
+              "blackRating": 2801,
+              "winner": "white",
+              "year": 2016,
+              "month": "2016-04"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 0 3",
+            "trauma": 2.3771,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 4,
+            "positionWDL": [
+              4,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "Z0HzvHCK",
+              "url": "https://lichess.org/Z0HzvHCK",
+              "white": "Romanov, E.",
+              "whiteRating": 2621,
+              "black": "Fedoseev, Vl3",
+              "blackRating": 2724,
+              "winner": "white",
+              "year": 2018,
+              "month": "2018-02"
+            }
+          },
+          {
+            "plyFromStart": 6,
+            "step": 5,
+            "side": "B",
+            "san": "Rb8",
+            "uci": "a8b8",
+            "fenAfter": "1rbqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR w KQk - 1 4",
+            "trauma": 2.2155,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "black_vs_nf3",
+        "label": "Black vs 1.Nf3",
+        "mode": "2ply",
+        "seedMoves": [
+          "Nf3"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+        "startEco": {
+          "eco": "A04",
+          "name": "Zukertort Opening"
+        },
+        "queriedPlies": 4,
+        "seenInMasterGames": 1,
+        "seenFraction": 0.25,
+        "noveltyPlyInWindow": 2,
+        "noveltyPlyFromStart": 3,
+        "spontaneousEcoOpenings": [
+          "A04: Zukertort Opening: Queen's Gambit Invitation"
+        ],
+        "citedGames": [
+          {
+            "id": "CchXqKRa",
+            "url": "https://lichess.org/CchXqKRa",
+            "white": "Carlsen, M.",
+            "whiteRating": 2864,
+            "black": "Ding Liren",
+            "blackRating": 2806,
+            "winner": "draw",
+            "year": 2022,
+            "month": "2022-05",
+            "atPly": 2,
+            "afterSan": "e6"
+          },
+          {
+            "id": "UItHQndh",
+            "url": "https://lichess.org/UItHQndh",
+            "white": "Kramnik, Vladimir",
+            "whiteRating": 2812,
+            "black": "Carlsen, M.",
+            "blackRating": 2855,
+            "winner": "black",
+            "year": 2016,
+            "month": "2016-06",
+            "atPly": 3,
+            "afterSan": "Nc3"
+          },
+          {
+            "id": "sRPn36QB",
+            "url": "https://lichess.org/sRPn36QB",
+            "white": "Brito, L.",
+            "whiteRating": 2259,
+            "black": "Hernandez Guerrero, G.",
+            "blackRating": 2547,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-08",
+            "atPly": 4,
+            "afterSan": "Nc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 2,
+            "step": 1,
+            "side": "B",
+            "san": "e6",
+            "uci": "e7e6",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+            "trauma": 2.4395,
+            "eco": {
+              "eco": "A04",
+              "name": "Zukertort Opening: Queen's Gambit Invitation"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 303300,
+            "positionWDL": [
+              99692,
+              137008,
+              66600
+            ],
+            "moveMasterGames": 4434,
+            "moveMasterRank": 7,
+            "averageRating": 2368,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "CchXqKRa",
+              "url": "https://lichess.org/CchXqKRa",
+              "white": "Carlsen, M.",
+              "whiteRating": 2864,
+              "black": "Ding Liren",
+              "blackRating": 2806,
+              "winner": "draw",
+              "year": 2022,
+              "month": "2022-05"
+            }
+          },
+          {
+            "plyFromStart": 3,
+            "step": 2,
+            "side": "W",
+            "san": "Nc3",
+            "uci": "b1c3",
+            "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq - 1 2",
+            "trauma": 2.4837,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 4434,
+            "positionWDL": [
+              1731,
+              1795,
+              908
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "UItHQndh",
+              "url": "https://lichess.org/UItHQndh",
+              "white": "Kramnik, Vladimir",
+              "whiteRating": 2812,
+              "black": "Carlsen, M.",
+              "blackRating": 2855,
+              "winner": "black",
+              "year": 2016,
+              "month": "2016-06"
+            }
+          },
+          {
+            "plyFromStart": 4,
+            "step": 3,
+            "side": "B",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3",
+            "trauma": 2.2711,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 11,
+            "positionWDL": [
+              4,
+              5,
+              2
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "sRPn36QB",
+              "url": "https://lichess.org/sRPn36QB",
+              "white": "Brito, L.",
+              "whiteRating": 2259,
+              "black": "Hernandez Guerrero, G.",
+              "blackRating": 2547,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-08"
+            }
+          },
+          {
+            "plyFromStart": 5,
+            "step": 4,
+            "side": "W",
+            "san": "e3",
+            "uci": "e2e3",
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1PN2/PPPP1PPP/R1BQKB1R b KQkq - 0 3",
+            "trauma": 2.3296,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 1,
+            "positionWDL": [
+              0,
+              0,
+              1
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "rM4zId5h",
+              "url": "https://lichess.org/rM4zId5h",
+              "white": "Gao, Rui",
+              "whiteRating": 2475,
+              "black": "Wang, Yue",
+              "blackRating": 2706,
+              "winner": "black",
+              "year": 2013,
+              "month": "2013-10"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sicilian_book",
+        "label": "Sicilian Defense Continuation",
+        "mode": "2ply",
+        "seedMoves": [
+          "e4",
+          "c5",
+          "Nf3",
+          "d6",
+          "d4",
+          "cxd4",
+          "Nxd4",
+          "Nf6",
+          "Nc3"
+        ],
+        "startFen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+        "startEco": {
+          "eco": "B54",
+          "name": "Sicilian Defense: Modern Variations, Main Line"
+        },
+        "queriedPlies": 3,
+        "seenInMasterGames": 0,
+        "seenFraction": 0,
+        "noveltyPlyInWindow": 1,
+        "noveltyPlyFromStart": 10,
+        "spontaneousEcoOpenings": [],
+        "citedGames": [
+          {
+            "id": "vDq0pmw3",
+            "url": "https://lichess.org/vDq0pmw3",
+            "white": "Ding, Liren",
+            "whiteRating": 2791,
+            "black": "Carlsen, Magnus",
+            "blackRating": 2863,
+            "winner": "white",
+            "year": 2020,
+            "month": "2020-08",
+            "atPly": 10,
+            "afterSan": "Qd7"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 10,
+            "step": 1,
+            "side": "B",
+            "san": "Qd7",
+            "uci": "d8d7",
+            "fenAfter": "rnb1kb1r/pp1qpppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 3 6",
+            "trauma": 2.4821,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 186090,
+            "positionWDL": [
+              54006,
+              90093,
+              41991
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "vDq0pmw3",
+              "url": "https://lichess.org/vDq0pmw3",
+              "white": "Ding, Liren",
+              "whiteRating": 2791,
+              "black": "Carlsen, Magnus",
+              "blackRating": 2863,
+              "winner": "white",
+              "year": 2020,
+              "month": "2020-08"
+            }
+          },
+          {
+            "plyFromStart": 11,
+            "step": 2,
+            "side": "W",
+            "san": "Bd2",
+            "uci": "c1d2",
+            "fenAfter": "rnb1kb1r/pp1qpppp/3p1n2/8/3NP3/2N5/PPPB1PPP/R2QKB1R b KQkq - 4 6",
+            "trauma": 2.5399,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 12,
+            "step": 3,
+            "side": "B",
+            "san": "g6",
+            "uci": "g7g6",
+            "fenAfter": "rnb1kb1r/pp1qpp1p/3p1np1/8/3NP3/2N5/PPPB1PPP/R2QKB1R w KQkq - 0 7",
+            "trauma": 2.3778,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "ruy_lopez_book",
+        "label": "Ruy Lopez Continuation",
+        "mode": "2ply",
+        "seedMoves": [
+          "e4",
+          "e5",
+          "Nf3",
+          "Nc6",
+          "Bb5",
+          "a6",
+          "Ba4",
+          "Nf6",
+          "O-O"
+        ],
+        "startFen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5",
+        "startEco": {
+          "eco": "C78",
+          "name": "Ruy Lopez: Morphy Defense"
+        },
+        "queriedPlies": 6,
+        "seenInMasterGames": 4,
+        "seenFraction": 0.6667,
+        "noveltyPlyInWindow": 5,
+        "noveltyPlyFromStart": 14,
+        "spontaneousEcoOpenings": [
+          "C80: Ruy Lopez: Open"
+        ],
+        "citedGames": [
+          {
+            "id": "91pLjvXB",
+            "url": "https://lichess.org/91pLjvXB",
+            "white": "Caruana, Fabiano",
+            "whiteRating": 2835,
+            "black": "Carlsen, Magnus",
+            "blackRating": 2863,
+            "winner": "draw",
+            "year": 2020,
+            "month": "2020-04",
+            "atPly": 10,
+            "afterSan": "Nxe4"
+          },
+          {
+            "id": "hFigNtet",
+            "url": "https://lichess.org/hFigNtet",
+            "white": "Caruana, F.",
+            "whiteRating": 2819,
+            "black": "Carlsen, M.",
+            "blackRating": 2875,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-06",
+            "atPly": 11,
+            "afterSan": "Bxc6"
+          },
+          {
+            "id": "rbhzia6u",
+            "url": "https://lichess.org/rbhzia6u",
+            "white": "Martirosyan, Haik M.",
+            "whiteRating": 2622,
+            "black": "Petrosyan, M..",
+            "blackRating": 2628,
+            "winner": "black",
+            "year": 2021,
+            "month": "2021-03",
+            "atPly": 12,
+            "afterSan": "dxc6"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 10,
+            "step": 1,
+            "side": "B",
+            "san": "Nxe4",
+            "uci": "f6e4",
+            "fenAfter": "r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 6",
+            "trauma": 2.2612,
+            "eco": {
+              "eco": "C80",
+              "name": "Ruy Lopez: Open"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 88735,
+            "positionWDL": [
+              24580,
+              49458,
+              14697
+            ],
+            "moveMasterGames": 8147,
+            "moveMasterRank": 3,
+            "averageRating": 2408,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "91pLjvXB",
+              "url": "https://lichess.org/91pLjvXB",
+              "white": "Caruana, Fabiano",
+              "whiteRating": 2835,
+              "black": "Carlsen, Magnus",
+              "blackRating": 2863,
+              "winner": "draw",
+              "year": 2020,
+              "month": "2020-04"
+            }
+          },
+          {
+            "plyFromStart": 11,
+            "step": 2,
+            "side": "W",
+            "san": "Bxc6",
+            "uci": "a4c6",
+            "fenAfter": "r1bqkb1r/1ppp1ppp/p1B5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 0 6",
+            "trauma": 3.33,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 8147,
+            "positionWDL": [
+              2251,
+              4621,
+              1275
+            ],
+            "moveMasterGames": 7,
+            "moveMasterRank": 4,
+            "averageRating": 2442,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "hFigNtet",
+              "url": "https://lichess.org/hFigNtet",
+              "white": "Caruana, F.",
+              "whiteRating": 2819,
+              "black": "Carlsen, M.",
+              "blackRating": 2875,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-06"
+            }
+          },
+          {
+            "plyFromStart": 12,
+            "step": 3,
+            "side": "B",
+            "san": "dxc6",
+            "uci": "d7c6",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 7",
+            "trauma": 1.6182,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 7,
+            "positionWDL": [
+              0,
+              4,
+              3
+            ],
+            "moveMasterGames": 6,
+            "moveMasterRank": 1,
+            "averageRating": 2501,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "rbhzia6u",
+              "url": "https://lichess.org/rbhzia6u",
+              "white": "Martirosyan, Haik M.",
+              "whiteRating": 2622,
+              "black": "Petrosyan, M..",
+              "blackRating": 2628,
+              "winner": "black",
+              "year": 2021,
+              "month": "2021-03"
+            }
+          },
+          {
+            "plyFromStart": 13,
+            "step": 4,
+            "side": "W",
+            "san": "Nxe5",
+            "uci": "f3e5",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/4n3/8/PPPP1PPP/RNBQ1RK1 b kq - 0 7",
+            "trauma": 3.5792,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 18,
+            "positionWDL": [
+              1,
+              12,
+              5
+            ],
+            "moveMasterGames": 2,
+            "moveMasterRank": 3,
+            "averageRating": 2372,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "rbhzia6u",
+              "url": "https://lichess.org/rbhzia6u",
+              "white": "Martirosyan, Haik M.",
+              "whiteRating": 2622,
+              "black": "Petrosyan, M..",
+              "blackRating": 2628,
+              "winner": "black",
+              "year": 2021,
+              "month": "2021-03"
+            }
+          },
+          {
+            "plyFromStart": 14,
+            "step": 5,
+            "side": "B",
+            "san": "Nxf2",
+            "uci": "e4f2",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1nPP/RNBQ1RK1 w kq - 0 8",
+            "trauma": 1.8434,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 2,
+            "positionWDL": [
+              0,
+              1,
+              1
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "aB3ykyga",
+              "url": "https://lichess.org/aB3ykyga",
+              "white": "Bures, Jiljí",
+              "whiteRating": 2444,
+              "black": "Kerr, Stephen",
+              "blackRating": 2481,
+              "winner": "draw",
+              "year": 2014,
+              "month": "2014-04"
+            }
+          },
+          {
+            "plyFromStart": 15,
+            "step": 6,
+            "side": "W",
+            "san": "Kxf2",
+            "uci": "g1f2",
+            "fenAfter": "r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1KPP/RNBQ1R2 b kq - 0 8",
+            "trauma": 2.9619,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      },
+      {
+        "id": "qgd_book",
+        "label": "Queen's Gambit Declined Continuation",
+        "mode": "2ply",
+        "seedMoves": [
+          "d4",
+          "d5",
+          "c4",
+          "e6",
+          "Nc3",
+          "Nf6",
+          "Bg5"
+        ],
+        "startFen": "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+        "startEco": {
+          "eco": "D50",
+          "name": "Queen's Gambit Declined: Modern Variation"
+        },
+        "queriedPlies": 4,
+        "seenInMasterGames": 1,
+        "seenFraction": 0.25,
+        "noveltyPlyInWindow": 2,
+        "noveltyPlyFromStart": 9,
+        "spontaneousEcoOpenings": [],
+        "citedGames": [
+          {
+            "id": "87iVR0xv",
+            "url": "https://lichess.org/87iVR0xv",
+            "white": "So, W.",
+            "whiteRating": 2812,
+            "black": "Kramnik, V.",
+            "blackRating": 2808,
+            "winner": "draw",
+            "year": 2017,
+            "month": "2017-07",
+            "atPly": 8,
+            "afterSan": "dxc4"
+          },
+          {
+            "id": "exZKTEbF",
+            "url": "https://lichess.org/exZKTEbF",
+            "white": "Vidit, S.",
+            "whiteRating": 2720,
+            "black": "Erigaisi, Arjun",
+            "blackRating": 2776,
+            "winner": "draw",
+            "year": 2025,
+            "month": "2025-08",
+            "atPly": 9,
+            "afterSan": "Bxf6"
+          },
+          {
+            "id": "9dsmkbVI",
+            "url": "https://lichess.org/9dsmkbVI",
+            "white": "Song, Guannan Terry",
+            "whiteRating": 2145,
+            "black": "Duran Vega, S..",
+            "blackRating": 2340,
+            "winner": "white",
+            "year": 2021,
+            "month": "2021-05",
+            "atPly": 11,
+            "afterSan": "Qa4+"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 8,
+            "step": 1,
+            "side": "B",
+            "san": "dxc4",
+            "uci": "d5c4",
+            "fenAfter": "rnbqkb1r/ppp2ppp/4pn2/6B1/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5",
+            "trauma": 2.5116,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 8408,
+            "positionWDL": [
+              2630,
+              4359,
+              1419
+            ],
+            "moveMasterGames": 314,
+            "moveMasterRank": 4,
+            "averageRating": 2388,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "87iVR0xv",
+              "url": "https://lichess.org/87iVR0xv",
+              "white": "So, W.",
+              "whiteRating": 2812,
+              "black": "Kramnik, V.",
+              "blackRating": 2808,
+              "winner": "draw",
+              "year": 2017,
+              "month": "2017-07"
+            }
+          },
+          {
+            "plyFromStart": 9,
+            "step": 2,
+            "side": "W",
+            "san": "Bxf6",
+            "uci": "g5f6",
+            "fenAfter": "rnbqkb1r/ppp2ppp/4pB2/8/2pP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 5",
+            "trauma": 3.1955,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 314,
+            "positionWDL": [
+              103,
+              151,
+              60
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "exZKTEbF",
+              "url": "https://lichess.org/exZKTEbF",
+              "white": "Vidit, S.",
+              "whiteRating": 2720,
+              "black": "Erigaisi, Arjun",
+              "blackRating": 2776,
+              "winner": "draw",
+              "year": 2025,
+              "month": "2025-08"
+            }
+          },
+          {
+            "plyFromStart": 10,
+            "step": 3,
+            "side": "B",
+            "san": "gxf6",
+            "uci": "g7f6",
+            "fenAfter": "rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+            "trauma": 1.2933,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 11,
+            "step": 4,
+            "side": "W",
+            "san": "Qa4+",
+            "uci": "d1a4",
+            "fenAfter": "rnbqkb1r/ppp2p1p/4pp2/8/Q1pP4/2N5/PP2PPPP/R3KBNR b KQkq - 1 6",
+            "trauma": 3.0812,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 1,
+            "positionWDL": [
+              1,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "9dsmkbVI",
+              "url": "https://lichess.org/9dsmkbVI",
+              "white": "Song, Guannan Terry",
+              "whiteRating": 2145,
+              "black": "Duran Vega, S..",
+              "blackRating": 2340,
+              "winner": "white",
+              "year": 2021,
+              "month": "2021-05"
+            }
+          }
+        ]
+      },
+      {
+        "id": "french_book",
+        "label": "French Defense Continuation",
+        "mode": "2ply",
+        "seedMoves": [
+          "e4",
+          "e6",
+          "d4",
+          "d5",
+          "Nc3"
+        ],
+        "startFen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3",
+        "startEco": {
+          "eco": "C10",
+          "name": "French Defense: Paulsen Variation"
+        },
+        "queriedPlies": 4,
+        "seenInMasterGames": 1,
+        "seenFraction": 0.25,
+        "noveltyPlyInWindow": 2,
+        "noveltyPlyFromStart": 7,
+        "spontaneousEcoOpenings": [
+          "C10: French Defense: Rubinstein Variation"
+        ],
+        "citedGames": [
+          {
+            "id": "WMxFBmkB",
+            "url": "https://lichess.org/WMxFBmkB",
+            "white": "Aronian, L.",
+            "whiteRating": 2775,
+            "black": "Carlsen, M.",
+            "blackRating": 2872,
+            "winner": "draw",
+            "year": 2019,
+            "month": "2019-12",
+            "atPly": 6,
+            "afterSan": "dxe4"
+          },
+          {
+            "id": "hVPOX7F4",
+            "url": "https://lichess.org/hVPOX7F4",
+            "white": "So, W.",
+            "whiteRating": 2815,
+            "black": "Carlsen, M.",
+            "blackRating": 2832,
+            "winner": "draw",
+            "year": 2017,
+            "month": "2017-11",
+            "atPly": 7,
+            "afterSan": "Bb5+"
+          }
+        ],
+        "plies": [
+          {
+            "plyFromStart": 6,
+            "step": 1,
+            "side": "B",
+            "san": "dxe4",
+            "uci": "d5e4",
+            "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+            "trauma": 2.2846,
+            "eco": {
+              "eco": "C10",
+              "name": "French Defense: Rubinstein Variation"
+            },
+            "mastersStatus": "ok",
+            "positionMasterGames": 73664,
+            "positionWDL": [
+              26114,
+              31440,
+              16110
+            ],
+            "moveMasterGames": 6077,
+            "moveMasterRank": 3,
+            "averageRating": 2388,
+            "isNovelty": false,
+            "noveltyFlag": null,
+            "topCitedGame": {
+              "id": "WMxFBmkB",
+              "url": "https://lichess.org/WMxFBmkB",
+              "white": "Aronian, L.",
+              "whiteRating": 2775,
+              "black": "Carlsen, M.",
+              "blackRating": 2872,
+              "winner": "draw",
+              "year": 2019,
+              "month": "2019-12"
+            }
+          },
+          {
+            "plyFromStart": 7,
+            "step": 2,
+            "side": "W",
+            "san": "Bb5+",
+            "uci": "f1b5",
+            "fenAfter": "rnbqkbnr/ppp2ppp/4p3/1B6/3Pp3/2N5/PPP2PPP/R1BQK1NR b KQkq - 1 4",
+            "trauma": 2.9652,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 6078,
+            "positionWDL": [
+              2181,
+              3046,
+              851
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": {
+              "id": "hVPOX7F4",
+              "url": "https://lichess.org/hVPOX7F4",
+              "white": "So, W.",
+              "whiteRating": 2815,
+              "black": "Carlsen, M.",
+              "blackRating": 2832,
+              "winner": "draw",
+              "year": 2017,
+              "month": "2017-11"
+            }
+          },
+          {
+            "plyFromStart": 8,
+            "step": 3,
+            "side": "B",
+            "san": "Ke7",
+            "uci": "e8e7",
+            "fenAfter": "rnbq1bnr/ppp1kppp/4p3/1B6/3Pp3/2N5/PPP2PPP/R1BQK1NR w KQ - 2 5",
+            "trauma": 2.3391,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          },
+          {
+            "plyFromStart": 9,
+            "step": 4,
+            "side": "W",
+            "san": "Bg5+",
+            "uci": "c1g5",
+            "fenAfter": "rnbq1bnr/ppp1kppp/4p3/1B4B1/3Pp3/2N5/PPP2PPP/R2QK1NR b KQ - 3 5",
+            "trauma": 2.8233,
+            "eco": null,
+            "mastersStatus": "ok",
+            "positionMasterGames": 0,
+            "positionWDL": [
+              0,
+              0,
+              0
+            ],
+            "moveMasterGames": 0,
+            "moveMasterRank": null,
+            "averageRating": null,
+            "isNovelty": true,
+            "noveltyFlag": "MASTER THEORETICAL NOVELTY (TN)",
+            "topCitedGame": null
+          }
+        ]
+      }
+    ]
+  }
+}

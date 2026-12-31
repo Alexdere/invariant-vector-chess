@@ -1,0 +1,22 @@
+{
+  "js13k_limit_bytes": 13312,
+  "deluxe_html_raw_bytes": 27350,
+  "deluxe_html_gzip_bytes": 11443,
+  "deluxe_zip_bytes": 11543,
+  "headroom_bytes": 1769,
+  "used_pct": 86.71,
+  "baseline_v1_zip_bytes": 8233,
+  "deluxe_features_delta_zip_bytes": 3310,
+  "genome_b64_raw_bytes": 912,
+  "genome_b64_gzip_bytes": 711,
+  "features": [
+    "Full legal chess core (castling, EP, promotions, repetition)",
+    "WebGPU @workgroup_size(8,8,1) SRAM shader + bit-exact CPU 684p NCA fallback",
+    "Embedded 684-byte CHAMPION_B64 Coherent Champion genome",
+    "1-Ply Field & 2-Ply Spinal Reflex modes (CHUNK=2048 dynamic chunking)",
+    "4 live vector-field overlays (Seal/Shear, Grad \u03c6, Curl \u03a8, Resid)",
+    "Procedural WebAudio Curl/Lesion synthesizer (zero samples, toggle button)",
+    "Cross-compatible BigInt combinatorial #q= URL position share/restore"
+  ],
+  "passes_js13k": true
+}

@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Living Sonification Lab — Invariant Vector NCA Chess</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg: #080b10;
+    --panel: #101520;
+    --panel-alt: #161d2c;
+    --border: #253046;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top left, #10192b 0%, var(--bg) 55%);
+    color: var(--fg);
+    padding: 14px;
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(290px, 560px) minmax(300px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 920px) { .shell { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    align-items: center;
+  }
+  canvas#board {
+    width: 100%;
+    max-width: 536px;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: block;
+    background: #0d111a;
+    touch-action: manipulation;
+  }
+  canvas#scope {
+    width: 100%;
+    height: 76px;
+    background: #090d16;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: block;
+  }
+  .overlay-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+    max-width: 536px;
+  }
+  .overlay-btn {
+    flex: 1 1 auto;
+    padding: 5px 7px;
+    font-size: 11px;
+    background: var(--panel-alt);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .overlay-btn.active {
+    background: #14304a;
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .obs-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    width: 100%;
+    max-width: 536px;
+  }
+  .obs-pill {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .obs-pill span { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+  .obs-pill strong { font-size: 12px; color: var(--fg); }
+  .charge-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    width: 100%;
+    max-width: 536px;
+  }
+  .charge-pill {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+  }
+  h2 {
+    margin: 12px 0 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--warn);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1b2840;
+    color: var(--accent);
+    border: 1px solid #2b4269;
+    text-transform: none;
+  }
+  .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin: 5px 0 2px;
+  }
+  select, button, input[type="text"] {
+    width: 100%;
+    background: var(--panel-alt);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 11.5px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  button { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+  button:hover { background: #202a3f; border-color: #3a4c6e; }
+  button.primary { background: #14364d; border-color: var(--accent); color: #e0f2fe; }
+  button.active-audio { background: #123e33; border-color: var(--ok); color: #d1fae5; }
+  button.playing { background: #3b2a14; border-color: var(--warn); color: #fef3c7; }
+  .row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .stat {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
+  .stat span { display: block; font-size: 9.5px; color: var(--muted); }
+  .stat strong { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .inspector {
+    margin-top: 7px;
+    background: #0b1019;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .vec-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vec-cell {
+    background: var(--panel-alt);
+    border: 1px solid #1e2738;
+    border-radius: 4px;
+    padding: 2px 4px;
+    text-align: center;
+    font-size: 10px;
+  }
+  #log {
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--ok);
+    background: #0b1019;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    min-height: 32px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .url-box {
+    background: #0b1019;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    color: var(--violet);
+    margin-top: 6px;
+    word-break: break-all;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 10.5px;
+    color: var(--muted);
+    justify-content: center;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .pgn-moves {
+    background: #0b1019;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+    max-height: 58px;
+    overflow-y: auto;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .pgn-moves .cur {
+    background: #1a3a58;
+    color: #fff;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card board-wrap">
+    <canvas id="board" width="536" height="536"></canvas>
+    <div class="overlay-bar" id="overlayBar">
+      <button class="overlay-btn active" data-ov="0">1. Seal/Shear</button>
+      <button class="overlay-btn" data-ov="1">2. Grad ∇φ</button>
+      <button class="overlay-btn" data-ov="2">3. Curl ∇×Ψ</button>
+      <button class="overlay-btn" data-ov="3">4. Blockade</button>
+      <button class="overlay-btn" data-ov="4">5. Coh. Resid</button>
+    </div>
+    <div class="obs-strip">
+      <div class="obs-pill"><span>Trauma</span><strong id="obTrauma">0.00</strong></div>
+      <div class="obs-pill"><span>Mean Curl</span><strong id="obCurl">0.000</strong></div>
+      <div class="obs-pill"><span>Max Curl</span><strong id="obCurlMax">0.000</strong></div>
+      <div class="obs-pill"><span>Rho ρ</span><strong id="obRho">0.000</strong></div>
+      <div class="obs-pill"><span>Lesion ΔE</span><strong id="obLesion">0.000</strong></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#ef4444"></i>Enemy Shear / Lesion</span>
+      <span><i class="dot" style="background:#10b981"></i>Self Membrane / Mobility</span>
+      <span><i class="dot" style="background:#3b82f6"></i>Generator Charge |v0|</span>
+    </div>
+    <div class="charge-strip" id="chargeStrip"></div>
+    <canvas id="scope" width="536" height="76"></canvas>
+  </div>
+
+  <div class="card">
+    <h1>LIVING SONIFICATION &amp; QUOTIENT URL LAB</h1>
+    <div class="sub">
+      684-param Z<sub>2</sub>-equivariant Invariant Vector NCA (WebGPU SRAM + bit-exact CPU) fused with zero-sample WebAudio field synthesis and exact BigInt combinatorial <code>#q=</code> URL sharing.
+    </div>
+
+    <div class="row">
+      <select id="presetSel">
+        <option value="champ2" selected>Champion 2-Ply Reflex</option>
+        <option value="champ1">Champion 1-Ply Field</option>
+        <option value="gen0">Gen-0 Flat Prior</option>
+        <option value="hodge">Hodge Flow Prior</option>
+      </select>
+      <select id="sideSel" style="flex:0 0 116px;">
+        <option value="1" selected>Play White</option>
+        <option value="-1">Play Black</option>
+        <option value="0">Self-Play</option>
+      </select>
+      <select id="promoSel" style="flex:0 0 64px;">
+        <option value="5" selected>Q</option>
+        <option value="4">R</option>
+        <option value="3">B</option>
+        <option value="2">N</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button id="newBtn" class="primary">New Game</button>
+      <button id="stepBtn">Engine Move</button>
+      <button id="flipBtn">Flip Board</button>
+    </div>
+
+    <h2>
+      <span>Procedural WebAudio Field Synth</span>
+      <span class="badge" id="audioStatus">Muted · Click Enable</span>
+    </h2>
+    <div class="row">
+      <button id="audioToggleBtn">Enable Live Audio</button>
+      <select id="scaleSel" style="flex:0 0 120px;">
+        <option value="pentatonic" selected>Pentatonic</option>
+        <option value="dorian">Dorian</option>
+        <option value="lydian">Lydian</option>
+      </select>
+    </div>
+    <div class="row">
+      <div style="flex:0 0 58px;font-size:10.5px;color:var(--muted);">Volume</div>
+      <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.35" />
+      <div id="volVal" style="flex:0 0 38px;font-size:10.5px;text-align:right;">35%</div>
+    </div>
+    <div class="sub" style="margin:4px 0 0;">
+      Trauma → Drone voicing &amp; pan · Curl ∥∇×Ψ∥ → FM index &amp; beating · Lesion ΔE → Membrane/noise impact (g<sub>|p|</sub>) · Contraction ρ → Filter cutoff &amp; delay tail.
+    </div>
+
+    <h2>
+      <span>Classic Masterpiece Replay</span>
+      <span class="badge" id="pgnPlyBadge">Ply 0 / 0</span>
+    </h2>
+    <div class="row">
+      <select id="pgnSel">
+        <option value="opera">Morphy — Opera Game (Paris, 1858)</option>
+        <option value="immortal">Anderssen — Immortal Game (1851)</option>
+        <option value="legal">Légal's Mate (Paris, ~1750)</option>
+        <option value="fools">Fool's Mate (2-Move Quick Check)</option>
+      </select>
+      <button id="loadPgnBtn" style="flex:0 0 72px;">Load</button>
+    </div>
+    <div class="row">
+      <button id="pgnPrevBtn">◀ Prev</button>
+      <button id="pgnPlayBtn" class="primary">Play</button>
+      <button id="pgnNextBtn">Next ▶</button>
+      <select id="pgnSpeedSel" style="flex:0 0 78px;">
+        <option value="1400">Slow</option>
+        <option value="850" selected>Med</option>
+        <option value="420">Fast</option>
+      </select>
+    </div>
+    <input type="range" id="pgnScrub" min="0" max="0" step="1" value="0" style="margin-top:6px;" />
+    <div class="pgn-moves" id="pgnMovesBox">Load a masterpiece to watch &amp; hear tactical tension unfold move by move.</div>
+
+    <h2>
+      <span>Quotient-Stratum URL Codec (#q=)</span>
+      <span class="badge" id="urlRatioBadge">0 chars</span>
+    </h2>
+    <div class="url-box" id="urlSummary">#q=...</div>
+    <div class="row">
+      <button id="copyUrlBtn" class="primary">Copy Shareable Link</button>
+    </div>
+    <div class="row">
+      <input type="text" id="fenOrTokIn" placeholder="Paste FEN, #q=token, or full shared URL..." />
+      <button id="loadAnyBtn" style="flex:0 0 72px;">Load</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Backend</span><strong id="stBackend">Init...</strong></div>
+      <div class="stat"><span>Latency</span><strong id="stMs">0.0 ms</strong></div>
+      <div class="stat"><span>HM / Reps</span><strong id="stRules">0 / 1x</strong></div>
+    </div>
+
+    <div class="inspector" id="inspector">
+      Hover any square for its 8D canonical vector, charge <code>g</code>, curl &amp; residual. Click a piece to move, or any square to trigger an audible counterfactual lesion strike.
+    </div>
+    <div id="log">Ready. Enable audio and play a move or replay Morphy's Opera Game!</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// 1. EXACT COMBINATORIAL QUOTIENT-STRATUM URL CODEC (BigInt, Zero-Dependency)
+// ============================================================================
+const QCodec = (() => {
+  const PAWN=1, KNIGHT=2, BISHOP=3, ROOK=4, QUEEN=5, KING=6, WHITE=0, BLACK=1;
+  const CWK=1, CWQ=2, CBK=4, CBQ=8, SQ_A1=0, SQ_E1=4, SQ_H1=7, SQ_A8=56, SQ_E8=60, SQ_H8=63;
+  const FL = "abcdefgh", RK = "12345678";
+  const PC = {1:"P",2:"N",3:"B",4:"R",5:"Q",6:"K","-1":"p","-2":"n","-3":"b","-4":"r","-5":"q","-6":"k"};
+  const CP = {P:1,N:2,B:3,R:4,Q:5,K:6,p:-1,n:-2,b:-3,r:-4,q:-5,k:-6};
+  const INT_SQ = []; for (let i = 8; i < 56; i++) INT_SQ.push(i);
+  const COMB = Array.from({ length: 65 }, () => new Array(65).fill(0n));
+  for (let n = 0; n <= 64; n++) {
+    COMB[n][0] = 1n; COMB[n][n] = 1n;
+    for (let k = 1; k < n; k++) COMB[n][k] = COMB[n-1][k-1] + COMB[n-1][k];
+  }
+  const bitLen = (x) => { let b = 0, v = BigInt(x); while (v > 0n) { v >>= 1n; b++; } return b; };
+  const ceilLog2 = (r) => r <= 1n ? 0 : bitLen(r - 1n);
+  const B64U = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const B64I = new Int16Array(128).fill(-1);
+  for (let i = 0; i < 64; i++) B64I[B64U.charCodeAt(i)] = i;
+  function toB64U(bytes) {
+    let out = "";
+    for (let i = 0; i < bytes.length; i += 3) {
+      const b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i+1] : 0, b2 = i + 2 < bytes.length ? bytes[i+2] : 0;
+      const t = (b0 << 16) | (b1 << 8) | b2;
+      out += B64U[(t >> 18) & 63] + B64U[(t >> 12) & 63];
+      if (i + 1 < bytes.length) out += B64U[(t >> 6) & 63];
+      if (i + 2 < bytes.length) out += B64U[t & 63];
+    }
+    return out;
+  }
+  function fromB64U(str) {
+    const s = str.trim(); if (!s) return new Uint8Array(0);
+    const rem = s.length & 3; if (rem === 1) throw new Error("Bad base64url length");
+    const out = new Uint8Array((s.length >> 2) * 3 + (rem === 2 ? 1 : rem === 3 ? 2 : 0));
+    let oi = 0;
+    for (let i = 0; i < s.length; i += 4) {
+      const v0 = B64I[s.charCodeAt(i)] ?? -1, v1 = B64I[s.charCodeAt(i+1)] ?? -1;
+      const c2 = i + 2 < s.length ? s.charCodeAt(i+2) : -1, c3 = i + 3 < s.length ? s.charCodeAt(i+3) : -1;
+      const v2 = c2 === -1 ? 0 : (B64I[c2] ?? -1), v3 = c3 === -1 ? 0 : (B64I[c3] ?? -1);
+      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) throw new Error("Bad base64url char");
+      const t = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3;
+      out[oi++] = (t >> 16) & 255;
+      if (c2 !== -1) out[oi++] = (t >> 8) & 255;
+      if (c3 !== -1) out[oi++] = t & 255;
+    }
+    return out;
+  }
+  function rankComb(arr, n, k) {
+    if (k === 0 || k === n) return 0n;
+    let r = 0n, prev = -1, rk = k;
+    for (const idx of arr) { for (let j = prev + 1; j < idx; j++) r += COMB[n - 1 - j][rk - 1]; prev = idx; rk--; }
+    return r;
+  }
+  function unrankComb(rank, n, k) {
+    if (k === 0) return [];
+    if (k === n) return Array.from({ length: n }, (_, i) => i);
+    let r = BigInt(rank), out = [], start = 0, rk = k;
+    for (let t = 0; t < k; t++) {
+      for (let j = start; j < n; j++) {
+        const c = COMB[n - 1 - j][rk - 1];
+        if (r < c) { out.push(j); start = j + 1; rk--; break; }
+        r -= c;
+      }
+    }
+    return out;
+  }
+  function enumVecs(minR) {
+    const np = [], pr = [];
+    for (let p = 0; p <= 8; p++) {
+      const m = 8 - p;
+      for (let n = 0; n < 3 + m; n++) {
+        const en = Math.max(0, n - 2);
+        for (let b = 0; b < 3 + m - en; b++) {
+          const eb = Math.max(0, b - 2);
+          for (let r = minR; r < 3 + m - en - eb; r++) {
+            const er = Math.max(0, r - 2), mq = 1 + m - en - eb - er;
+            for (let q = 0; q <= mq; q++) {
+              const v = [p, n, b, r, q];
+              (n <= 2 && b <= 2 && r <= 2 && q <= 1 ? np : pr).push(v);
+            }
+          }
+        }
+      }
+    }
+    return { np, all: np.concat(pr) };
+  }
+  const SNP = {}, SAL = {}, SNPI = {}, SALI = {};
+  const vk = (v) => v.join(",");
+  for (const mr of [0, 1, 2]) {
+    const e = enumVecs(mr);
+    SNP[mr] = e.np; SAL[mr] = e.all;
+    SNPI[mr] = new Map(e.np.map((v, i) => [vk(v), i]));
+    SALI[mr] = new Map(e.all.map((v, i) => [vk(v), i]));
+  }
+  function fixedInfo(c) {
+    const fm = new Map(); let fwR = 0, fbR = 0;
+    if (c & (CWK | CWQ)) fm.set(SQ_E1, KING);
+    if (c & CWK) { fm.set(SQ_H1, ROOK); fwR++; }
+    if (c & CWQ) { fm.set(SQ_A1, ROOK); fwR++; }
+    if (c & (CBK | CBQ)) fm.set(SQ_E8, -KING);
+    if (c & CBK) { fm.set(SQ_H8, -ROOK); fbR++; }
+    if (c & CBQ) { fm.set(SQ_A8, -ROOK); fbR++; }
+    return { fm, fwR, fbR };
+  }
+  function epFiles(sq, turn) {
+    const fs = [];
+    if (turn === WHITE) {
+      for (let f = 0; f < 8; f++) if (!sq[48+f] && !sq[40+f] && sq[32+f] === -PAWN) fs.push(f);
+    } else {
+      for (let f = 0; f < 8; f++) if (!sq[8+f] && !sq[16+f] && sq[24+f] === PAWN) fs.push(f);
+    }
+    return fs;
+  }
+  function parseF4(fen) {
+    const parts = fen.trim().split(/\s+/), rows = parts[0].split("/");
+    if (rows.length !== 8) throw new Error("Invalid FEN ranks");
+    const sq = new Int8Array(64);
+    for (let fi = 0; fi < 8; fi++) {
+      let r = 7 - fi, f = 0;
+      for (const ch of rows[fi]) {
+        if (ch >= "1" && ch <= "8") f += ch.charCodeAt(0) - 48;
+        else { if (CP[ch] === undefined) throw new Error("Bad FEN piece"); sq[r * 8 + f++] = CP[ch]; }
+      }
+      if (f !== 8) throw new Error("Bad FEN rank width");
+    }
+    const turn = parts[1] === "b" ? BLACK : WHITE;
+    let c = 0, cs = parts[2] || "-";
+    if (cs.includes("K")) c |= CWK; if (cs.includes("Q")) c |= CWQ;
+    if (cs.includes("k")) c |= CBK; if (cs.includes("q")) c |= CBQ;
+    let ep = -1;
+    if (parts[3] && parts[3] !== "-") {
+      const f = FL.indexOf(parts[3][0]), r = RK.indexOf(parts[3][1]);
+      if (f >= 0 && r >= 0) ep = r * 8 + f;
+    }
+    return { sq, turn, c, ep };
+  }
+  function toF4(st) {
+    const rows = [];
+    for (let r = 7; r >= 0; r--) {
+      let em = 0, s = "";
+      for (let f = 0; f < 8; f++) {
+        const p = st.sq[r * 8 + f];
+        if (!p) em++; else { if (em) { s += em; em = 0; } s += PC[p]; }
+      }
+      if (em) s += em; rows.push(s);
+    }
+    let cs = "";
+    if (st.c & CWK) cs += "K"; if (st.c & CWQ) cs += "Q";
+    if (st.c & CBK) cs += "k"; if (st.c & CBQ) cs += "q";
+    return `${rows.join("/")} ${st.turn === WHITE ? "w" : "b"} ${cs || "-"} ${st.ep < 0 ? "-" : FL[st.ep & 7] + RK[st.ep >> 3]}`;
+  }
+  function encode(fen) {
+    const { sq, turn, c, ep } = parseF4(fen);
+    const fen4 = toF4({ sq, turn, c, ep });
+    const bits = [];
+    const wb = (b) => bits.push(b ? 1 : 0);
+    const wbn = (v, w) => { let x = BigInt(v); for (let i = w - 1; i >= 0; i--) bits.push(Number((x >> BigInt(i)) & 1n)); };
+    wb(turn);
+    if (!c) wb(0); else { wb(1); wbn(c - 1, 4); }
+    const { fm, fwR, fbR } = fixedInfo(c);
+    const wc = [0,0,0,0,0,0,0], bc = [0,0,0,0,0,0,0];
+    for (let i = 0; i < 64; i++) { if (sq[i] > 0) wc[sq[i]]++; else if (sq[i] < 0) bc[-sq[i]]++; }
+    const wv = [wc[1],wc[2],wc[3],wc[4],wc[5]], bv = [bc[1],bc[2],bc[3],bc[4],bc[5]];
+    const np = SNPI[fwR].has(vk(wv)) && SNPI[fbR].has(vk(bv));
+    wb(np ? 1 : 0);
+    const wMap = np ? SNPI[fwR] : SALI[fwR], bMap = np ? SNPI[fbR] : SALI[fbR];
+    const wRad = BigInt((np ? SNP[fwR] : SAL[fwR]).length), bRad = BigInt((np ? SNP[fbR] : SAL[fbR]).length);
+    wbn(BigInt(wMap.get(vk(wv))) * bRad + BigInt(bMap.get(vk(bv))), ceilLog2(wRad * bRad));
+    const pd = [];
+    const wp = []; for (let i = 0; i < 48; i++) if (sq[INT_SQ[i]] === PAWN) wp.push(i);
+    pd.push([rankComb(wp, 48, wp.length), COMB[48][wp.length]]);
+    const ri = []; for (let i = 0; i < 48; i++) if (sq[INT_SQ[i]] !== PAWN) ri.push(INT_SQ[i]);
+    const bp = []; for (let i = 0; i < ri.length; i++) if (sq[ri[i]] === -PAWN) bp.push(i);
+    pd.push([rankComb(bp, ri.length, bp.length), COMB[ri.length][bp.length]]);
+    const occ = new Set(fm.keys());
+    for (const s of INT_SQ) if (Math.abs(sq[s]) === PAWN) occ.add(s);
+    let em = []; for (let s = 0; s < 64; s++) if (!occ.has(s)) em.push(s);
+    const po = [];
+    if (!fm.has(SQ_E1)) po.push([KING, 1]);
+    if (!fm.has(SQ_E8)) po.push([-KING, 1]);
+    po.push([ROOK,wc[4]-fwR],[-ROOK,bc[4]-fbR],[KNIGHT,wc[2]],[-KNIGHT,bc[2]],[BISHOP,wc[3]],[-BISHOP,bc[3]],[QUEEN,wc[5]],[-QUEEN,bc[5]]);
+    for (const [pc, cnt] of po) {
+      if (!cnt) continue;
+      const pos = []; for (let i = 0; i < em.length; i++) if (sq[em[i]] === pc) pos.push(i);
+      pd.push([rankComb(pos, em.length, cnt), COMB[em.length][cnt]]);
+      const ps = new Set(pos); em = em.filter((_, i) => !ps.has(i));
+    }
+    let pv = 0n, pr = 1n;
+    for (const [d, b] of pd) if (b > 1n) { pv = pv * b + d; pr *= b; }
+    wbn(pv, ceilLog2(pr));
+    const ce = epFiles(sq, turn);
+    if (ce.length) {
+      const idx = ep < 0 ? 0 : (ce.indexOf(ep & 7) + 1);
+      wbn(idx, bitLen(ce.length));
+    }
+    const out = new Uint8Array((bits.length + 7) >> 3);
+    for (let i = 0; i < bits.length; i++) if (bits[i]) out[i >> 3] |= 1 << (7 - (i & 7));
+    return { token: toB64U(out), exactBits: bits.length, fen4, fen4Chars: fen4.length };
+  }
+  function decode(tok) {
+    const bytes = fromB64U(tok);
+    let pos = 0;
+    const rb = () => { if (pos >= bytes.length * 8) throw new Error("Token truncated"); const i = pos++; return (bytes[i >> 3] >> (7 - (i & 7))) & 1; };
+    const rbn = (w) => { let v = 0n; for (let i = 0; i < w; i++) v = (v << 1n) | BigInt(rb()); return v; };
+    const turn = rb();
+    const c = rb() ? Number(rbn(4)) + 1 : 0;
+    const { fm, fwR, fbR } = fixedInfo(c);
+    const np = rb() === 1;
+    const wL = np ? SNP[fwR] : SAL[fwR], bL = np ? SNP[fbR] : SAL[fbR];
+    const bRad = BigInt(bL.length);
+    const hv = rbn(ceilLog2(BigInt(wL.length) * bRad));
+    const [wP,wN,wB,wR,wQ] = wL[Number(hv / bRad)], [bP,bN,bB,bR,bQ] = bL[Number(hv % bRad)];
+    const po = [];
+    if (!fm.has(SQ_E1)) po.push([KING, 1]);
+    if (!fm.has(SQ_E8)) po.push([-KING, 1]);
+    po.push([ROOK,wR-fwR],[-ROOK,bR-fbR],[KNIGHT,wN],[-KNIGHT,bN],[BISHOP,wB],[-BISHOP,bB],[QUEEN,wQ],[-QUEEN,bQ]);
+    const bases = [COMB[48][wP], COMB[48 - wP][bP]];
+    let rem = 64 - fm.size - wP - bP;
+    for (const [, cnt] of po) if (cnt) { bases.push(COMB[rem][cnt]); rem -= cnt; }
+    let rad = 1n; for (const b of bases) rad *= b;
+    let pv = rbn(ceilLog2(rad));
+    const ranks = new Array(bases.length);
+    for (let i = bases.length - 1; i >= 0; i--) {
+      if (bases[i] <= 1n) ranks[i] = 0n; else { ranks[i] = pv % bases[i]; pv /= bases[i]; }
+    }
+    const sq = new Int8Array(64);
+    for (const [k, v] of fm.entries()) sq[k] = v;
+    let ri0 = 0;
+    const wp = unrankComb(ranks[ri0++], 48, wP), wps = new Set(wp);
+    for (const i of wp) sq[INT_SQ[i]] = PAWN;
+    const rint = []; for (let i = 0; i < 48; i++) if (!wps.has(i)) rint.push(INT_SQ[i]);
+    const bp = unrankComb(ranks[ri0++], rint.length, bP);
+    for (const i of bp) sq[rint[i]] = -PAWN;
+    const occ = new Set(fm.keys());
+    for (const s of INT_SQ) if (Math.abs(sq[s]) === PAWN) occ.add(s);
+    let em = []; for (let s = 0; s < 64; s++) if (!occ.has(s)) em.push(s);
+    for (const [pc, cnt] of po) {
+      if (!cnt) continue;
+      const ppos = unrankComb(ranks[ri0++], em.length, cnt);
+      for (const i of ppos) sq[em[i]] = pc;
+      const ps = new Set(ppos); em = em.filter((_, i) => !ps.has(i));
+    }
+    const ce = epFiles(sq, turn);
+    let ep = -1;
+    if (ce.length) {
+      const idx = Number(rbn(bitLen(ce.length)));
+      if (idx > 0) ep = (turn === WHITE ? 40 : 16) + ce[idx - 1];
+    }
+    return toF4({ sq, turn, c, ep });
+  }
+  return { encode, decode };
+})();
+
+// ============================================================================
+// 2. INVARIANT VECTOR NCA CHESS ENGINE (684 PARAMS, WEBGPU + BIT-EXACT CPU)
+// ============================================================================
+const W_COUNT = 684;
+const NCA_TICKS = 6;
+const CHUNK_BOARDS = 2048;
+const GLYPHS = { 1:"\u2659", 2:"\u2658", 3:"\u2657", 4:"\u2656", 5:"\u2655", 6:"\u2654", "-1":"\u265F", "-2":"\u265E", "-3":"\u265D", "-4":"\u265C", "-5":"\u265B", "-6":"\u265A" };
+const PIECE_NAMES = ["Empty", "P", "N", "B", "R", "Q", "K"];
+const FILES = "abcdefgh";
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_D   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const ROOK_D   = [[-1,0],[1,0],[0,-1],[0,1]];
+const BISH_D   = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const ALL_RAY_D = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+
+const CHAMPION_B64 = "DhwOGeT3/eUPFxcHDPHt9djlCAcACAQCAQIT+wsE9PUOGfEOAt/uLRL2//rf+BwOCPYE/e4WGN4MyhQYzOgMEgv3AhoPAhUQIiXgJRfUBRvsDRQE+OwBCBXt/QLxGRUM8/f78gr/8RD2BQYMCuUPBuzn+hP/CfjeDhkHCvcUAhUO5w4R9NoM6/H3J+fy9xHyAwwZAw//CgcMBQv+zR4ACPb0Bv4AIC4MAu8XCwcAKPoJ9wACAAAZ8e4CABIBF/HzDgL+3wkY9A8O9fX5/Qb7EO0CEQ8W1xIK3hr24hP+6SINFPcH8DEeIAcH/x8a/QL15A4D9P0cAukVAN8HARLyD+/rAxQNAR8KGxIb+/rtEQgL9BTz5wgKHfv4C/X92P7jC/zy4Rbs/wYFDAQdEe8IAv7w8A3tFAkZDuUGKAAj+fH18hkKDgQK8fAN/uT18wD+Avj4BQjM7vERB/ktGCH63+YC/P8aAvbvG/saBxUbzfMLABT0BekWJRUaAgEm6+v5AvsR/+4a/fnxB/UT/AkVCAAMHgbnBhT3CBgCE+gS8tnP/P8FCyUTEwj7/DDqLQn6AQoA+vL98vMW3v4U/N4Q/+78GPzz6RHv8hcjAgwbAAUK4QP7+fHxAPXb7wMOxwEY5/zq1ffs/AwG4wgiB/H2/BLwFwoCC/n17QoV4PwB8w0KAP34AgQD+wUM/xUWLxPt+BMMEg0F9AHO9dch5grU6gvYDs0p6BPiFwgFAR3vAP3y7f0W3OYU7RME7Sj1Kg/6Bfrz1fPuAxEMGO4TAuwqAhfxCP/9Hvoi+wz2KwgR7Q8OARwSDxrx7/vq5AIE3xH9+RHxHhDt9swFEPgV/+T65u3/G/YB1/8OAAUD6vMD/goJGQcG/t8H7t3o/gok6+fy6SL9FB0cJAX5HQSt";
+
+function sigmoid(x) { return 1.0 / (1.0 + Math.exp(-Math.max(-30, Math.min(30, x)))); }
+function softplus(x) { return x > 20 ? x : Math.log1p(Math.exp(x)); }
+function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+function decodeGenomeB64(b64, outArr) {
+  const raw = (typeof atob === "function") ? atob(b64) : Buffer.from(b64, "base64").toString("binary");
+  const out = outArr || new Float32Array(W_COUNT);
+  out.fill(0);
+  const scale = 1.5 / 127.0;
+  for (let i = 0; i < Math.min(raw.length, W_COUNT); i++) {
+    let v = raw.charCodeAt(i);
+    if (v > 127) v -= 256;
+    out[i] = v * scale;
+  }
+  return out;
+}
+function makeFlatPriorGenome() { return new Float32Array(W_COUNT); }
+function makeHodgePhysicsPrior() {
+  const g = new Float32Array(W_COUNT);
+  const w1 = (i, h, v) => { g[i * 16 + h] = v; };
+  const w2 = (h, o, v) => { g[528 + h * 8 + o] = v; };
+  for (const s of [0, 8, 16, 24]) {
+    w1(s + 2, 0, 0.55); w2(0, 2, 0.45); w1(s + 3, 1, 0.55); w2(1, 3, 0.45);
+    w1(s + 0, 2, 0.40); w2(2, 4, 0.40); w1(s + 1, 3, 0.50); w2(3, 5, 0.40);
+  }
+  w1(24 + 2, 4, 0.7); w1(24 + 3, 5, 0.7); w2(4, 6, 0.35); w2(5, 7, 0.35);
+  g[672] = -0.35; g[673] = 0.35; g[682] = 0.15; g[683] = -0.20;
+  return g;
+}
+function unpackGenomeMeta(g) {
+  const charges = new Float32Array(7);
+  for (let t = 1; t <= 6; t++) charges[t] = 0.15 + 1.35 * sigmoid(2.0 * g[663 + t]);
+  return { charges, leak: 0.08 + 0.35 * sigmoid(2.0 * g[682]), xray: 0.10 + 0.40 * sigmoid(2.0 * g[683]) };
+}
+
+// Chess Core
+const Z_PIECE = new BigUint64Array(13 * 64);
+const Z_SIDE = (() => {
+  let s = 0x9E3779B97F4A7C15n;
+  const next = () => { s ^= s >> 12n; s ^= (s << 25n) & 0xFFFFFFFFFFFFFFFFn; s ^= s >> 27n; return (s * 0x2545F4914F6CDD1Dn) & 0xFFFFFFFFFFFFFFFFn; };
+  for (let i = 0; i < Z_PIECE.length; i++) Z_PIECE[i] = next();
+  return next();
+})();
+const Z_CASTLE = Array.from({ length: 16 }, (_, i) => BigInt(0xC0FFEE + i * 7919) * 0x517CC1B727220A95n & 0xFFFFFFFFFFFFFFFFn);
+const Z_EP = Array.from({ length: 9 }, (_, i) => BigInt(0xBADC0DE + i * 104729) * 0x9E3779B97F4A7C15n & 0xFFFFFFFFFFFFFFFFn);
+
+function computeHash(b, turn, castle, ep) {
+  let h = 0n;
+  for (let sq = 0; sq < 64; sq++) { const p = b[sq]; if (p !== 0) h ^= Z_PIECE[(p + 6) * 64 + sq]; }
+  if (turn === -1) h ^= Z_SIDE;
+  return h ^ Z_CASTLE[castle & 15] ^ Z_EP[ep >= 0 ? (ep & 7) : 8];
+}
+function initState() {
+  const back = [4, 2, 3, 5, 6, 3, 2, 4], b = new Int8Array(64);
+  for (let x = 0; x < 8; x++) { b[x] = -back[x]; b[8 + x] = -1; b[48 + x] = 1; b[56 + x] = back[x]; }
+  const hash = computeHash(b, 1, 15, -1);
+  return { b, turn: 1, castle: 15, ep: -1, halfmove: 0, fullmove: 1, hash, history: [hash] };
+}
+function parseFEN(fen) {
+  const parts = fen.trim().split(/\s+/), rows = parts[0].split("/");
+  if (rows.length !== 8) throw new Error("Invalid FEN ranks");
+  const map = { P:1, N:2, B:3, R:4, Q:5, K:6, p:-1, n:-2, b:-3, r:-4, q:-5, k:-6 };
+  const b = new Int8Array(64);
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (ch >= "1" && ch <= "8") c += parseInt(ch, 10);
+      else if (map[ch] !== undefined) b[r * 8 + c++] = map[ch];
+    }
+  }
+  const turn = parts[1] === "b" ? -1 : 1;
+  let castle = 0, cs = parts[2] || "-";
+  if (cs.includes("K")) castle |= 1; if (cs.includes("Q")) castle |= 2;
+  if (cs.includes("k")) castle |= 4; if (cs.includes("q")) castle |= 8;
+  let ep = -1;
+  if (parts[3] && parts[3] !== "-") {
+    const f = FILES.indexOf(parts[3][0]), rk = 8 - parseInt(parts[3][1], 10);
+    if (f >= 0 && rk >= 0 && rk < 8) ep = rk * 8 + f;
+  }
+  const halfmove = parseInt(parts[4] || "0", 10) || 0;
+  const fullmove = parseInt(parts[5] || "1", 10) || 1;
+  const hash = computeHash(b, turn, castle, ep);
+  return { b, turn, castle, ep, halfmove, fullmove, hash, history: [hash] };
+}
+function toFEN(st, full = true) {
+  const sym = { 1:"P",2:"N",3:"B",4:"R",5:"Q",6:"K","-1":"p","-2":"n","-3":"b","-4":"r","-5":"q","-6":"k" };
+  let out = "";
+  for (let r = 0; r < 8; r++) {
+    let empty = 0;
+    for (let c = 0; c < 8; c++) {
+      const p = st.b[r * 8 + c];
+      if (!p) empty++; else { if (empty) { out += empty; empty = 0; } out += sym[p]; }
+    }
+    if (empty) out += empty;
+    if (r < 7) out += "/";
+  }
+  let cs = "";
+  if (st.castle & 1) cs += "K"; if (st.castle & 2) cs += "Q";
+  if (st.castle & 4) cs += "k"; if (st.castle & 8) cs += "q";
+  const epStr = st.ep >= 0 ? (FILES[st.ep & 7] + (8 - (st.ep >> 3))) : "-";
+  const base = `${out} ${st.turn === 1 ? "w" : "b"} ${cs || "-"} ${epStr}`;
+  return full ? `${base} ${st.halfmove} ${st.fullmove}` : base;
+}
+function isSquareAttacked(b, sq, bySide) {
+  const r = sq >> 3, c = sq & 7, pr = r + bySide;
+  if (inB(pr, c - 1) && b[pr * 8 + c - 1] === bySide) return true;
+  if (inB(pr, c + 1) && b[pr * 8 + c + 1] === bySide) return true;
+  for (let i = 0; i < 8; i++) { const nr = r + KNIGHT_D[i][0], nc = c + KNIGHT_D[i][1]; if (inB(nr, nc) && b[nr * 8 + nc] === 2 * bySide) return true; }
+  for (let i = 0; i < 8; i++) { const nr = r + KING_D[i][0], nc = c + KING_D[i][1]; if (inB(nr, nc) && b[nr * 8 + nc] === 6 * bySide) return true; }
+  for (let d = 0; d < 4; d++) {
+    const dr = ROOK_D[d][0], dc = ROOK_D[d][1];
+    for (let k = 1; k < 8; k++) { const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break; const p = b[nr * 8 + nc]; if (p) { if (p === 4 * bySide || p === 5 * bySide) return true; break; } }
+  }
+  for (let d = 0; d < 4; d++) {
+    const dr = BISH_D[d][0], dc = BISH_D[d][1];
+    for (let k = 1; k < 8; k++) { const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break; const p = b[nr * 8 + nc]; if (p) { if (p === 3 * bySide || p === 5 * bySide) return true; break; } }
+  }
+  return false;
+}
+function applyMove(st, m, trackHistory = true) {
+  const b = new Int8Array(st.b), p = b[m.f], ap = Math.abs(p), s = st.turn;
+  const captured = b[m.t] !== 0 || !!m.epCap;
+  let castle = st.castle, ep = -1;
+  b[m.t] = m.promo ? m.promo * s : p;
+  b[m.f] = 0;
+  if (m.epCap) b[m.t + s * 8] = 0;
+  if (ap === 1 && Math.abs(m.t - m.f) === 16) ep = (m.f + m.t) >> 1;
+  if (m.castle === 1) { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if (m.castle === 2) { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = 0; }
+  if (m.f === 60 || m.t === 60) castle &= ~3; if (m.f === 63 || m.t === 63) castle &= ~1;
+  if (m.f === 56 || m.t === 56) castle &= ~2; if (m.f === 4 || m.t === 4) castle &= ~12;
+  if (m.f === 7 || m.t === 7) castle &= ~4; if (m.f === 0 || m.t === 0) castle &= ~8;
+  const halfmove = (ap === 1 || captured) ? 0 : (st.halfmove + 1);
+  const fullmove = st.fullmove + (s === -1 ? 1 : 0);
+  const hash = computeHash(b, -s, castle, ep);
+  return { b, turn: -s, castle, ep, halfmove, fullmove, hash, history: trackHistory ? st.history.concat([hash]) : st.history };
+}
+function legalMoves(st, trackHistory = false) {
+  const pseudo = [], b = st.b, s = st.turn;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq]; if (p * s <= 0) continue;
+    const ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      const dir = -s, nr = r + dir, prR = s === 1 ? 0 : 7, stR = s === 1 ? 6 : 1;
+      if (inB(nr, c) && !b[nr * 8 + c]) {
+        if (nr === prR) for (const pr of [5,4,3,2]) pseudo.push({ f: sq, t: nr * 8 + c, promo: pr });
+        else { pseudo.push({ f: sq, t: nr * 8 + c }); if (r === stR && !b[(r + 2 * dir) * 8 + c]) pseudo.push({ f: sq, t: (r + 2 * dir) * 8 + c }); }
+      }
+      for (const dc of [-1, 1]) {
+        if (!inB(nr, c + dc)) continue;
+        const tsq = nr * 8 + c + dc;
+        if (b[tsq] * s < 0) {
+          if (nr === prR) for (const pr of [5,4,3,2]) pseudo.push({ f: sq, t: tsq, promo: pr });
+          else pseudo.push({ f: sq, t: tsq });
+        } else if (tsq === st.ep) pseudo.push({ f: sq, t: tsq, epCap: true });
+      }
+    } else if (ap === 2 || ap === 6) {
+      const dirs = ap === 2 ? KNIGHT_D : KING_D;
+      for (let i = 0; i < 8; i++) {
+        const nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (inB(nr, nc) && b[nr * 8 + nc] * s <= 0) pseudo.push({ f: sq, t: nr * 8 + nc });
+      }
+      if (ap === 6) {
+        if (s === 1 && sq === 60 && !isSquareAttacked(b, 60, -1)) {
+          if ((st.castle & 1) && !b[61] && !b[62] && !isSquareAttacked(b, 61, -1) && !isSquareAttacked(b, 62, -1)) pseudo.push({ f: 60, t: 62, castle: 1 });
+          if ((st.castle & 2) && !b[59] && !b[58] && !b[57] && !isSquareAttacked(b, 59, -1) && !isSquareAttacked(b, 58, -1)) pseudo.push({ f: 60, t: 58, castle: 2 });
+        }
+        if (s === -1 && sq === 4 && !isSquareAttacked(b, 4, 1)) {
+          if ((st.castle & 4) && !b[5] && !b[6] && !isSquareAttacked(b, 5, 1) && !isSquareAttacked(b, 6, 1)) pseudo.push({ f: 4, t: 6, castle: 1 });
+          if ((st.castle & 8) && !b[3] && !b[2] && !b[1] && !isSquareAttacked(b, 3, 1) && !isSquareAttacked(b, 2, 1)) pseudo.push({ f: 4, t: 2, castle: 2 });
+        }
+      }
+    } else {
+      const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : ALL_RAY_D);
+      for (const [dr, dc] of dirs) {
+        for (let k = 1; k < 8; k++) {
+          const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break;
+          const tsq = nr * 8 + nc, tp = b[tsq];
+          if (!tp) pseudo.push({ f: sq, t: tsq });
+          else { if (tp * s < 0) pseudo.push({ f: sq, t: tsq }); break; }
+        }
+      }
+    }
+  }
+  const leg = [];
+  for (const m of pseudo) {
+    const nxt = applyMove(st, m, trackHistory);
+    const ksq = nxt.b.indexOf(6 * s);
+    if (ksq !== -1 && !isSquareAttacked(nxt.b, ksq, -s)) leg.push({ f: m.f, t: m.t, promo: m.promo || 0, epCap: !!m.epCap, castle: m.castle || 0, nxt });
+  }
+  return leg;
+}
+function repetitionCount(st) { let c = 0; for (const h of st.history) if (h === st.hash) c++; return c; }
+function isInsufficientMaterial(b) {
+  let minor = 0;
+  for (let sq = 0; sq < 64; sq++) { const ap = Math.abs(b[sq]); if (ap === 1 || ap === 4 || ap === 5) return false; if (ap === 2 || ap === 3) minor++; }
+  return minor <= 1;
+}
+function getGameStatus(st) {
+  const mvs = legalMoves(st);
+  if (!mvs.length) {
+    const ksq = st.b.indexOf(6 * st.turn);
+    return isSquareAttacked(st.b, ksq, -st.turn)
+      ? { over: true, check: true, reason: `Checkmate! ${st.turn === 1 ? "Black" : "White"} wins.`, winner: -st.turn }
+      : { over: true, check: false, reason: "Draw by Stalemate.", winner: 0 };
+  }
+  const ksq = st.b.indexOf(6 * st.turn);
+  const inChk = ksq >= 0 && isSquareAttacked(st.b, ksq, -st.turn);
+  if (repetitionCount(st) >= 3) return { over: true, check: inChk, reason: "Draw by Threefold Repetition.", winner: 0 };
+  if (st.halfmove >= 100) return { over: true, check: inChk, reason: "Draw by 50-Move Rule.", winner: 0 };
+  if (isInsufficientMaterial(st.b)) return { over: true, check: inChk, reason: "Draw by Insufficient Material.", winner: 0 };
+  return { over: false, check: inChk, reason: "", winner: 0 };
+}
+function moveUCI(m) {
+  const pr = m.promo ? ["", "", "n", "b", "r", "q"][m.promo] : "";
+  return `${FILES[m.f & 7]}${8 - (m.f >> 3)}${FILES[m.t & 7]}${8 - (m.t >> 3)}${pr}`;
+}
+function parseSANMove(st, rawSan) {
+  const san = rawSan.replace(/[+#!?]+$/g, "").trim();
+  const mvs = legalMoves(st, true);
+  if (san === "O-O" || san === "0-0") return mvs.find((m) => m.castle === 1) || null;
+  if (san === "O-O-O" || san === "0-0-0") return mvs.find((m) => m.castle === 2) || null;
+  let s = san, promo = 0;
+  const pm = s.match(/=([QRBN])$/);
+  if (pm) { promo = { Q:5, R:4, B:3, N:2 }[pm[1]]; s = s.slice(0, -2); }
+  const tm = s.match(/([a-h][1-8])$/);
+  if (!tm) return null;
+  const tf = FILES.indexOf(tm[1][0]), tr = 8 - parseInt(tm[1][1], 10), tsq = tr * 8 + tf;
+  s = s.slice(0, -2).replace(/x/g, "");
+  let wantPiece = 1;
+  if (s && "NBRQK".includes(s[0])) { wantPiece = { N:2, B:3, R:4, Q:5, K:6 }[s[0]]; s = s.slice(1); }
+  let disFile = -1, disRank = -1;
+  for (const ch of s) {
+    if (ch >= "a" && ch <= "h") disFile = FILES.indexOf(ch);
+    else if (ch >= "1" && ch <= "8") disRank = 8 - parseInt(ch, 10);
+  }
+  const hit = mvs.find((m) =>
+    m.t === tsq &&
+    Math.abs(st.b[m.f]) === wantPiece &&
+    (!promo || m.promo === promo) &&
+    (disFile < 0 || (m.f & 7) === disFile) &&
+    (disRank < 0 || (m.f >> 3) === disRank)
+  );
+  return hit || null;
+}
+
+// Canonical Z2 NCA (CPU bit-exact + WGSL)
+function canonicalizeBoard(b, persp, out) {
+  const cb = out || new Int8Array(64);
+  if (persp === 1) cb.set(b);
+  else for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) cb[r * 8 + c] = -b[(7 - r) * 8 + c];
+  return cb;
+}
+function localDeg(cb, sq) {
+  const p = cb[sq]; if (!p) return 0;
+  const sig = p > 0 ? 1 : -1, ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+  let deg = 0;
+  if (ap === 1) {
+    const dir = -sig, nr = r + dir;
+    if (inB(nr, c) && !cb[nr * 8 + c]) { deg++; if (r === (sig === 1 ? 6 : 1) && !cb[(r + 2 * dir) * 8 + c]) deg++; }
+    if (inB(nr, c - 1) && cb[nr * 8 + c - 1] * sig < 0) deg++;
+    if (inB(nr, c + 1) && cb[nr * 8 + c + 1] * sig < 0) deg++;
+  } else if (ap === 2 || ap === 6) {
+    const dirs = ap === 2 ? KNIGHT_D : KING_D;
+    for (let i = 0; i < 8; i++) { const nr = r + dirs[i][0], nc = c + dirs[i][1]; if (inB(nr, nc) && cb[nr * 8 + nc] * sig <= 0) deg++; }
+  } else {
+    const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : ALL_RAY_D);
+    for (const [dr, dc] of dirs) {
+      for (let k = 1; k < 8; k++) {
+        const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break;
+        const tp = cb[nr * 8 + nc]; if (!tp) deg++; else { if (tp * sig < 0) deg++; break; }
+      }
+    }
+  }
+  return deg / 8.0;
+}
+function runNCACPU(board, persp, genome, ticks = NCA_TICKS, captureFields = false) {
+  const cb = canonicalizeBoard(board, persp);
+  const { charges, leak, xray } = unpackGenomeMeta(genome);
+  let v = new Float32Array(512), vNext = new Float32Array(512);
+  const inVec = new Float32Array(32), hid = new Float32Array(16);
+  for (let sq = 0; sq < 64; sq++) {
+    const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), g = ap ? charges[ap] : 0, off = sq * 8;
+    v[off] = sig * g * 0.5;
+    v[off + 1] = ap === 6 ? -sig : 0;
+    v[off + 2] = sig > 0 ? localDeg(cb, sq) * 0.35 : 0;
+    v[off + 3] = sig < 0 ? localDeg(cb, sq) * 0.35 : 0;
+  }
+  let tick1Norm = 0, cohResidual = 0;
+  const perSqResid = captureFields ? new Float32Array(64) : null;
+  const perSqCurl = captureFields ? new Float32Array(64) : null;
+  const perSqPerm = captureFields ? new Float32Array(64) : null;
+  for (let t = 0; t < ticks; t++) {
+    let stepDiffSq = 0;
+    for (let sq = 0; sq < 64; sq++) {
+      const r = sq >> 3, c = sq & 7, off = sq * 8;
+      for (let ch = 0; ch < 8; ch++) inVec[ch] = v[off + ch];
+      let a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0;
+      const addA = (nsq, wt) => {
+        const o = nsq * 8;
+        a0+=v[o]*wt; a1+=v[o+1]*wt; a2+=v[o+2]*wt; a3+=v[o+3]*wt;
+        a4+=v[o+4]*wt; a5+=v[o+5]*wt; a6+=v[o+6]*wt; a7+=v[o+7]*wt;
+      };
+      if (r + 1 < 8) {
+        if (c > 0 && cb[(r + 1) * 8 + c - 1] === 1) addA((r + 1) * 8 + c - 1, 1.1);
+        if (c < 7 && cb[(r + 1) * 8 + c + 1] === 1) addA((r + 1) * 8 + c + 1, 1.1);
+      }
+      if (r > 0) {
+        if (c > 0 && cb[(r - 1) * 8 + c - 1] === -1) addA((r - 1) * 8 + c - 1, 1.1);
+        if (c < 7 && cb[(r - 1) * 8 + c + 1] === -1) addA((r - 1) * 8 + c + 1, 1.1);
+      }
+      for (let i = 0; i < 8; i++) {
+        const nr = r + KNIGHT_D[i][0], nc = c + KNIGHT_D[i][1];
+        if (inB(nr, nc)) { const nsq = nr * 8 + nc; addA(nsq, Math.abs(cb[nsq]) === 2 ? 1.0 : 0.10); }
+      }
+      for (let i = 0; i < 8; i++) {
+        const nr = r + KING_D[i][0], nc = c + KING_D[i][1];
+        if (inB(nr, nc)) { const nsq = nr * 8 + nc; addA(nsq, Math.abs(cb[nsq]) === 6 ? 0.9 : 0.14); }
+      }
+      inVec[8]=a0*0.22; inVec[9]=a1*0.22; inVec[10]=a2*0.22; inVec[11]=a3*0.22;
+      inVec[12]=a4*0.22; inVec[13]=a5*0.22; inVec[14]=a6*0.22; inVec[15]=a7*0.22;
+      let r0=0,r1=0,r2=0,r3=0,r4=0,r5=0,r6=0,r7=0, permAcc = 0;
+      for (let d = 0; d < 8; d++) {
+        const dr = ALL_RAY_D[d][0], dc = ALL_RAY_D[d][1], isOrtho = d < 4;
+        let atten = 1.0;
+        for (let k = 1; k < 8; k++) {
+          const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break;
+          const nsq = nr * 8 + nc, np = Math.abs(cb[nsq]);
+          const wt = atten * (((isOrtho && (np === 4 || np === 5)) || (!isOrtho && (np === 3 || np === 5))) ? 1.0 : 0.22);
+          permAcc += atten;
+          const o = nsq * 8;
+          r0+=v[o]*wt; r1+=v[o+1]*wt; r2+=v[o+2]*wt; r3+=v[o+3]*wt;
+          r4+=v[o+4]*wt; r5+=v[o+5]*wt; r6+=v[o+6]*wt; r7+=v[o+7]*wt;
+          if (np) { atten *= xray; if (atten < 0.06) break; }
+        }
+      }
+      inVec[16]=r0*0.18; inVec[17]=r1*0.18; inVec[18]=r2*0.18; inVec[19]=r3*0.18;
+      inVec[20]=r4*0.18; inVec[21]=r5*0.18; inVec[22]=r6*0.18; inVec[23]=r7*0.18;
+      const upOff = r > 0 ? (r - 1) * 64 + c * 8 : -1, dnOff = r < 7 ? (r + 1) * 64 + c * 8 : -1;
+      let curlEnergy = 0;
+      for (let ch = 0; ch < 8; ch++) {
+        const cv = 0.5 * (inVec[8 + ch] + inVec[16 + ch] - inVec[ch]) + 0.35 * ((upOff >= 0 ? v[upOff + ch] : 0) - (dnOff >= 0 ? v[dnOff + ch] : 0));
+        inVec[24 + ch] = cv;
+        curlEnergy += cv * cv;
+      }
+      if (captureFields && t === ticks - 1) { perSqCurl[sq] = Math.sqrt(curlEnergy); perSqPerm[sq] = permAcc / 28.0; }
+      for (let h = 0; h < 16; h++) {
+        let acc = genome[512 + h];
+        for (let i = 0; i < 32; i++) acc += inVec[i] * genome[i * 16 + h];
+        hid[h] = acc > 0 ? acc : 0;
+      }
+      const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), g = ap ? charges[ap] : 0;
+      let sqDiff = 0;
+      for (let o = 0; o < 8; o++) {
+        let acc = genome[656 + o];
+        for (let h = 0; h < 16; h++) acc += hid[h] * genome[528 + h * 8 + o];
+        let nv = (1.0 - leak) * v[off + o] + 0.35 * Math.tanh(acc);
+        if (nv > 2.5) nv = 2.5; else if (nv < -2.5) nv = -2.5;
+        if (o === 1 && ap === 6) nv = -sig;
+        if (o === 0 && ap !== 0) nv = 0.5 * nv + 0.25 * sig * g;
+        vNext[off + o] = nv;
+        const d = nv - v[off + o]; sqDiff += d * d;
+      }
+      stepDiffSq += sqDiff;
+      if (captureFields && t === ticks - 1) perSqResid[sq] = Math.sqrt(sqDiff);
+    }
+    const tmp = v; v = vNext; vNext = tmp;
+    if (t === 0) tick1Norm = Math.sqrt(stepDiffSq);
+    if (t === ticks - 1) cohResidual = stepDiffSq / 64.0;
+  }
+  const u8 = 0.5 + softplus(genome[678]), u9 = 0.3 + softplus(genome[679]), u10 = 0.3 + softplus(genome[680]), u11 = 0.5 + softplus(genome[681]);
+  let trauma = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const off = sq * 8, p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), g = ap ? charges[ap] : 0;
+    let err = 0;
+    for (let j = 0; j < 8; j++) err += 0.25 * genome[670 + j] * v[off + j];
+    const v1 = v[off + 1], v2 = v[off + 2], v3 = v[off + 3];
+    const f8 = v1 < -0.15 ? Math.abs(v1) * Math.max(0, v3 - 0.8 * v2) : 0;
+    const f9 = v1 > 0.15 ? v1 * v2 : 0;
+    const f10 = (sig > 0 && ap !== 6) ? g * Math.max(0, v3 - 0.85 * v2) : 0;
+    err += u8 * f8 - u9 * f9 + u10 * f10 - u11 * sig * g;
+    trauma += err;
+  }
+  const rho = Math.sqrt(cohResidual * 64.0) / (tick1Norm + 1e-6);
+  if (!captureFields) return { trauma, cohResidual, rho };
+  const fields = new Float32Array(512), curl = new Float32Array(64), perm = new Float32Array(64), resid = new Float32Array(64);
+  let curlSum = 0, curlMax = 0, potBal = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const csq = r * 8 + c, wsq = persp === 1 ? csq : (7 - r) * 8 + c;
+      for (let ch = 0; ch < 8; ch++) fields[wsq * 8 + ch] = v[csq * 8 + ch];
+      curl[wsq] = perSqCurl[csq]; perm[wsq] = perSqPerm[csq]; resid[wsq] = perSqResid[csq];
+      curlSum += perSqCurl[csq];
+      if (perSqCurl[csq] > curlMax) curlMax = perSqCurl[csq];
+      potBal += v[csq * 8 + 2] - v[csq * 8 + 3];
+    }
+  }
+  return { trauma, cohResidual, rho, fields, curl, perm, resid, meanCurl: curlSum / 64.0, maxCurl: curlMax, potBal };
+}
+
+const WGSL_CODE = `
+struct Params { ticks: u32, boardCount: u32, popCount: u32, gOffset: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> boards: array<i32>;
+@group(0) @binding(2) var<storage, read> weights: array<f32>;
+@group(0) @binding(3) var<storage, read_write> trauma: array<f32>;
+var<workgroup> cell: array<f32, 512>;
+var<workgroup> cellN: array<f32, 512>;
+var<workgroup> occ: array<i32, 64>;
+var<workgroup> sqErr: array<f32, 64>;
+var<workgroup> gChg: array<f32, 7>;
+fn sigm(x: f32) -> f32 { return 1.0 / (1.0 + exp(-clamp(x, -30.0, 30.0))); }
+fn sp(x: f32) -> f32 { if (x > 20.0) { return x; } return log(1.0 + exp(x)); }
+fn inB(r: i32, c: i32) -> bool { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+fn localDeg(sq: u32) -> f32 {
+  let p = occ[sq]; if (p == 0) { return 0.0; }
+  let s = select(-1, 1, p > 0); let ap = abs(p); let r = i32(sq >> 3u); let c = i32(sq & 7u);
+  var deg = 0;
+  if (ap == 1) {
+    let dir = -s; let nr = r + dir;
+    if (inB(nr, c) && occ[u32(nr * 8 + c)] == 0) { deg += 1; if (r == select(1, 6, s == 1) && occ[u32((r + 2 * dir) * 8 + c)] == 0) { deg += 1; } }
+    if (inB(nr, c - 1) && occ[u32(nr * 8 + c - 1)] * s < 0) { deg += 1; }
+    if (inB(nr, c + 1) && occ[u32(nr * 8 + c + 1)] * s < 0) { deg += 1; }
+  } else if (ap == 2 || ap == 6) {
+    let kdr = array<i32, 8>(-2,-2,-1,-1,1,1,2,2); let kdc = array<i32, 8>(-1,1,-2,2,-2,2,-1,1);
+    let mdr = array<i32, 8>(-1,-1,-1,0,0,1,1,1); let mdc = array<i32, 8>(-1,0,1,-1,1,-1,0,1);
+    for (var i = 0u; i < 8u; i++) {
+      let nr = r + select(mdr[i], kdr[i], ap == 2); let nc = c + select(mdc[i], kdc[i], ap == 2);
+      if (inB(nr, nc) && occ[u32(nr * 8 + nc)] * s <= 0) { deg += 1; }
+    }
+  } else {
+    let drs = array<i32, 8>(-1,1,0,0,-1,-1,1,1); let dcs = array<i32, 8>(0,0,-1,1,-1,1,-1,1);
+    for (var d = select(0u, 4u, ap == 3); d < select(8u, 4u, ap == 4); d++) {
+      for (var k = 1; k < 8; k++) {
+        let nr = r + drs[d] * k; let nc = c + dcs[d] * k; if (!inB(nr, nc)) { break; }
+        let tp = occ[u32(nr * 8 + nc)]; if (tp == 0) { deg += 1; } else { if (tp * s < 0) { deg += 1; } break; }
+      }
+    }
+  }
+  return f32(deg) * 0.125;
+}
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) sq: u32) {
+  let bIdx = wid.x; let pIdx = wid.y;
+  if (bIdx >= params.boardCount || pIdx >= params.popCount) { return; }
+  let gBase = (params.gOffset + pIdx) * 684u;
+  if (sq < 6u) { gChg[sq + 1u] = 0.15 + 1.35 * sigm(2.0 * weights[gBase + 664u + sq]); }
+  if (sq == 0u) { gChg[0] = 0.0; }
+  let p = boards[bIdx * 64u + sq]; occ[sq] = p; workgroupBarrier();
+  let sig = select(select(0.0, -1.0, p < 0), 1.0, p > 0); let ap = abs(p); let g = gChg[u32(ap)];
+  let r = i32(sq >> 3u); let c = i32(sq & 7u); let off = sq * 8u; let ld = localDeg(sq);
+  cell[off] = sig * g * 0.5;
+  cell[off + 1u] = select(0.0, select(1.0, -1.0, sig > 0.0), ap == 6);
+  cell[off + 2u] = select(0.0, ld * 0.35, sig > 0.0);
+  cell[off + 3u] = select(0.0, ld * 0.35, sig < 0.0);
+  for (var ch = 4u; ch < 8u; ch++) { cell[off + ch] = 0.0; }
+  workgroupBarrier();
+  let lk = 0.08 + 0.35 * sigm(2.0 * weights[gBase + 682u]);
+  let xr = 0.10 + 0.40 * sigm(2.0 * weights[gBase + 683u]);
+  let kdr = array<i32, 8>(-2,-2,-1,-1,1,1,2,2); let kdc = array<i32, 8>(-1,1,-2,2,-2,2,-1,1);
+  let mdr = array<i32, 8>(-1,-1,-1,0,0,1,1,1); let mdc = array<i32, 8>(-1,0,1,-1,1,-1,0,1);
+  let drs = array<i32, 8>(-1,1,0,0,-1,-1,1,1); let dcs = array<i32, 8>(0,0,-1,1,-1,1,-1,1);
+  for (var t = 0u; t < params.ticks; t++) {
+    var inv: array<f32, 32>; var a: array<f32, 8>; var rv: array<f32, 8>;
+    for (var ch = 0u; ch < 8u; ch++) { inv[ch] = cell[off + ch]; a[ch] = 0.0; rv[ch] = 0.0; }
+    if (r + 1 < 8) {
+      if (c > 0 && occ[u32((r + 1) * 8 + c - 1)] == 1) { let o = u32((r + 1) * 8 + c - 1) * 8u; for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[o + ch] * 1.1; } }
+      if (c < 7 && occ[u32((r + 1) * 8 + c + 1)] == 1) { let o = u32((r + 1) * 8 + c + 1) * 8u; for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[o + ch] * 1.1; } }
+    }
+    if (r > 0) {
+      if (c > 0 && occ[u32((r - 1) * 8 + c - 1)] == -1) { let o = u32((r - 1) * 8 + c - 1) * 8u; for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[o + ch] * 1.1; } }
+      if (c < 7 && occ[u32((r - 1) * 8 + c + 1)] == -1) { let o = u32((r - 1) * 8 + c + 1) * 8u; for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[o + ch] * 1.1; } }
+    }
+    for (var i = 0u; i < 8u; i++) {
+      let nr = r + kdr[i]; let nc = c + kdc[i];
+      if (inB(nr, nc)) { let nsq = u32(nr * 8 + nc); let wt = select(0.10, 1.0, abs(occ[nsq]) == 2); for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[nsq * 8u + ch] * wt; } }
+      let mr = r + mdr[i]; let mc = c + mdc[i];
+      if (inB(mr, mc)) { let nsq = u32(mr * 8 + mc); let wt = select(0.14, 0.9, abs(occ[nsq]) == 6); for (var ch = 0u; ch < 8u; ch++) { a[ch] += cell[nsq * 8u + ch] * wt; } }
+    }
+    for (var d = 0u; d < 8u; d++) {
+      var atten = 1.0;
+      for (var k = 1; k < 8; k++) {
+        let nr = r + drs[d] * k; let nc = c + dcs[d] * k; if (!inB(nr, nc)) { break; }
+        let nsq = u32(nr * 8 + nc); let np = abs(occ[nsq]);
+        let wt = atten * select(0.22, 1.0, (d < 4u && (np == 4 || np == 5)) || (d >= 4u && (np == 3 || np == 5)));
+        for (var ch = 0u; ch < 8u; ch++) { rv[ch] += cell[nsq * 8u + ch] * wt; }
+        if (np != 0) { atten *= xr; if (atten < 0.06) { break; } }
+      }
+    }
+    for (var ch = 0u; ch < 8u; ch++) {
+      inv[8u + ch] = a[ch] * 0.22; inv[16u + ch] = rv[ch] * 0.18;
+      inv[24u + ch] = 0.5 * (inv[8u + ch] + inv[16u + ch] - inv[ch]) + 0.35 * (select(0.0, cell[u32((r - 1) * 8 + c) * 8u + ch], r > 0) - select(0.0, cell[u32((r + 1) * 8 + c) * 8u + ch], r < 7));
+    }
+    var hid: array<f32, 16>;
+    for (var h = 0u; h < 16u; h++) {
+      var acc = weights[gBase + 512u + h];
+      for (var i = 0u; i < 32u; i++) { acc += inv[i] * weights[gBase + i * 16u + h]; }
+      hid[h] = max(acc, 0.0);
+    }
+    for (var o = 0u; o < 8u; o++) {
+      var acc = weights[gBase + 656u + o];
+      for (var h = 0u; h < 16u; h++) { acc += hid[h] * weights[gBase + 528u + h * 8u + o]; }
+      var nv = clamp((1.0 - lk) * cell[off + o] + 0.35 * tanh(acc), -2.5, 2.5);
+      if (o == 1u && ap == 6) { nv = select(1.0, -1.0, sig > 0.0); }
+      if (o == 0u && ap != 0) { nv = 0.5 * nv + 0.25 * sig * g; }
+      cellN[off + o] = nv;
+    }
+    workgroupBarrier();
+    for (var ch = 0u; ch < 8u; ch++) { cell[off + ch] = cellN[off + ch]; }
+    workgroupBarrier();
+  }
+  var err = 0.0;
+  for (var j = 0u; j < 8u; j++) { err += 0.25 * weights[gBase + 670u + j] * cell[off + j]; }
+  let v1 = cell[off + 1u]; let v2 = cell[off + 2u]; let v3 = cell[off + 3u];
+  err += (0.5 + sp(weights[gBase + 678u])) * select(0.0, abs(v1) * max(0.0, v3 - 0.8 * v2), v1 < -0.15)
+       - (0.3 + sp(weights[gBase + 679u])) * select(0.0, v1 * v2, v1 > 0.15)
+       + (0.3 + sp(weights[gBase + 680u])) * select(0.0, g * max(0.0, v3 - 0.85 * v2), sig > 0.0 && ap != 6)
+       - (0.5 + sp(weights[gBase + 681u])) * sig * g;
+  sqErr[sq] = err; workgroupBarrier();
+  if (sq == 0u) { var tot = 0.0; for (var i = 0u; i < 64u; i++) { tot += sqErr[i]; } trauma[pIdx * params.boardCount + bIdx] = tot; }
+}
+`;
+
+// ============================================================================
+// 3. ZERO-SAMPLE PROCEDURAL WEBAUDIO POLYPHONIC SYNTHESIZER
+// ============================================================================
+const SCALES = {
+  pentatonic: [0, 2, 4, 7, 9, 12, 14, 16],
+  dorian:     [0, 2, 3, 5, 7, 9, 10, 12],
+  lydian:     [0, 2, 4, 6, 7, 9, 11, 12],
+};
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+class LivingFieldSynth {
+  constructor() {
+    this.ctx = null;
+    this.enabled = false;
+    this.volume = 0.35;
+    this.scaleName = "pentatonic";
+    this.analyser = null;
+    this.timeData = null;
+    this.noiseBuf = null;
+  }
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    this.ctx = ctx;
+
+    // Master bus: Low-pass -> Delay feedback tail -> Compressor -> MasterGain -> Analyser -> Dest
+    this.lp = ctx.createBiquadFilter();
+    this.lp.type = "lowpass";
+    this.lp.frequency.value = 1200;
+    this.lp.Q.value = 1.6;
+
+    this.delay = ctx.createDelay(1.0);
+    this.delay.delayTime.value = 0.28;
+    this.fbGain = ctx.createGain();
+    this.fbGain.gain.value = 0.22;
+    this.wetGain = ctx.createGain();
+    this.wetGain.gain.value = 0.25;
+
+    this.comp = ctx.createDynamicsCompressor();
+    this.comp.threshold.value = -16;
+    this.comp.ratio.value = 6;
+
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.0001;
+
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.timeData = new Uint8Array(this.analyser.frequencyBinCount);
+
+    // 3-voice warm chord drone (root, fifth/suspended, upper color) + stereo pan
+    this.panner = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+    this.droneGain = ctx.createGain();
+    this.droneGain.gain.value = 0.14;
+
+    this.carOscs = [];
+    const types = ["triangle", "sine", "triangle"];
+    const gains = [0.42, 0.34, 0.24];
+    for (let i = 0; i < 3; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = types[i];
+      osc.frequency.value = mtof([45, 52, 57][i]);
+      const vg = ctx.createGain();
+      vg.gain.value = gains[i];
+      osc.connect(vg).connect(this.droneGain);
+      osc.start();
+      this.carOscs.push(osc);
+    }
+
+    // Tactical Curl FM modulator (pins/forks audibly hum & beat!)
+    this.fmMod = ctx.createOscillator();
+    this.fmMod.type = "sine";
+    this.fmMod.frequency.value = 110;
+    this.fmGain = ctx.createGain();
+    this.fmGain.gain.value = 0.0;
+    this.fmMod.connect(this.fmGain);
+    this.fmGain.connect(this.carOscs[1].frequency);
+    this.fmGain.connect(this.carOscs[2].frequency);
+    this.fmMod.start();
+
+    // Subtle beating suspended interval voice scaled by Curl energy
+    this.beatOsc = ctx.createOscillator();
+    this.beatOsc.type = "sine";
+    this.beatOsc.frequency.value = mtof(64);
+    this.beatGain = ctx.createGain();
+    this.beatGain.gain.value = 0.0001;
+    this.beatOsc.connect(this.beatGain).connect(this.droneGain);
+    this.beatOsc.start();
+
+    // Pre-generate 0.5s white noise buffer for resonant lesion impact transients
+    this.noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+    const ch = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+
+    this.droneGain.connect(this.panner);
+    this.panner.connect(this.lp);
+    this.lp.connect(this.comp);
+    this.lp.connect(this.delay);
+    this.delay.connect(this.fbGain).connect(this.delay);
+    this.delay.connect(this.wetGain).connect(this.comp);
+    this.comp.connect(this.master).connect(this.analyser).connect(ctx.destination);
+  }
+  async toggle() {
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === "suspended") await this.ctx.resume();
+    this.enabled = !this.enabled;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(this.enabled ? this.volume : 0.0001, now, 0.06);
+    return this.enabled;
+  }
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.ctx && this.enabled) {
+      this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.04);
+    }
+  }
+  setScale(name) {
+    this.scaleName = SCALES[name] ? name : "pentatonic";
+  }
+  updateFields(ev) {
+    if (!this.ctx || !ev) return;
+    const now = this.ctx.currentTime;
+    const sc = SCALES[this.scaleName];
+    const tClamped = Math.max(-12, Math.min(12, ev.trauma));
+    // Hodge Potential / Trauma -> root voicing & stereo pan
+    const rootIdx = Math.max(0, Math.min(sc.length - 1, Math.round(3.5 - tClamped * 0.25)));
+    const baseMidi = 45 + sc[rootIdx] - (tClamped > 2 ? 12 : 0);
+    const tension = Math.min(1, Math.max(0, (ev.meanCurl - 0.12) * 3.8));
+    const chordThird = tClamped > 1.5 ? sc[1] : sc[2];
+    const chordFifth = tension > 0.45 ? sc[3] + 1 : 7;
+
+    this.carOscs[0].frequency.setTargetAtTime(mtof(baseMidi), now, 0.18);
+    this.carOscs[1].frequency.setTargetAtTime(mtof(baseMidi + chordFifth), now, 0.18);
+    this.carOscs[2].frequency.setTargetAtTime(mtof(baseMidi + 12 + chordThird), now, 0.18);
+    if (this.panner.pan) {
+      this.panner.pan.setTargetAtTime(Math.max(-0.65, Math.min(0.65, ev.potBal * 0.12)), now, 0.2);
+    }
+
+    // Tactical Curl Energy -> FM modulation index & suspended beating interval
+    const fmIdx = Math.pow(tension, 1.4) * 95 + Math.min(60, ev.maxCurl * 45);
+    this.fmMod.frequency.setTargetAtTime(mtof(baseMidi + 12) * (1.0 + tension * 0.045), now, 0.12);
+    this.fmGain.gain.setTargetAtTime(fmIdx, now, 0.12);
+
+    this.beatOsc.frequency.setTargetAtTime(mtof(baseMidi + 12 + chordFifth) + 1.5 + tension * 7.5, now, 0.15);
+    this.beatGain.gain.setTargetAtTime(0.01 + tension * 0.14, now, 0.15);
+
+    // Coherence Contraction (rho) -> Low-pass filter cutoff settle & delay tail feedback
+    const rhoNorm = Math.max(0, Math.min(1, ev.rho));
+    const cutoff = 520 + (1 - rhoNorm) * 2400 + tension * 900;
+    this.lp.frequency.setTargetAtTime(cutoff, now, 0.22);
+    this.fbGain.gain.setTargetAtTime(0.14 + Math.min(0.55, (1 - rhoNorm) * 0.42), now, 0.25);
+    this.wetGain.gain.setTargetAtTime(0.16 + tension * 0.26, now, 0.2);
+  }
+  triggerLesion(deltaE, pieceCharge = 0.7, isCheck = false, isCapture = false) {
+    if (!this.ctx || !this.enabled) return;
+    const now = this.ctx.currentTime;
+    const mag = Math.min(1.0, Math.max(0.15, Math.abs(deltaE) * 0.35 + (isCapture ? 0.35 : 0) + (isCheck ? 0.45 : 0)));
+    const charge = Math.max(0.3, Math.min(1.6, pieceCharge || 0.7));
+
+    // Resonant membrane strike scaled by emergent piece charge g_|p|
+    const osc = this.ctx.createOscillator();
+    osc.type = isCheck ? "sawtooth" : "sine";
+    const startHz = (isCheck ? 380 : 190) * (1.28 - 0.35 * Math.min(1.2, charge)) + mag * 140;
+    osc.frequency.setValueAtTime(startHz, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(46, startHz * 0.28), now + 0.22 + 0.12 * charge);
+
+    const gEnv = this.ctx.createGain();
+    gEnv.gain.setValueAtTime(0.0001, now);
+    gEnv.gain.linearRampToValueAtTime(0.32 * mag, now + 0.008);
+    gEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.28 + 0.18 * charge);
+    osc.connect(gEnv).connect(this.lp);
+    osc.start(now);
+    osc.stop(now + 0.55);
+
+    // Filtered noise transient burst for captures / checks / strong lesions
+    if (isCapture || isCheck || Math.abs(deltaE) > 0.45) {
+      const ns = this.ctx.createBufferSource();
+      ns.buffer = this.noiseBuf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(isCheck ? 2400 : 950 + charge * 400, now);
+      bp.Q.value = isCheck ? 4.0 : 2.2;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.linearRampToValueAtTime(0.24 * mag, now + 0.006);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.16 + 0.1 * mag);
+      ns.connect(bp).connect(ng).connect(this.comp);
+      ns.start(now);
+      ns.stop(now + 0.32);
+    }
+
+    // Harmonic check bell chime
+    if (isCheck) {
+      const sc = SCALES[this.scaleName];
+      const bell = this.ctx.createOscillator();
+      bell.type = "triangle";
+      bell.frequency.setValueAtTime(mtof(72 + sc[3]), now);
+      const bg = this.ctx.createGain();
+      bg.gain.setValueAtTime(0.0001, now);
+      bg.gain.linearRampToValueAtTime(0.18, now + 0.01);
+      bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      bell.connect(bg).connect(this.delay);
+      bell.start(now);
+      bell.stop(now + 0.7);
+    }
+  }
+}
+
+// ============================================================================
+// 4. VERIFIED PUBLIC-DOMAIN MASTERPIECE GAMES
+// ============================================================================
+const MASTERPIECES = {
+  opera: {
+    title: "Morphy — Opera Game (Paris, 1858)",
+    moves: ["e4","e5","Nf3","d6","d4","Bg4","dxe5","Bxf3","Qxf3","dxe5","Bc4","Nf6","Qb3","Qe7","Nc3","c6","Bg5","b5","Nxb5","cxb5","Bxb5+","Nbd7","O-O-O","Rd8","Rxd7","Rxd7","Rd1","Qe6","Bxd7+","Nxd7","Qb8+","Nxb8","Rd8#"],
+  },
+  immortal: {
+    title: "Anderssen — Immortal Game (London, 1851)",
+    moves: ["e4","e5","f4","exf4","Bc4","Qh4+","Kf1","b5","Bxb5","Nf6","Nf3","Qh6","d3","Nh5","Nh4","Qg5","Nf5","c6","g4","Nf6","Rg1","cxb5","h4","Qg6","h5","Qg5","Qf3","Ng8","Bxf4","Qf6","Nc3","Bc5","Nd5","Qxb2","Bd6","Bxg1","e5","Qxa1+","Ke2","Na6","Nxg7+","Kd8","Qf6+","Nxf6","Be7#"],
+  },
+  legal: {
+    title: "Légal's Mate (Paris, ~1750)",
+    moves: ["e4","e5","Nf3","d6","Bc4","Bg4","Nc3","g6","Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],
+  },
+  fools: {
+    title: "Fool's Mate",
+    moves: ["f3","e5","g4","Qh4#"],
+  },
+};
+
+// ============================================================================
+// 5. UI, WEBGPU DISPATCHER, PGN PLAYER, #q= SYNC & OSCILLOSCOPE
+// ============================================================================
+let gpu = null;
+let activeGenome = decodeGenomeB64(CHAMPION_B64);
+let state = initState();
+let flipped = false;
+let selectedSq = -1;
+let hoverSq = -1;
+let validTargets = [];
+let overlayMode = 0;
+let liveEval = null;
+let lastTrauma = 0;
+let lastLesionDE = 0;
+let busy = false;
+let pgnStates = [];
+let pgnSans = [];
+let pgnPly = 0;
+let pgnTimer = null;
+const synth = new LivingFieldSynth();
+
+async function initGPU() {
+  if (typeof navigator === "undefined" || !navigator.gpu) return false;
+  try {
+    const adapter = await navigator.gpu.requestAdapter(); if (!adapter) return false;
+    const device = await adapter.requestDevice();
+    const module = device.createShaderModule({ code: WGSL_CODE });
+    const pipeline = device.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
+    const mk = (sz, u) => device.createBuffer({ size: sz, usage: u });
+    const paramBuf = mk(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    const boardBuf = mk(CHUNK_BOARDS * 256, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+    const weightBuf = mk(W_COUNT * 4, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+    const traumaBuf = mk(CHUNK_BOARDS * 4, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+    const readBuf = mk(CHUNK_BOARDS * 4, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+    const bindGroup = device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [paramBuf, boardBuf, weightBuf, traumaBuf].map((buffer, binding) => ({ binding, resource: { buffer } })),
+    });
+    gpu = { device, pipeline, paramBuf, boardBuf, weightBuf, traumaBuf, readBuf, bindGroup };
+    gpu.device.queue.writeBuffer(gpu.weightBuf, 0, activeGenome);
+    return true;
+  } catch (_) { return false; }
+}
+async function scoreBatch(boards, persp, genome) {
+  const n = boards.length, scores = new Float32Array(n);
+  if (!gpu) {
+    for (let i = 0; i < n; i++) scores[i] = runNCACPU(boards[i], persp, genome, NCA_TICKS, false).trauma;
+    return scores;
+  }
+  gpu.device.queue.writeBuffer(gpu.weightBuf, 0, genome);
+  const cbTmp = new Int8Array(64);
+  for (let start = 0; start < n; start += CHUNK_BOARDS) {
+    const cnt = Math.min(CHUNK_BOARDS, n - start), flat = new Int32Array(cnt * 64);
+    for (let i = 0; i < cnt; i++) {
+      canonicalizeBoard(boards[start + i], persp, cbTmp);
+      for (let sq = 0; sq < 64; sq++) flat[i * 64 + sq] = cbTmp[sq];
+    }
+    gpu.device.queue.writeBuffer(gpu.paramBuf, 0, new Uint32Array([NCA_TICKS, cnt, 1, 0]));
+    gpu.device.queue.writeBuffer(gpu.boardBuf, 0, flat);
+    const enc = gpu.device.createCommandEncoder(), pass = enc.beginComputePass();
+    pass.setPipeline(gpu.pipeline); pass.setBindGroup(0, gpu.bindGroup);
+    pass.dispatchWorkgroups(cnt, 1, 1); pass.end();
+    enc.copyBufferToBuffer(gpu.traumaBuf, 0, gpu.readBuf, 0, cnt * 4);
+    gpu.device.queue.submit([enc.finish()]);
+    await gpu.readBuf.mapAsync(GPUMapMode.READ, 0, cnt * 4);
+    scores.set(new Float32Array(gpu.readBuf.getMappedRange(0, cnt * 4)), start);
+    gpu.readBuf.unmap();
+  }
+  return scores;
+}
+
+function syncHashAndBadge() {
+  try {
+    const f4 = toFEN(state, false);
+    const enc = QCodec.encode(f4);
+    const hash = `#q=${enc.token}`;
+    if (window.location.hash !== hash) {
+      try { history.replaceState(null, "", hash); } catch (_) { window.location.hash = hash; }
+    }
+    const ratio = ((enc.fen4Chars * 8) / enc.exactBits).toFixed(2);
+    document.getElementById("urlRatioBadge").textContent = `${enc.token.length}c vs ${enc.fen4Chars}c (${ratio}×)`;
+    document.getElementById("urlSummary").textContent = `${hash}  (${enc.exactBits} bits · ${enc.token.length} Base64url chars vs ${enc.fen4Chars}-char FEN)`;
+  } catch (e) {
+    document.getElementById("urlSummary").textContent = `Codec note: ${e.message}`;
+  }
+}
+
+function drawChargeStrip() {
+  const { charges } = unpackGenomeMeta(activeGenome), pBase = charges[1] || 1;
+  document.getElementById("chargeStrip").innerHTML = [1,2,3,4,5,6].map((t) =>
+    `<div class="charge-pill"><div style="color:#94a3b8">${PIECE_NAMES[t]}</div><strong>${charges[t].toFixed(3)}</strong><div style="color:#38bdf8">${(charges[t]/pBase).toFixed(2)}×</div></div>`
+  ).join("");
+}
+
+function updateInspector() {
+  const el = document.getElementById("inspector");
+  if (hoverSq < 0 || !liveEval) return;
+  const p = state.b[hoverSq], ap = Math.abs(p), { charges } = unpackGenomeMeta(activeGenome), off = hoverSq * 8;
+  const cells = Array.from({ length: 8 }, (_, ch) => `<div class="vec-cell">v${ch}: ${liveEval.fields[off + ch].toFixed(2)}</div>`).join("");
+  el.innerHTML = `<strong>${FILES[hoverSq & 7]}${8 - (hoverSq >> 3)}</strong> · ${p === 0 ? "Empty" : (p > 0 ? "White " : "Black ") + PIECE_NAMES[ap]} (g=${ap ? charges[ap].toFixed(3) : "0.000"}) · Curl=${liveEval.curl[hoverSq].toFixed(3)} · Resid=${liveEval.resid[hoverSq].toFixed(4)}<div class="vec-grid">${cells}</div>`;
+}
+
+function renderBoard() {
+  const cv = document.getElementById("board"), ctx = cv.getContext("2d"), S = cv.width / 8;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let vr = 0; vr < 8; vr++) {
+    for (let vc = 0; vc < 8; vc++) {
+      const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc, sq = r * 8 + c;
+      const base = ((r + c) & 1) === 0 ? 36 : 24;
+      let R = base, G = base + 3, B = base + 9;
+      if (liveEval) {
+        const off = sq * 8;
+        if (overlayMode === 0) {
+          R = Math.min(235, base + Math.max(0, liveEval.fields[off + 3]) * 185);
+          G = Math.min(225, base + Math.max(0, liveEval.fields[off + 2]) * 155);
+          B = Math.min(240, base + 10 + Math.abs(liveEval.fields[off]) * 145);
+        } else if (overlayMode === 1) {
+          const pot = liveEval.fields[off + 1], mob = liveEval.fields[off + 2] - liveEval.fields[off + 3];
+          R = Math.min(240, base + Math.max(0, pot) * 170 + Math.max(0, -mob) * 90);
+          G = Math.min(220, base + Math.max(0, mob) * 110);
+          B = Math.min(245, base + Math.max(0, -pot) * 185 + 15);
+        } else if (overlayMode === 2) {
+          const u = liveEval.curl[sq];
+          R = Math.min(245, base + u * 195); G = Math.min(210, base + u * 90); B = Math.min(245, base + 24 + u * 215);
+        } else if (overlayMode === 3) {
+          const pm = liveEval.perm[sq];
+          R = Math.min(220, base + (1 - Math.min(1, pm)) * 130); G = Math.min(235, base + pm * 165); B = Math.min(240, base + pm * 140);
+        } else {
+          const rs = liveEval.resid[sq];
+          R = Math.min(250, base + rs * 520); G = Math.min(220, base + Math.max(0, 0.08 - rs) * 1400); B = Math.min(235, base + 20 + rs * 260);
+        }
+      }
+      if (selectedSq === sq) { R = Math.min(255, R + 55); G = Math.min(255, G + 45); }
+      if (hoverSq === sq) { R = Math.min(255, R + 22); G = Math.min(255, G + 22); B = Math.min(255, B + 28); }
+      ctx.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
+      ctx.fillRect(vc * S, vr * S, S, S);
+      if (validTargets.some((m) => m.t === sq)) {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.65)";
+        ctx.beginPath(); ctx.arc(vc * S + S * 0.5, vr * S + S * 0.5, S * 0.16, 0, Math.PI * 2); ctx.fill();
+      }
+      const p = state.b[sq];
+      if (p) {
+        ctx.font = `${Math.round(S * 0.68)}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = p > 0 ? "#f8fafc" : "#0b0f17"; ctx.strokeStyle = p > 0 ? "#0b0f17" : "#e2e8f0"; ctx.lineWidth = 1.6;
+        ctx.fillText(GLYPHS[p], vc * S + S * 0.5, vr * S + S * 0.54);
+        ctx.strokeText(GLYPHS[p], vc * S + S * 0.5, vr * S + S * 0.54);
+      }
+      if (vr === 7) { ctx.font = "10.5px monospace"; ctx.fillStyle = "rgba(226,232,240,0.65)"; ctx.textAlign = "right"; ctx.fillText(FILES[c], (vc + 1) * S - 4, (vr + 1) * S - 4); }
+      if (vc === 0) { ctx.font = "10.5px monospace"; ctx.fillStyle = "rgba(226,232,240,0.65)"; ctx.textAlign = "left"; ctx.fillText(String(8 - r), vc * S + 4, vr * S + 12); }
+    }
+  }
+}
+
+function refreshLiveState(moveMeta = null) {
+  const prevTrauma = lastTrauma;
+  liveEval = runNCACPU(state.b, state.turn, activeGenome, NCA_TICKS, true);
+  lastTrauma = liveEval.trauma;
+  const stInfo = getGameStatus(state);
+  document.getElementById("obTrauma").textContent = liveEval.trauma.toFixed(2);
+  document.getElementById("obCurl").textContent = liveEval.meanCurl.toFixed(3);
+  document.getElementById("obCurlMax").textContent = liveEval.maxCurl.toFixed(3);
+  document.getElementById("obRho").textContent = liveEval.rho.toFixed(3);
+  document.getElementById("obLesion").textContent = lastLesionDE.toFixed(3);
+  document.getElementById("stRules").textContent = `${state.halfmove} / ${repetitionCount(state)}x`;
+
+  synth.updateFields(liveEval);
+  if (moveMeta) {
+    const dE = liveEval.trauma - prevTrauma;
+    lastLesionDE = Math.abs(dE);
+    document.getElementById("obLesion").textContent = lastLesionDE.toFixed(3);
+    const { charges } = unpackGenomeMeta(activeGenome);
+    synth.triggerLesion(dE, charges[moveMeta.pieceAbs || 1], stInfo.check, moveMeta.isCapture);
+  }
+  drawChargeStrip();
+  updateInspector();
+  renderBoard();
+  syncHashAndBadge();
+  return stInfo;
+}
+
+function drawScope() {
+  const sc = document.getElementById("scope");
+  if (!sc) return;
+  const ctx = sc.getContext("2d"), W = sc.width, H = sc.height;
+  ctx.fillStyle = "#090d16";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#1c263b"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+  if (synth.analyser && synth.enabled) {
+    synth.analyser.getByteTimeDomainData(synth.timeData);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8; ctx.beginPath();
+    const len = synth.timeData.length;
+    for (let i = 0; i < len; i++) {
+      const x = (i / (len - 1)) * W, y = (synth.timeData[i] / 255) * H;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else {
+    // Visual preview wave driven by live Curl observable when muted
+    const amp = liveEval ? Math.min(26, 4 + liveEval.meanCurl * 65) : 6;
+    const freq = liveEval ? 0.025 + liveEval.maxCurl * 0.08 : 0.03;
+    const t = performance.now() * 0.002;
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let x = 0; x < W; x += 4) {
+      const y = H / 2 + Math.sin(x * freq + t) * amp * Math.sin(Math.PI * x / W);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px monospace"; ctx.textAlign = "right";
+    ctx.fillText("AUDIO MUTED — ENABLE SYNTH FOR LIVE WAVEFORM", W - 8, 14);
+  }
+  requestAnimationFrame(drawScope);
+}
+
+async function runEngineMove() {
+  if (busy) return;
+  const st0 = getGameStatus(state);
+  if (st0.over) { document.getElementById("log").textContent = st0.reason; return; }
+  stopPGN();
+  busy = true;
+  const preset = document.getElementById("presetSel").value, two = preset === "champ2", persp = state.turn;
+  const moves = legalMoves(state, true), t0 = performance.now();
+  let chosen = moves[0], best = Infinity;
+  if (!two) {
+    const sc = await scoreBatch(moves.map((m) => m.nxt.b), persp, activeGenome);
+    moves.forEach((m, i) => { if (sc[i] < best) { best = sc[i]; chosen = m; } });
+  } else {
+    const batch = [], spans = []; let mate = null;
+    for (const m of moves) {
+      const reps = legalMoves(m.nxt, false);
+      if (!reps.length) {
+        if (isSquareAttacked(m.nxt.b, m.nxt.b.indexOf(-6 * persp), persp)) { mate = m; best = -999; break; }
+        spans.push([batch.length, 1, 1, m]); batch.push(m.nxt.b);
+      } else {
+        spans.push([batch.length, reps.length, 0, m]);
+        for (const z of reps) batch.push(z.nxt.b);
+      }
+    }
+    if (mate) chosen = mate;
+    else {
+      const sc = await scoreBatch(batch, persp, activeGenome);
+      for (const [a, l, d, m] of spans) {
+        let w = d ? 0 : -Infinity;
+        if (!d) for (let j = 0; j < l; j++) if (sc[a + j] > w) w = sc[a + j];
+        if (w < best) { best = w; chosen = m; }
+      }
+    }
+  }
+  const isCapture = state.b[chosen.t] !== 0 || chosen.epCap;
+  const pieceAbs = Math.abs(state.b[chosen.f]);
+  state = chosen.nxt; selectedSq = -1; validTargets = [];
+  document.getElementById("stMs").textContent = `${(performance.now() - t0).toFixed(1)} ms`;
+  const after = refreshLiveState({ isCapture, pieceAbs });
+  document.getElementById("log").textContent = after.over
+    ? `${moveUCI(chosen)} — ${after.reason}`
+    : `Engine (${preset}) played ${moveUCI(chosen)} · trauma ${best.toFixed(2)}`;
+  busy = false;
+  if (!after.over && document.getElementById("sideSel").value === "0") setTimeout(runEngineMove, 220);
+}
+
+// Masterpiece Replay
+function stopPGN() {
+  if (pgnTimer) { clearInterval(pgnTimer); pgnTimer = null; }
+  const btn = document.getElementById("pgnPlayBtn");
+  btn.textContent = "Play"; btn.classList.remove("playing");
+}
+function renderPGNList() {
+  const box = document.getElementById("pgnMovesBox");
+  if (!pgnSans.length) { box.textContent = "No game loaded."; return; }
+  const parts = [];
+  for (let i = 0; i < pgnSans.length; i++) {
+    if (i % 2 === 0) parts.push(`<span style="color:#64748b">${(i >> 1) + 1}.</span>`);
+    parts.push(i + 1 === pgnPly ? `<span class="cur">${pgnSans[i]}</span>` : pgnSans[i]);
+  }
+  box.innerHTML = parts.join(" ");
+  document.getElementById("pgnPlyBadge").textContent = `Ply ${pgnPly} / ${pgnSans.length}`;
+  document.getElementById("pgnScrub").value = String(pgnPly);
+}
+function jumpToPly(ply, playAudio = true) {
+  if (!pgnStates.length) return;
+  const clamped = Math.max(0, Math.min(pgnStates.length - 1, ply));
+  const prev = pgnStates[Math.max(0, clamped - 1)];
+  pgnPly = clamped;
+  state = pgnStates[pgnPly].st;
+  selectedSq = -1; validTargets = [];
+  const meta = (playAudio && pgnPly > 0) ? pgnStates[pgnPly].meta : null;
+  const after = refreshLiveState(meta);
+  renderPGNList();
+  document.getElementById("log").textContent = pgnPly === 0
+    ? `Loaded ${MASTERPIECES[document.getElementById("pgnSel").value].title} — press Play!`
+    : `Move ${pgnSans[pgnPly - 1]}${after.over ? " — " + after.reason : ""} · Curl=${liveEval.maxCurl.toFixed(2)}`;
+}
+function loadMasterpiece(key) {
+  stopPGN();
+  const game = MASTERPIECES[key];
+  let cur = initState();
+  pgnStates = [{ st: cur, meta: null }];
+  pgnSans = [];
+  for (const san of game.moves) {
+    const mv = parseSANMove(cur, san);
+    if (!mv) throw new Error(`Failed to parse SAN '${san}' in ${key}`);
+    const isCapture = cur.b[mv.t] !== 0 || mv.epCap || san.includes("x");
+    const pieceAbs = Math.abs(cur.b[mv.f]);
+    cur = mv.nxt;
+    pgnStates.push({ st: cur, meta: { isCapture, pieceAbs } });
+    pgnSans.push(san);
+  }
+  const scrub = document.getElementById("pgnScrub");
+  scrub.max = String(pgnSans.length);
+  jumpToPly(0, false);
+}
+
+function loadFromHashOrText(raw) {
+  const txt = (raw || "").trim();
+  if (!txt) return;
+  stopPGN();
+  let fen = null;
+  const m = txt.match(/#q=([A-Za-z0-9_-]+)/);
+  if (m) fen = QCodec.decode(m[1]);
+  else if (!txt.includes("/") && /^[A-Za-z0-9_-]+$/.test(txt)) fen = QCodec.decode(txt);
+  else fen = txt;
+  state = parseFEN(fen);
+  selectedSq = -1; validTargets = [];
+  refreshLiveState();
+  document.getElementById("log").textContent = `Loaded position (${m || !txt.includes("/") ? "Quotient URL token" : "FEN"}).`;
+}
+
+function setupUI() {
+  const cv = document.getElementById("board");
+  const getSq = (e) => {
+    const rc = cv.getBoundingClientRect();
+    const vc = Math.max(0, Math.min(7, Math.floor(((e.clientX - rc.left) / rc.width) * 8)));
+    const vr = Math.max(0, Math.min(7, Math.floor(((e.clientY - rc.top) / rc.height) * 8)));
+    return (flipped ? 7 - vr : vr) * 8 + (flipped ? 7 - vc : vc);
+  };
+  cv.addEventListener("mousemove", (e) => {
+    const sq = getSq(e);
+    if (sq !== hoverSq) { hoverSq = sq; updateInspector(); renderBoard(); }
+  });
+  cv.addEventListener("click", (e) => {
+    if (busy) return;
+    const sq = getSq(e), humanSide = parseInt(document.getElementById("sideSel").value, 10);
+    if (humanSide !== 0 && state.turn === humanSide) {
+      const wantPromo = parseInt(document.getElementById("promoSel").value, 10);
+      const hit = validTargets.find((m) => m.t === sq && (!m.promo || m.promo === wantPromo));
+      if (hit) {
+        stopPGN();
+        const isCapture = state.b[hit.t] !== 0 || hit.epCap, pieceAbs = Math.abs(state.b[hit.f]);
+        state = hit.nxt; selectedSq = -1; validTargets = [];
+        const st = refreshLiveState({ isCapture, pieceAbs });
+        if (st.over) document.getElementById("log").textContent = `${moveUCI(hit)} — ${st.reason}`;
+        else setTimeout(runEngineMove, 60);
+        return;
+      }
+      if (state.b[sq] * humanSide > 0) {
+        selectedSq = sq; validTargets = legalMoves(state, true).filter((m) => m.f === sq); renderBoard(); return;
+      }
+    }
+    if (state.b[sq] !== 0 && liveEval) {
+      const mod = new Int8Array(state.b); mod[sq] = 0;
+      const dE = runNCACPU(mod, state.turn, activeGenome, NCA_TICKS, false).trauma - liveEval.trauma;
+      lastLesionDE = Math.abs(dE);
+      document.getElementById("obLesion").textContent = lastLesionDE.toFixed(3);
+      const { charges } = unpackGenomeMeta(activeGenome);
+      synth.triggerLesion(dE, charges[Math.abs(state.b[sq])], false, true);
+      document.getElementById("log").textContent = `Lesion strike on ${FILES[sq & 7]}${8 - (sq >> 3)}: ΔE = ${dE >= 0 ? "+" : ""}${dE.toFixed(4)} trauma.`;
+    }
+    selectedSq = -1; validTargets = []; renderBoard();
+  });
+
+  document.querySelectorAll(".overlay-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".overlay-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active"); overlayMode = parseInt(btn.dataset.ov, 10); renderBoard();
+    });
+  });
+  document.getElementById("presetSel").addEventListener("change", (e) => {
+    const v = e.target.value;
+    activeGenome = (v === "champ2" || v === "champ1") ? decodeGenomeB64(CHAMPION_B64) : (v === "gen0" ? makeFlatPriorGenome() : makeHodgePhysicsPrior());
+    refreshLiveState();
+  });
+  document.getElementById("newBtn").addEventListener("click", () => {
+    stopPGN(); state = initState(); selectedSq = -1; validTargets = []; lastLesionDE = 0;
+    refreshLiveState();
+    const hs = parseInt(document.getElementById("sideSel").value, 10);
+    if (hs === -1 || hs === 0) setTimeout(runEngineMove, 120);
+  });
+  document.getElementById("stepBtn").addEventListener("click", runEngineMove);
+  document.getElementById("flipBtn").addEventListener("click", () => { flipped = !flipped; renderBoard(); });
+
+  // WebAudio Controls
+  document.getElementById("audioToggleBtn").addEventListener("click", async () => {
+    const on = await synth.toggle();
+    const btn = document.getElementById("audioToggleBtn");
+    btn.textContent = on ? "Mute Live Audio" : "Enable Live Audio";
+    btn.classList.toggle("active-audio", on);
+    document.getElementById("audioStatus").textContent = on ? `Live · ${synth.scaleName}` : "Muted";
+    if (on && liveEval) synth.updateFields(liveEval);
+  });
+  document.getElementById("scaleSel").addEventListener("change", (e) => {
+    synth.setScale(e.target.value);
+    if (synth.enabled) document.getElementById("audioStatus").textContent = `Live · ${synth.scaleName}`;
+    if (liveEval) synth.updateFields(liveEval);
+  });
+  document.getElementById("volSlider").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value);
+    synth.setVolume(v);
+    document.getElementById("volVal").textContent = `${Math.round(v * 100)}%`;
+  });
+
+  // PGN Controls
+  document.getElementById("loadPgnBtn").addEventListener("click", () => loadMasterpiece(document.getElementById("pgnSel").value));
+  document.getElementById("pgnPrevBtn").addEventListener("click", () => { stopPGN(); jumpToPly(pgnPly - 1, true); });
+  document.getElementById("pgnNextBtn").addEventListener("click", () => { stopPGN(); jumpToPly(pgnPly + 1, true); });
+  document.getElementById("pgnScrub").addEventListener("input", (e) => { stopPGN(); jumpToPly(parseInt(e.target.value, 10), true); });
+  document.getElementById("pgnPlayBtn").addEventListener("click", async () => {
+    if (pgnTimer) { stopPGN(); return; }
+    if (!pgnStates.length) loadMasterpiece(document.getElementById("pgnSel").value);
+    if (pgnPly >= pgnStates.length - 1) jumpToPly(0, false);
+    const btn = document.getElementById("pgnPlayBtn");
+    btn.textContent = "Pause"; btn.classList.add("playing");
+    const delay = parseInt(document.getElementById("pgnSpeedSel").value, 10);
+    pgnTimer = setInterval(() => {
+      if (pgnPly >= pgnStates.length - 1) { stopPGN(); return; }
+      jumpToPly(pgnPly + 1, true);
+    }, delay);
+  });
+
+  // URL / FEN Loader & Copy Button
+  document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+    const f4 = toFEN(state, false), enc = QCodec.encode(f4);
+    const fullUrl = `${window.location.href.split("#")[0]}#q=${enc.token}`;
+    try { await navigator.clipboard.writeText(fullUrl); } catch (_) {}
+    document.getElementById("log").textContent = `Copied #q=${enc.token} (${enc.token.length} chars vs ${enc.fen4Chars}-char FEN)!`;
+  });
+  document.getElementById("loadAnyBtn").addEventListener("click", () => {
+    try { loadFromHashOrText(document.getElementById("fenOrTokIn").value); }
+    catch (err) { document.getElementById("log").textContent = `Load error: ${err.message}`; }
+  });
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash.startsWith("#q=")) {
+      try { loadFromHashOrText(window.location.hash); } catch (_) {}
+    }
+  });
+
+  (async () => {
+    const ok = await initGPU();
+    document.getElementById("stBackend").textContent = ok ? "WebGPU SRAM" : "CPU NCA";
+    loadMasterpiece("opera");
+    if (window.location.hash.startsWith("#q=")) {
+      try { loadFromHashOrText(window.location.hash); } catch (_) {}
+    }
+    requestAnimationFrame(drawScope);
+  })();
+}
+
+if (typeof document !== "undefined") setupUI();
+</script>
+</body>
+</html>

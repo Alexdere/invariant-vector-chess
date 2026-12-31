@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Topology Hex Invariant Lab (7x7 · 509 Params)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a27;
+    --panel-2: #182132;
+    --border: #26334a;
+    --text: #e6edf7;
+    --muted: #8ea0bd;
+    --p1: #38bdf8;
+    --p1-dark: #0369a1;
+    --p2: #f97316;
+    --p2-dark: #9a3412;
+    --ok: #34d399;
+    --accent: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #142038 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 18px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(11,15,23,0.85);
+    backdrop-filter: blur(8px);
+  }
+  .title h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
+  .title p { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .badge strong { color: var(--text); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.35fr) minmax(320px, 0.95fr);
+    gap: 18px;
+    padding: 18px 24px 28px;
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  select, button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  button:hover, select:hover { border-color: var(--p1); }
+  button.primary { background: #1d3557; border-color: var(--p1); }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pill {
+    font-size: 0.76rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill.active {
+    background: rgba(56,189,248,0.16);
+    border-color: var(--p1);
+    color: var(--text);
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+  }
+  .status-bar .turn-dot {
+    display: inline-block;
+    width: 10px; height: 10px; border-radius: 50%; margin-right: 6px;
+  }
+  #board-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #111b2d 0%, #0b101b 100%);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 10px;
+    overflow: hidden;
+  }
+  svg#hex-svg { width: 100%; max-width: 640px; height: auto; user-select: none; }
+  .hex-cell { cursor: pointer; transition: stroke 0.1s; }
+  .hex-cell:hover { stroke: #ffffff !important; stroke-width: 2.5px !important; }
+  .vec-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .vec-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+  }
+  .vec-box .lbl { color: var(--muted); font-size: 0.68rem; display: block; margin-bottom: 2px; }
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .stat .k { font-size: 0.72rem; color: var(--muted); }
+  .stat .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-family: ui-monospace, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin-top: 6px; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-family: ui-monospace, monospace; }
+  .win { color: var(--ok); }
+  .legend { display: flex; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>7×7 Hex Invariant Vector Laboratory</h1>
+    <p>Zero-Assumption 509-Parameter Cellular Automaton · Exact Z₂ Color-Swap + Transpose Symmetry · 680-Byte Base64 Genome</p>
+  </div>
+  <div class="badges">
+    <div class="badge">Params: <strong>509 INT8</strong> (680 b64)</div>
+    <div class="badge">Symmetry err: <strong>0.000000</strong></div>
+    <div class="badge">Contraction ρ: <strong>0.2698</strong></div>
+    <div class="badge">2Ply vs Random: <strong>86.0% (+315 Elo)</strong></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="controls">
+      <select id="agent-select" title="Choose AI agent">
+        <option value="2ply">AI: Hex-Coherent-2Ply (INT8 509p)</option>
+        <option value="1ply">AI: Hex-Coherent-1Ply (Zero-Search)</option>
+        <option value="gen0">AI: Gen0-FlatPrior-1Ply (Control)</option>
+      </select>
+      <select id="human-side" title="Choose your color">
+        <option value="1">You: Blue (Top ↔ Bottom)</option>
+        <option value="-1">You: Orange (Left ↔ Right)</option>
+      </select>
+      <button class="primary" id="btn-new">New Game</button>
+      <button id="btn-undo">Undo</button>
+      <button id="btn-step-ai">AI Move</button>
+    </div>
+
+    <div class="pill-group" id="overlay-pills">
+      <div class="pill active" data-ov="tension">Composite Tension (U·v)</div>
+      <div class="pill" data-ov="bridge">Bridge Field (ch 5)</div>
+      <div class="pill" data-ov="resid">Coherence Residual ||Δv||</div>
+      <div class="pill" data-ov="none">Clean Board</div>
+    </div>
+
+    <div class="status-bar">
+      <div id="status-text"><span class="turn-dot" style="background:var(--p1)"></span>Blue (Top ↔ Bottom) to play</div>
+      <div style="font-family:ui-monospace,monospace;font-size:0.78rem;color:var(--muted)" id="field-readout">E=+0.0000 · ρ=0.000</div>
+    </div>
+
+    <div id="board-wrap">
+      <svg id="hex-svg" viewBox="0 0 680 460"></svg>
+    </div>
+
+    <div class="legend">
+      <span><i class="sw" style="background:var(--p1)"></i>Blue / P1: Top ↔ Bottom</span>
+      <span><i class="sw" style="background:var(--p2)"></i>Orange / P2: Left ↔ Right</span>
+      <span><i class="sw" style="background:#7c3aed"></i>High Field Activation / Tension</span>
+      <span><i class="sw" style="background:#10b981"></i>Open 2-Bridge Virtual Links</span>
+    </div>
+  </section>
+
+  <div class="right-col">
+    <section class="card">
+      <h2>6D Cell Vector Inspector</h2>
+      <div style="font-size:0.8rem;color:var(--muted)" id="inspect-title">Hover or click any hex cell to inspect its canonical 6-channel state after K=6 ticks.</div>
+      <div class="vec-grid" id="vec-grid">
+        <div class="vec-box"><span class="lbl">ch0 · occupancy</span><span id="v0">0.000</span></div>
+        <div class="vec-box"><span class="lbl">ch1 · T↔B pole</span><span id="v1">0.000</span></div>
+        <div class="vec-box"><span class="lbl">ch2 · L↔R pole</span><span id="v2">0.000</span></div>
+        <div class="vec-box"><span class="lbl">ch3 · perc-A</span><span id="v3">0.000</span></div>
+        <div class="vec-box"><span class="lbl">ch4 · perc-B</span><span id="v4">0.000</span></div>
+        <div class="vec-box"><span class="lbl">ch5 · bridge</span><span id="v5">0.000</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:0.78rem;color:var(--muted);font-family:ui-monospace,monospace" id="inspect-meta">
+        cell=(-, -) · U·v=0.0000 · ||Δv^(6)||=0.0000
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Evolved Champion Invariants (200 Boards)</h2>
+      <div class="metric-row">
+        <div class="stat"><div class="k">Mean Contraction ρ</div><div class="v">0.2698</div></div>
+        <div class="stat"><div class="k">Learned Leak</div><div class="v">0.2735</div></div>
+        <div class="stat"><div class="k">Bridge / Iso Lesion</div><div class="v">0.898×</div></div>
+        <div class="stat"><div class="k">Center / Edge Norm</div><div class="v">0.478×</div></div>
+      </div>
+      <svg id="evo-chart" viewBox="0 0 360 110" style="width:100%;height:auto;background:#0e1420;border:1px solid var(--border);border-radius:8px"></svg>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">
+        Evolution (80 gens, pop 32): Center/Edge norm ratio (purple) grew 0.255 → 0.662; percolation cone (cyan) rose −0.001 → 0.082.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>200-Game Color-Balanced Tournament</h2>
+      <table>
+        <thead>
+          <tr><th>Pairing (A vs B)</th><th class="num">W–L</th><th class="num">Score</th><th class="num">Elo</th></tr>
+        </thead>
+        <tbody id="tourn-body"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+// Exact evolved 509-parameter Hex genome (680 ASCII Base64 chars, INT8 quantized)
+const HEX_GENOME_B64 = "EvsMHukjFOjv4wEL8uz6CAr/Fe0a+BADAfYL5AIQBwj/8AEk/gL8/+r8+vLtBe4TJwMDDwkRDO7j//bQBuDyARUEEgAZB+Lk+gny/P4M+vf3E/EF/AkQExDpCP7p8+T+/Obv7yT++Sv3IBLwFQMAFA38FPkTEvPv5AXx7CELEvvr9+AJGfkZzRvu//z/ERcJEi/wCgsMBBj05hPz/Abt/OII5QUY5PUX3wz59gEeFfn6/y8i6vgG9QkRAwARBvIUIRroKfQDF/IO/vz9AvgGB+3w5PbzEg757Qjp/P/79PXoBQUEDwYF8PgN1+bz/QED8ez47vf4E/YPCPkCEPYWB98H6AcQ7fwAEvMAFOTVD/X9COv2AQ3rIv4PIODw8xsACugB/esRGxAcAQ3oCfj9/BIG89n+/P8EAQ3sAhcGCvvr9usSAREbCesA9tTx5BXgASb87ef35ggTAAjnCPcEC+0GHg0K9AcD0Af5+/gX6AIU6xsO+/389yj3Cwn//dvdB//6HQcSExj08PkM++cE/vrw3xH+ChHgGwcFEfMECvYW+fb/I//i/QEJ/gkaGQLw7xAj8OkV8wXW8w8LDfnyCh8QAiP7FwAW1AsV+A0e7e8V4AoU7Q3v2iAB7QkDA83u+dju6/j3BBoLGRck6gnw8v3vBwf5BubwzO4cBwk=";
+
+const EVO_HISTORY = [
+  {gen:0, cone:-0.0007, rho:0.063, ce:0.255},
+  {gen:1, cone:0.0255, rho:0.098, ce:0.301},
+  {gen:10, cone:0.0447, rho:0.149, ce:0.351},
+  {gen:20, cone:0.0439, rho:0.211, ce:0.419},
+  {gen:30, cone:0.0823, rho:0.264, ce:0.474},
+  {gen:40, cone:0.0424, rho:0.361, ce:0.607},
+  {gen:50, cone:0.0481, rho:0.310, ce:0.588},
+  {gen:60, cone:0.0426, rho:0.339, ce:0.574},
+  {gen:70, cone:0.0424, rho:0.412, ce:0.618},
+  {gen:80, cone:0.0605, rho:0.430, ce:0.662}
+];
+
+const TOURNAMENT = [
+  ["2Ply vs Random-Legal", "172–28", "86.0%", "+315"],
+  ["2Ply vs Gen0-1Ply", "155–45", "77.5%", "+215"],
+  ["2Ply vs Local-Degree", "137–63", "68.5%", "+135"],
+  ["2Ply vs 1Ply", "135–65", "67.5%", "+127"],
+  ["1Ply vs Random-Legal", "159–41", "79.5%", "+235"],
+  ["1Ply vs Gen0-1Ply", "135–65", "67.5%", "+127"],
+  ["1Ply vs Local-Degree", "109–91", "54.5%", "+31"],
+  ["Local-Degree vs Random", "156–44", "78.0%", "+220"],
+  ["Gen0-1Ply vs Random", "102–98", "51.0%", "+7"]
+];
+
+const N = 7, N_CELLS = 49, CH = 6, IN_DIM = 24, HID_DIM = 16, W_COUNT = 509, K_TICKS = 6;
+
+function clampf(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+function sigmoid(x) { return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x)); }
+
+function decodeB64Int8(b64) {
+  const tbl = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const bytes = [];
+  let buf = 0, bits = 0;
+  for (let i = 0; i < b64.length; i++) {
+    const c = b64[i];
+    if (c === "=") break;
+    const v = tbl.indexOf(c);
+    if (v < 0) continue;
+    buf = (buf << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      const b = (buf >> bits) & 0xFF;
+      bytes.push(b > 127 ? b - 256 : b);
+    }
+  }
+  const w = new Float32Array(W_COUNT);
+  const invScale = 1.5 / 127.0;
+  for (let i = 0; i < W_COUNT; i++) w[i] = bytes[i] * invScale;
+  return w;
+}
+
+function makeGen0Weights() {
+  // Deterministic flat-prior random weights (same initialization distribution as C++ Gen 0)
+  let s = 31415926n;
+  function nextF01() {
+    s = (s ^ (s >> 12n)) & 0xFFFFFFFFFFFFFFFFn;
+    s = (s ^ (s << 25n)) & 0xFFFFFFFFFFFFFFFFn;
+    s = (s ^ (s >> 27n)) & 0xFFFFFFFFFFFFFFFFn;
+    const out = (s * 0x2545F4914F6CDD1Dn) & 0xFFFFFFFFFFFFFFFFn;
+    return Number(out >> 40n) / 16777216.0;
+  }
+  function nextN() {
+    const u1 = Math.max(1e-7, nextF01()), u2 = nextF01();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+  const w = new Float32Array(W_COUNT);
+  for (let i = 0; i < 384; i++) w[i] = nextN() * 0.08;
+  for (let i = 400; i < 496; i++) w[i] = nextN() * 0.08;
+  for (let i = 502; i < 508; i++) w[i] = nextN() * 0.05;
+  return w;
+}
+
+function unpackGenome(w) {
+  const W1 = new Float32Array(IN_DIM * HID_DIM);
+  const B1 = new Float32Array(HID_DIM);
+  const W2 = new Float32Array(HID_DIM * CH);
+  const B2 = new Float32Array(CH);
+  const U = new Float32Array(CH);
+  let idx = 0;
+  for (let i = 0; i < IN_DIM * HID_DIM; i++) W1[i] = w[idx++];
+  for (let i = 0; i < HID_DIM; i++) B1[i] = w[idx++];
+  for (let i = 0; i < HID_DIM * CH; i++) W2[i] = w[idx++];
+  for (let i = 0; i < CH; i++) B2[i] = w[idx++];
+  for (let i = 0; i < CH; i++) U[i] = w[idx++];
+  const leak = 0.08 + 0.35 * sigmoid(2.0 * w[idx++]);
+  return { W1, B1, W2, B2, U, leak };
+}
+
+// Precompute exact transpose-invariant hex stencils matching C++ HexTables
+const NB = [], UP = [], DN = [], BR = [];
+(function initTables() {
+  const DR = [-1, -1, 0, 0, 1, 1], DC = [0, 1, -1, 1, -1, 0];
+  const BDR = [-2, -1, 1, 2, 1, -1], BDC = [1, 2, 1, -1, -2, -1];
+  const S1R = [-1, -1, 0, 1, 1, 0], S1C = [0, 1, 1, 0, -1, -1];
+  const S2R = [-1, 0, 1, 1, 0, -1], S2C = [1, 1, 0, -1, -1, 0];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const nb = [], up = [], dn = [], br = [];
+      for (let d = 0; d < 6; d++) {
+        const nr = r + DR[d], nc = c + DC[d];
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N) nb.push(nr * N + nc);
+      }
+      for (let k = 0; k < 2; k++) {
+        if (r - 1 >= 0 && c + k >= 0 && c + k < N) up.push((r - 1) * N + c + k);
+        if (r + 1 < N && c - k >= 0 && c - k < N) dn.push((r + 1) * N + c - k);
+      }
+      for (let b = 0; b < 6; b++) {
+        const wr = r + BDR[b], wc = c + BDC[b];
+        const s1r = r + S1R[b], s1c = c + S1C[b];
+        const s2r = r + S2R[b], s2c = c + S2C[b];
+        if (wr >= 0 && wr < N && wc >= 0 && wc < N &&
+            s1r >= 0 && s1r < N && s1c >= 0 && s1c < N &&
+            s2r >= 0 && s2r < N && s2c >= 0 && s2c < N) {
+          br.push([wr * N + wc, s1r * N + s1c, s2r * N + s2c]);
+        }
+      }
+      NB.push(nb); UP.push(up); DN.push(dn); BR.push(br);
+    }
+  }
+})();
+
+// Exact Union-Find win detection
+function checkWin(board, side) {
+  const parent = new Int32Array(N_CELLS + 2);
+  for (let i = 0; i < N_CELLS + 2; i++) parent[i] = i;
+  function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+  function unite(a, b) { a = find(a); b = find(b); if (a !== b) parent[b] = a; }
+  const SA = N_CELLS, SB = N_CELLS + 1;
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const u = r * N + c;
+      if (board[u] !== side) continue;
+      if (side === 1) { if (r === 0) unite(u, SA); if (r === N - 1) unite(u, SB); }
+      else { if (c === 0) unite(u, SA); if (c === N - 1) unite(u, SB); }
+      for (const v of NB[u]) if (v > u && board[v] === side) unite(u, v);
+    }
+  }
+  return find(SA) === find(SB);
+}
+
+// Exact bit-matching cellular vector automaton (JS parity with C++ eval_hex_field)
+function evalHexField(rawB, persp, g, needVecs) {
+  const cb = new Int8Array(N_CELLS);
+  if (persp === 1) {
+    for (let i = 0; i < N_CELLS; i++) cb[i] = rawB[i];
+  } else {
+    for (let r = 0; r < N; r++)
+      for (let c = 0; c < N; c++)
+        cb[r * N + c] = -rawB[c * N + r];
+  }
+
+  let vcur = new Float32Array(N_CELLS * CH);
+  let vnxt = new Float32Array(N_CELLS * CH);
+  const cellResid = needVecs ? new Float32Array(N_CELLS) : null;
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const u = r * N + c, o = u * CH;
+      vcur[o] = cb[u];
+      vcur[o + 1] = r === 0 ? -1 : (r === N - 1 ? 1 : 0);
+      vcur[o + 2] = c === 0 ? -1 : (c === N - 1 ? 1 : 0);
+    }
+  }
+
+  const keep = 1 - g.leak;
+  const inp = new Float32Array(IN_DIM);
+  const hid = new Float32Array(HID_DIM);
+  const outp = new Float32Array(CH);
+  let diff1Sq = 0, diff6Sq = 0;
+
+  for (let t = 0; t < K_TICKS; t++) {
+    let stepSq = 0;
+    const isLast = (t === K_TICKS - 1);
+    for (let u = 0; u < N_CELLS; u++) {
+      const o = u * CH;
+      for (let ch = 0; ch < CH; ch++) {
+        inp[ch] = vcur[o + ch];
+        inp[CH + ch] = 0;
+        inp[2 * CH + ch] = 0;
+        inp[3 * CH + ch] = 0;
+      }
+      const nb = NB[u], invN = 1 / nb.length;
+      for (let i = 0; i < nb.length; i++) {
+        const no = nb[i] * CH;
+        for (let ch = 0; ch < CH; ch++) inp[CH + ch] += vcur[no + ch] * invN;
+      }
+      const su = cb[u], br = BR[u];
+      let bsum = 0;
+      for (let i = 0; i < br.length; i++) {
+        const [w, s1, s2] = br[i];
+        let bw = 0;
+        if (cb[s1] === 0 && cb[s2] === 0) bw = 1.0;
+        else {
+          const refS = su !== 0 ? su : cb[w];
+          if (refS !== 0 && cb[s1] !== -refS && cb[s2] !== -refS) bw = 0.6;
+        }
+        if (bw > 0) {
+          const bo = w * CH;
+          for (let ch = 0; ch < CH; ch++) inp[2 * CH + ch] += bw * vcur[bo + ch];
+          bsum += bw;
+        }
+      }
+      if (bsum > 0) {
+        const invB = 1 / bsum;
+        for (let ch = 0; ch < CH; ch++) inp[2 * CH + ch] *= invB;
+      }
+      const up = UP[u], dn = DN[u];
+      if (up.length > 0) {
+        const iu = 1 / up.length;
+        for (let i = 0; i < up.length; i++) {
+          const uo = up[i] * CH;
+          for (let ch = 0; ch < CH; ch++) inp[3 * CH + ch] += vcur[uo + ch] * iu;
+        }
+      }
+      if (dn.length > 0) {
+        const id = 1 / dn.length;
+        for (let i = 0; i < dn.length; i++) {
+          const dof = dn[i] * CH;
+          for (let ch = 0; ch < CH; ch++) inp[3 * CH + ch] -= vcur[dof + ch] * id;
+        }
+      }
+
+      for (let h = 0; h < HID_DIM; h++) hid[h] = g.B1[h];
+      for (let i = 0; i < IN_DIM; i++) {
+        const xi = inp[i], row = i * HID_DIM;
+        for (let h = 0; h < HID_DIM; h++) hid[h] += xi * g.W1[row + h];
+      }
+      for (let h = 0; h < HID_DIM; h++) if (hid[h] < 0) hid[h] = 0;
+
+      for (let c2 = 0; c2 < CH; c2++) outp[c2] = g.B2[c2];
+      for (let h = 0; h < HID_DIM; h++) {
+        const ah = hid[h];
+        if (ah === 0) continue;
+        const row = h * CH;
+        for (let c2 = 0; c2 < CH; c2++) outp[c2] += ah * g.W2[row + c2];
+      }
+      for (let c2 = 0; c2 < CH; c2++) {
+        vnxt[o + c2] = clampf(keep * vcur[o + c2] + 0.35 * Math.tanh(outp[c2]), -2.5, 2.5);
+      }
+      const r = (u / N) | 0, c = u % N;
+      if (cb[u] !== 0) vnxt[o] = 0.5 * vnxt[o] + 0.5 * cb[u];
+      if (r === 0) vnxt[o + 1] = -1;
+      else if (r === N - 1) vnxt[o + 1] = 1;
+      if (c === 0) vnxt[o + 2] = -1;
+      else if (c === N - 1) vnxt[o + 2] = 1;
+
+      if (t === 0 || isLast) {
+        let cellSq = 0;
+        for (let c2 = 0; c2 < CH; c2++) {
+          const d = vnxt[o + c2] - vcur[o + c2];
+          cellSq += d * d;
+        }
+        stepSq += cellSq;
+        if (isLast && needVecs) cellResid[u] = Math.sqrt(cellSq);
+      }
+    }
+    if (t === 0) diff1Sq = stepSq;
+    if (isLast) diff6Sq = stepSq;
+    const tmp = vcur; vcur = vnxt; vnxt = tmp;
+  }
+
+  let energy = 0;
+  const cellTension = needVecs ? new Float32Array(N_CELLS) : null;
+  for (let u = 0; u < N_CELLS; u++) {
+    let e = 0;
+    const o = u * CH;
+    for (let c2 = 0; c2 < CH; c2++) e += g.U[c2] * vcur[o + c2];
+    energy += e;
+    if (needVecs) cellTension[u] = e;
+  }
+  const rho = Math.sqrt(diff6Sq) / (Math.sqrt(diff1Sq) + 1e-6);
+  return { energy: energy / N_CELLS, rho, vecs: needVecs ? vcur : null, cellTension, cellResid };
+}
+
+// Headless parity export (ignored in browser)
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { HEX_GENOME_B64, decodeB64Int8, unpackGenome, evalHexField, checkWin };
+}
+
+const CHAMP_G = unpackGenome(decodeB64Int8(HEX_GENOME_B64));
+const GEN0_G = unpackGenome(makeGen0Weights());
+
+// UI state (guarded for node:vm syntax verification)
+if (typeof document !== "undefined") {
+  let board = new Int8Array(N_CELLS);
+  let stm = 1;
+  let history = [];
+  let winner = 0;
+  let overlay = "tension";
+  let lastEval = null;
+  let hoverIdx = -1;
+  let aiBusy = false;
+
+  const svg = document.getElementById("hex-svg");
+  const statusText = document.getElementById("status-text");
+  const fieldReadout = document.getElementById("field-readout");
+  const agentSel = document.getElementById("agent-select");
+  const humanSel = document.getElementById("human-side");
+
+  function hexPos(r, c) {
+    const R = 30, w = Math.sqrt(3) * R;
+    const x0 = 96, y0 = 60;
+    return [x0 + c * w + r * (w * 0.5), y0 + r * (1.5 * R)];
+  }
+  function hexPoints(cx, cy, R) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 180 * (60 * i - 30);
+      pts.push(`${(cx + R * Math.cos(a)).toFixed(1)},${(cy + R * Math.sin(a)).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+
+  function pickAI() {
+    const mode = agentSel.value;
+    const g = mode === "gen0" ? GEN0_G : CHAMP_G;
+    const persp = stm;
+    const empties = [];
+    for (let u = 0; u < N_CELLS; u++) if (board[u] === 0) empties.push(u);
+    if (empties.length === 0) return -1;
+
+    // Immediate winning move
+    for (const u of empties) {
+      board[u] = persp;
+      if (checkWin(board, persp)) { board[u] = 0; return u; }
+      board[u] = 0;
+    }
+
+    if (mode !== "2ply") {
+      let best = -1e9, bestMv = empties[0];
+      for (const u of empties) {
+        board[u] = persp;
+        const sc = evalHexField(board, persp, g, false).energy;
+        board[u] = 0;
+        if (sc > best) { best = sc; bestMv = u; }
+      }
+      return bestMv;
+    }
+
+    // 2-ply alpha-beta with 1-ply ordering
+    const cands = empties.map(u => {
+      board[u] = persp;
+      const s1 = evalHexField(board, persp, g, false).energy;
+      board[u] = 0;
+      return { u, s1 };
+    }).sort((a, b) => b.s1 - a.s1);
+
+    let best = -1e9, bestMv = cands[0].u;
+    const opp = -persp;
+    for (const cand of cands) {
+      board[cand.u] = persp;
+      let worst = 1e9;
+      for (const v of empties) {
+        if (v === cand.u) continue;
+        board[v] = opp;
+        let s2;
+        if (checkWin(board, opp)) s2 = -1e5;
+        else s2 = evalHexField(board, persp, g, false).energy;
+        board[v] = 0;
+        if (s2 < worst) {
+          worst = s2;
+          if (worst < best - 1e-6) break;
+        }
+      }
+      board[cand.u] = 0;
+      if (worst > best) { best = worst; bestMv = cand.u; }
+    }
+    return bestMv;
+  }
+
+  function colorForOverlay(u, ev) {
+    if (overlay === "none" || !ev) return "#162033";
+    // Map canonical cell back if perspective == -1
+    const r = (u / N) | 0, c = u % N;
+    const cu = stm === 1 ? u : (c * N + r);
+    if (overlay === "tension") {
+      const val = ev.cellTension[cu];
+      const t = clampf((val + 0.04) / 0.08, 0, 1);
+      const red = Math.round(20 + 110 * t);
+      const grn = Math.round(32 + 58 * (1 - Math.abs(t - 0.5) * 2));
+      const blu = Math.round(60 + 170 * (1 - t));
+      return `rgb(${red},${grn},${blu})`;
+    }
+    if (overlay === "bridge") {
+      const v = clampf(Math.abs(ev.vecs[cu * CH + 5]) * 2.4, 0, 1);
+      return `rgb(${Math.round(18 + 20 * v)},${Math.round(30 + 145 * v)},${Math.round(48 + 90 * v)})`;
+    }
+    if (overlay === "resid") {
+      const v = clampf(ev.cellResid[cu] * 7.0, 0, 1);
+      return `rgb(${Math.round(24 + 190 * v)},${Math.round(28 + 70 * (1 - v))},${Math.round(52 + 120 * v)})`;
+    }
+    return "#162033";
+  }
+
+  function updateInspector(u) {
+    if (u < 0 || !lastEval) return;
+    const r = (u / N) | 0, c = u % N;
+    const cu = stm === 1 ? u : (c * N + r);
+    const o = cu * CH;
+    document.getElementById("inspect-title").textContent =
+      `Cell (${r}, ${c}) · stone=${board[u] === 1 ? "Blue" : board[u] === -1 ? "Orange" : "Empty"} (canonical view for ${stm === 1 ? "Blue" : "Orange"})`;
+    for (let i = 0; i < 6; i++) {
+      document.getElementById("v" + i).textContent = lastEval.vecs[o + i].toFixed(3);
+    }
+    document.getElementById("inspect-meta").textContent =
+      `cell=(${r},${c}) · U·v=${lastEval.cellTension[cu].toFixed(4)} · ||Δv^(6)||=${lastEval.cellResid[cu].toFixed(4)}`;
+  }
+
+  function render() {
+    const g = agentSel.value === "gen0" ? GEN0_G : CHAMP_G;
+    lastEval = evalHexField(board, stm, g, true);
+    fieldReadout.textContent = `E=${lastEval.energy >= 0 ? "+" : ""}${lastEval.energy.toFixed(4)} · ρ=${lastEval.rho.toFixed(3)}`;
+
+    if (winner === 1) {
+      statusText.innerHTML = `<span class="turn-dot" style="background:var(--p1)"></span><strong>Blue wins (Top ↔ Bottom connected)!</strong>`;
+    } else if (winner === -1) {
+      statusText.innerHTML = `<span class="turn-dot" style="background:var(--p2)"></span><strong>Orange wins (Left ↔ Right connected)!</strong>`;
+    } else {
+      const col = stm === 1 ? "var(--p1)" : "var(--p2)";
+      const name = stm === 1 ? "Blue (Top ↔ Bottom)" : "Orange (Left ↔ Right)";
+      statusText.innerHTML = `<span class="turn-dot" style="background:${col}"></span>${name} to play${aiBusy ? " (thinking…)" : ""}`;
+    }
+
+    const parts = [];
+    // Border pole strips (Top/Bottom = Blue, Left/Right = Orange)
+    const [tlx, tly] = hexPos(0, 0), [trx, try_] = hexPos(0, N - 1);
+    const [blx, bly] = hexPos(N - 1, 0), [brx, bry] = hexPos(N - 1, N - 1);
+    parts.push(`<line x1="${tlx - 20}" y1="${tly - 38}" x2="${trx + 24}" y2="${try_ - 38}" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>`);
+    parts.push(`<line x1="${blx - 24}" y1="${bly + 38}" x2="${brx + 20}" y2="${bry + 38}" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>`);
+    parts.push(`<line x1="${tlx - 40}" y1="${tly - 14}" x2="${blx - 40}" y2="${bly + 14}" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>`);
+    parts.push(`<line x1="${trx + 40}" y1="${try_ - 14}" x2="${brx + 40}" y2="${bry + 14}" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>`);
+
+    // Hex cells
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const u = r * N + c;
+        const [cx, cy] = hexPos(r, c);
+        const fill = colorForOverlay(u, lastEval);
+        parts.push(`<polygon class="hex-cell" data-u="${u}" points="${hexPoints(cx, cy, 29)}" fill="${fill}" stroke="#334155" stroke-width="1.4"/>`);
+      }
+    }
+
+    // Open 2-bridge virtual-connection lines for placed stones
+    for (let u = 0; u < N_CELLS; u++) {
+      const su = board[u];
+      if (su === 0) continue;
+      const [x1, y1] = hexPos((u / N) | 0, u % N);
+      for (const [w, s1, s2] of BR[u]) {
+        if (w > u && board[w] === su && board[s1] === 0 && board[s2] === 0) {
+          const [x2, y2] = hexPos((w / N) | 0, w % N);
+          const col = su === 1 ? "#38bdf8" : "#f97316";
+          parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="5,4" pointer-events="none"/>`);
+        }
+      }
+    }
+
+    // Stones
+    const lastMv = history.length ? history[history.length - 1] : -1;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const u = r * N + c;
+        const p = board[u];
+        if (p === 0) continue;
+        const [cx, cy] = hexPos(r, c);
+        const col = p === 1 ? "#38bdf8" : "#f97316";
+        const rim = u === lastMv ? "#fef08a" : (p === 1 ? "#0c4a6e" : "#7c2d12");
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="16" fill="${col}" stroke="${rim}" stroke-width="${u === lastMv ? 3.2 : 2}" pointer-events="none"/>`);
+      }
+    }
+
+    svg.innerHTML = parts.join("");
+    svg.querySelectorAll(".hex-cell").forEach(el => {
+      const u = Number(el.getAttribute("data-u"));
+      el.addEventListener("mouseenter", () => { hoverIdx = u; updateInspector(u); });
+      el.addEventListener("click", () => handleHumanMove(u));
+    });
+    if (hoverIdx >= 0) updateInspector(hoverIdx);
+  }
+
+  function makeMove(u) {
+    if (winner !== 0 || u < 0 || board[u] !== 0) return false;
+    board[u] = stm;
+    history.push(u);
+    if (checkWin(board, stm)) winner = stm;
+    else stm = -stm;
+    render();
+    return true;
+  }
+
+  function triggerAIIfNeeded() {
+    if (winner !== 0) return;
+    const hSide = Number(humanSel.value);
+    if (stm !== hSide) {
+      aiBusy = true;
+      render();
+      setTimeout(() => {
+        const mv = pickAI();
+        aiBusy = false;
+        if (mv >= 0) makeMove(mv);
+      }, 40);
+    }
+  }
+
+  function handleHumanMove(u) {
+    if (aiBusy || winner !== 0) return;
+    const hSide = Number(humanSel.value);
+    if (stm !== hSide) return;
+    if (makeMove(u)) triggerAIIfNeeded();
+  }
+
+  document.getElementById("btn-new").addEventListener("click", () => {
+    board = new Int8Array(N_CELLS);
+    stm = 1; history = []; winner = 0; aiBusy = false;
+    render();
+    triggerAIIfNeeded();
+  });
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (aiBusy || history.length === 0) return;
+    const steps = history.length >= 2 ? 2 : 1;
+    for (let i = 0; i < steps; i++) {
+      const u = history.pop();
+      board[u] = 0;
+      stm = -stm;
+    }
+    winner = 0;
+    render();
+  });
+  document.getElementById("btn-step-ai").addEventListener("click", () => {
+    if (aiBusy || winner !== 0) return;
+    const mv = pickAI();
+    if (mv >= 0) makeMove(mv);
+  });
+  agentSel.addEventListener("change", render);
+  humanSel.addEventListener("change", () => { triggerAIIfNeeded(); });
+
+  document.querySelectorAll("#overlay-pills .pill").forEach(p => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#overlay-pills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active");
+      overlay = p.getAttribute("data-ov");
+      render();
+    });
+  });
+
+  // Render tournament table
+  document.getElementById("tourn-body").innerHTML = TOURNAMENT.map(r =>
+    `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num win">${r[2]}</td><td class="num">${r[3]}</td></tr>`
+  ).join("");
+
+  // Render evolution chart
+  const cSvg = document.getElementById("evo-chart");
+  const cePts = EVO_HISTORY.map((d, i) => `${20 + i * 36},${95 - d.ce * 115}`).join(" ");
+  const rhoPts = EVO_HISTORY.map((d, i) => `${20 + i * 36},${95 - d.rho * 115}`).join(" ");
+  const conePts = EVO_HISTORY.map((d, i) => `${20 + i * 36},${95 - Math.max(0, d.cone) * 800}`).join(" ");
+  cSvg.innerHTML =
+    `<polyline points="${cePts}" fill="none" stroke="#a78bfa" stroke-width="2.2"/>` +
+    `<polyline points="${rhoPts}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>` +
+    `<polyline points="${conePts}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>` +
+    `<text x="16" y="14" fill="#a78bfa" font-size="9">Center/Edge</text>` +
+    `<text x="86" y="14" fill="#38bdf8" font-size="9">Perc-Cone</text>` +
+    `<text x="148" y="14" fill="#94a3b8" font-size="9">ρ (contraction)</text>` +
+    `<text x="16" y="106" fill="#64748b" font-size="8">Gen 0</text>` +
+    `<text x="328" y="106" fill="#64748b" font-size="8">Gen 80</text>`;
+
+  render();
+}
+</script>
+</body>
+</html>

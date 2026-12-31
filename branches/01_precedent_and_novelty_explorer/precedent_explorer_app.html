@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Invariant Vector Chess — Precedent &amp; Novelty Explorer</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --bg: #0a0d13;
+    --panel: #111622;
+    --panel-alt: #171e2d;
+    --border: #263146;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --nov: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); padding: 14px; min-height: 100vh; }
+  .header {
+    max-width: 1380px; margin: 0 auto 12px; display: flex; flex-wrap: wrap;
+    align-items: baseline; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .header h1 { margin: 0; font-size: 16px; color: var(--accent); letter-spacing: 0.4px; }
+  .header .tagline { font-size: 11px; color: var(--muted); }
+  .shell {
+    max-width: 1380px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(290px, 500px) minmax(300px, 340px) minmax(320px, 1fr);
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 1160px) { .shell { grid-template-columns: minmax(290px, 500px) 1fr; } .panel-wide { grid-column: 1 / -1; } }
+  @media (max-width: 780px) { .shell { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .board-wrap { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  canvas#board {
+    width: 100%; max-width: 476px; aspect-ratio: 1 / 1;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    display: block; background: #0d111a; touch-action: manipulation;
+  }
+  .overlay-bar { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; max-width: 476px; }
+  .overlay-btn {
+    flex: 1 1 auto; padding: 5px 6px; font-size: 10.5px;
+    background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer;
+  }
+  .overlay-btn.active { background: #16324b; color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .charge-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; max-width: 476px; }
+  .charge-pill {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 5px;
+    padding: 3px 2px; text-align: center; font-size: 10px; font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    margin: 10px 0 5px; padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--warn); letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  label { display: block; font-size: 10.5px; color: var(--muted); margin: 5px 0 2px; }
+  select, button, input[type="text"], input[type="password"] {
+    width: 100%; background: var(--panel-alt); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px;
+    font: inherit; font-size: 11.5px;
+  }
+  button { cursor: pointer; transition: background 0.12s; }
+  button:hover { background: #222c42; }
+  button.primary { background: #14364d; border-color: var(--accent); color: #e0f2fe; }
+  button.active-pill { background: #164438; border-color: var(--ok); color: #d1fae5; }
+  .row { display: flex; gap: 5px; margin-top: 5px; }
+  .row > * { flex: 1; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 7px; }
+  .stat { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+  .stat span { display: block; font-size: 9.5px; color: var(--muted); }
+  .stat strong { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .inspector {
+    margin-top: 6px; background: #0c111b; border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px; font-size: 10.5px; line-height: 1.4; width: 100%; max-width: 476px;
+  }
+  .vec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .vec-cell { background: var(--panel-alt); border: 1px solid #1e2738; border-radius: 3px; padding: 2px; text-align: center; font-size: 10px; }
+  #log {
+    margin-top: 6px; font-size: 11px; color: var(--ok); background: #0c111b;
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-height: 32px; line-height: 1.35;
+  }
+  .src-box {
+    background: #0c111b; border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px; margin-bottom: 8px; font-size: 11px; line-height: 1.4;
+  }
+  .src-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .src-title { font-weight: 700; font-size: 11px; color: var(--accent); }
+  .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 9.5px;
+    font-weight: 700; letter-spacing: 0.3px; border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.ok { color: var(--ok); border-color: #065f46; background: #052e23; }
+  .badge.warn { color: var(--warn); border-color: #78350f; background: #2d1b06; }
+  .badge.tn { color: #ffe4e6; border-color: var(--nov); background: #5a0d1f; }
+  .wdl-bar { display: flex; height: 10px; border-radius: 4px; overflow: hidden; margin: 5px 0; border: 1px solid #1f2937; }
+  .wdl-w { background: #e2e8f0; }
+  .wdl-d { background: #64748b; }
+  .wdl-b { background: #1e293b; }
+  table.moves { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  table.moves th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); padding: 2px 3px; }
+  table.moves td { padding: 3px; border-bottom: 1px solid #1a2232; }
+  table.moves tr.clickable { cursor: pointer; }
+  table.moves tr.clickable:hover { background: #1a2438; }
+  table.moves tr.hl-move { background: #173049; }
+  .gm-list { margin: 4px 0 0; padding: 0; list-style: none; }
+  .gm-list li { padding: 2px 0; border-bottom: 1px dashed #1e2738; font-size: 10.5px; }
+  .gm-list a { color: #7dd3fc; text-decoration: none; }
+  .gm-list a:hover { text-decoration: underline; }
+  .trace-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .ply-chip {
+    padding: 3px 6px; border-radius: 5px; font-size: 10.5px; cursor: pointer;
+    background: var(--panel-alt); border: 1px solid var(--border); color: var(--fg);
+  }
+  .ply-chip.active { border-color: var(--accent); background: #16324b; color: #e0f2fe; }
+  .ply-chip.tn { border-color: var(--nov); background: #4c0d1b; color: #fecdd3; font-weight: 700; }
+  .drop-zone {
+    border: 1px dashed var(--border); border-radius: 7px; padding: 8px; text-align: center;
+    font-size: 10.5px; color: var(--muted); background: #0d121c; cursor: pointer; margin-top: 5px;
+  }
+  .drop-zone.drag { border-color: var(--accent); background: #122436; color: var(--fg); }
+  .muted { color: var(--muted); }
+  .mini { font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>INVARIANT VECTOR CHESS — PRECEDENT &amp; NOVELTY EXPLORER</h1>
+  <div class="tagline">684-param Z<sub>2</sub> NCA organism · 5-source historical precedent, Polyglot .bin, PGN, Syzygy 7-piece &amp; Lichess Masters</div>
+</div>
+
+<div class="shell">
+  <!-- COLUMN 1: BOARD + FIELD HEATMAPS -->
+  <div class="card board-wrap">
+    <canvas id="board" width="476" height="476"></canvas>
+    <div class="overlay-bar" id="overlayBar">
+      <button class="overlay-btn active" data-ov="0">1. Seal/Shear</button>
+      <button class="overlay-btn" data-ov="1">2. ∇φ</button>
+      <button class="overlay-btn" data-ov="2">3. Curl ∇×Ψ</button>
+      <button class="overlay-btn" data-ov="3">4. Perm.</button>
+      <button class="overlay-btn" data-ov="4">5. Resid.</button>
+    </div>
+    <div class="charge-strip" id="chargeStrip"></div>
+    <div class="inspector" id="inspector">
+      Hover any square to inspect its canonical 8D invariant vector, emergent charge <code>g</code>, curl &amp; residual. Click a non-moving piece to measure counterfactual lesion energy ΔE.
+    </div>
+  </div>
+
+  <!-- COLUMN 2: ENGINE CONTROLS & RECORDED STUDY TRACES -->
+  <div class="card">
+    <h2>Organism &amp; Play Controls</h2>
+    <label for="presetSel">Organism / Search Mode</label>
+    <select id="presetSel">
+      <option value="champ2" selected>Coherent Champion (2-Ply Spinal Reflex)</option>
+      <option value="champ1">Coherent Champion (1-Ply Pure Field)</option>
+      <option value="gen0">Gen-0 Flat Prior (g=0.825 un-evolved)</option>
+      <option value="hodge">Hodge Flow Physics Prior</option>
+    </select>
+    <div class="row">
+      <div>
+        <label for="sideSel">Human Plays</label>
+        <select id="sideSel">
+          <option value="1" selected>White</option>
+          <option value="-1">Black</option>
+          <option value="0">Both (Manual / Step)</option>
+        </select>
+      </div>
+      <div>
+        <label for="netModeBtn">Live APIs</label>
+        <button id="netModeBtn" class="active-pill" style="margin-top:0;">Online (CORS *)</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="newBtn" class="primary">New Game</button>
+      <button id="stepBtn">Engine Move</button>
+      <button id="undoBtn">Undo</button>
+      <button id="flipBtn">Flip</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Trauma / Coh. Resid.</span><strong id="stTrauma">0.00 / 0.0000</strong></div>
+      <div class="stat"><span>Pieces / Turn</span><strong id="stMeta">32 / White</strong></div>
+    </div>
+    <div id="log">Ready. Play a move, click Engine Move, or replay a recorded Champion study trace below.</div>
+
+    <h2>Champion vs Master History (Recorded)</h2>
+    <div class="mini muted" id="studySummaryLine"></div>
+    <label for="traceSel">Select Pre-Recorded Study Line</label>
+    <select id="traceSel"></select>
+    <div class="row">
+      <button id="tracePrevBtn">&lt; Prev</button>
+      <button id="traceNextBtn">Next &gt;</button>
+      <button id="traceResetBtn">Start Line</button>
+    </div>
+    <div class="trace-strip" id="traceStrip"></div>
+    <div class="mini muted" id="traceNote" style="margin-top:5px;"></div>
+
+    <h2>FEN State</h2>
+    <div class="row">
+      <input type="text" id="fenIn" placeholder="FEN string..." />
+      <button id="loadFenBtn" style="flex:0 0 68px;">Load</button>
+    </div>
+
+    <h2>Open-Source Libraries (.pgn / .bin / ECO .json)</h2>
+    <div class="drop-zone" id="dropZone">
+      Drop or click to load <code>.pgn</code>, Polyglot <code>.bin</code>, or full <code>eco_openings_cc0.json</code>
+      <input type="file" id="fileIn" accept=".pgn,.bin,.json,.txt" multiple style="display:none;" />
+    </div>
+    <div class="mini muted" id="libStatus" style="margin-top:4px;"></div>
+
+    <h2>Optional Lichess API Token (Source 5)</h2>
+    <input type="password" id="tokenIn" autocomplete="off" placeholder="In-memory Bearer token for billions human pool..." />
+    <div class="mini muted" style="margin-top:2px;">Never saved to disk or localStorage. Leave blank to query OTB Masters + Syzygy only.</div>
+  </div>
+
+  <!-- COLUMN 3: 5-SOURCE PRECEDENT & NOVELTY PANEL -->
+  <div class="card panel-wide">
+    <div class="src-head">
+      <h2 style="margin:0;padding:0;border:0;">Where Has This Been Played Before?</h2>
+      <span class="badge" id="overallBadge">READY</span>
+    </div>
+
+    <div class="src-box" id="boxEco">
+      <div class="src-head">
+        <span class="src-title">1. CC0 ECO Opening Index</span>
+        <span class="badge" id="ecoBadge">EMBEDDED</span>
+      </div>
+      <div id="ecoBody" class="muted">Checking position...</div>
+    </div>
+
+    <div class="src-box" id="boxMasters">
+      <div class="src-head">
+        <span class="src-title">3. Lichess OTB Masters (~3M Games)</span>
+        <span class="badge" id="mastersBadge">IDLE</span>
+      </div>
+      <div id="mastersBody" class="muted">Waiting...</div>
+    </div>
+
+    <div class="src-box" id="boxLocal">
+      <div class="src-head">
+        <span class="src-title">2. Local PGN &amp; Polyglot (.bin) Books</span>
+        <span class="badge" id="localBadge">NONE LOADED</span>
+      </div>
+      <div id="localBody" class="muted">Load a <code>.pgn</code> (e.g. <code>data/classic_masterpieces.pgn</code>) or Polyglot <code>.bin</code> book to match positions locally.</div>
+    </div>
+
+    <div class="src-box" id="boxTb">
+      <div class="src-head">
+        <span class="src-title">4. 7-Piece Syzygy Tablebase</span>
+        <span class="badge" id="tbBadge">&gt; 7 PIECES</span>
+      </div>
+      <div id="tbBody" class="muted">Automatically activates whenever total pieces &le; 7.</div>
+    </div>
+
+    <div class="src-box" id="boxHuman" style="margin-bottom:0;">
+      <div class="src-head">
+        <span class="src-title">5. Lichess Billions Human Pool</span>
+        <span class="badge" id="humanBadge">NO TOKEN</span>
+      </div>
+      <div id="humanBody" class="muted">Optional: enter a Lichess Bearer token to query <code>explorer.lichess.ovh/lichess</code> (cleanly skipped when unset).</div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// EMBEDDED DATA: CHAMPION GENOME, POLYGLOT KEYS, CURATED ECO, REAL STUDY DATA
+// ============================================================================
+const W_COUNT = 684;
+const NCA_TICKS = 6;
+const CHAMPION_B64 = "DhwOGeT3/eUPFxcHDPHt9djlCAcACAQCAQIT+wsE9PUOGfEOAt/uLRL2//rf+BwOCPYE/e4WGN4MyhQYzOgMEgv3AhoPAhUQIiXgJRfUBRvsDRQE+OwBCBXt/QLxGRUM8/f78gr/8RD2BQYMCuUPBuzn+hP/CfjeDhkHCvcUAhUO5w4R9NoM6/H3J+fy9xHyAwwZAw//CgcMBQv+zR4ACPb0Bv4AIC4MAu8XCwcAKPoJ9wACAAAZ8e4CABIBF/HzDgL+3wkY9A8O9fX5/Qb7EO0CEQ8W1xIK3hr24hP+6SINFPcH8DEeIAcH/x8a/QL15A4D9P0cAukVAN8HARLyD+/rAxQNAR8KGxIb+/rtEQgL9BTz5wgKHfv4C/X92P7jC/zy4Rbs/wYFDAQdEe8IAv7w8A3tFAkZDuUGKAAj+fH18hkKDgQK8fAN/uT18wD+Avj4BQjM7vERB/ktGCH63+YC/P8aAvbvG/saBxUbzfMLABT0BekWJRUaAgEm6+v5AvsR/+4a/fnxB/UT/AkVCAAMHgbnBhT3CBgCE+gS8tnP/P8FCyUTEwj7/DDqLQn6AQoA+vL98vMW3v4U/N4Q/+78GPzz6RHv8hcjAgwbAAUK4QP7+fHxAPXb7wMOxwEY5/zq1ffs/AwG4wgiB/H2/BLwFwoCC/n17QoV4PwB8w0KAP34AgQD+wUM/xUWLxPt+BMMEg0F9AHO9dch5grU6gvYDs0p6BPiFwgFAR3vAP3y7f0W3OYU7RME7Sj1Kg/6Bfrz1fPuAxEMGO4TAuwqAhfxCP/9Hvoi+wz2KwgR7Q8OARwSDxrx7/vq5AIE3xH9+RHxHhDt9swFEPgV/+T65u3/G/YB1/8OAAUD6vMD/goJGQcG/t8H7t3o/gok6+fy6SL9FB0cJAX5HQSt";
+const POLYGLOT_RANDOM = [
+0x9D39247E33776D41n, 0x2AF7398005AAA5C7n, 0x44DB015024623547n, 0x9C15F73E62A76AE2n, 0x75834465489C0C89n, 0x3290AC3A203001BFn,
+  0x0FBBAD1F61042279n, 0xE83A908FF2FB60CAn, 0x0D7E765D58755C10n, 0x1A083822CEAFE02Dn, 0x9605D5F0E25EC3B0n, 0xD021FF5CD13A2ED5n,
+  0x40BDF15D4A672E32n, 0x011355146FD56395n, 0x5DB4832046F3D9E5n, 0x239F8B2D7FF719CCn, 0x05D1A1AE85B49AA1n, 0x679F848F6E8FC971n,
+  0x7449BBFF801FED0Bn, 0x7D11CDB1C3B7ADF0n, 0x82C7709E781EB7CCn, 0xF3218F1C9510786Cn, 0x331478F3AF51BBE6n, 0x4BB38DE5E7219443n,
+  0xAA649C6EBCFD50FCn, 0x8DBD98A352AFD40Bn, 0x87D2074B81D79217n, 0x19F3C751D3E92AE1n, 0xB4AB30F062B19ABFn, 0x7B0500AC42047AC4n,
+  0xC9452CA81A09D85Dn, 0x24AA6C514DA27500n, 0x4C9F34427501B447n, 0x14A68FD73C910841n, 0xA71B9B83461CBD93n, 0x03488B95B0F1850Fn,
+  0x637B2B34FF93C040n, 0x09D1BC9A3DD90A94n, 0x3575668334A1DD3Bn, 0x735E2B97A4C45A23n, 0x18727070F1BD400Bn, 0x1FCBACD259BF02E7n,
+  0xD310A7C2CE9B6555n, 0xBF983FE0FE5D8244n, 0x9F74D14F7454A824n, 0x51EBDC4AB9BA3035n, 0x5C82C505DB9AB0FAn, 0xFCF7FE8A3430B241n,
+  0x3253A729B9BA3DDEn, 0x8C74C368081B3075n, 0xB9BC6C87167C33E7n, 0x7EF48F2B83024E20n, 0x11D505D4C351BD7Fn, 0x6568FCA92C76A243n,
+  0x4DE0B0F40F32A7B8n, 0x96D693460CC37E5Dn, 0x42E240CB63689F2Fn, 0x6D2BDCDAE2919661n, 0x42880B0236E4D951n, 0x5F0F4A5898171BB6n,
+  0x39F890F579F92F88n, 0x93C5B5F47356388Bn, 0x63DC359D8D231B78n, 0xEC16CA8AEA98AD76n, 0x5355F900C2A82DC7n, 0x07FB9F855A997142n,
+  0x5093417AA8A7ED5En, 0x7BCBC38DA25A7F3Cn, 0x19FC8A768CF4B6D4n, 0x637A7780DECFC0D9n, 0x8249A47AEE0E41F7n, 0x79AD695501E7D1E8n,
+  0x14ACBAF4777D5776n, 0xF145B6BECCDEA195n, 0xDABF2AC8201752FCn, 0x24C3C94DF9C8D3F6n, 0xBB6E2924F03912EAn, 0x0CE26C0B95C980D9n,
+  0xA49CD132BFBF7CC4n, 0xE99D662AF4243939n, 0x27E6AD7891165C3Fn, 0x8535F040B9744FF1n, 0x54B3F4FA5F40D873n, 0x72B12C32127FED2Bn,
+  0xEE954D3C7B411F47n, 0x9A85AC909A24EAA1n, 0x70AC4CD9F04F21F5n, 0xF9B89D3E99A075C2n, 0x87B3E2B2B5C907B1n, 0xA366E5B8C54F48B8n,
+  0xAE4A9346CC3F7CF2n, 0x1920C04D47267BBDn, 0x87BF02C6B49E2AE9n, 0x092237AC237F3859n, 0xFF07F64EF8ED14D0n, 0x8DE8DCA9F03CC54En,
+  0x9C1633264DB49C89n, 0xB3F22C3D0B0B38EDn, 0x390E5FB44D01144Bn, 0x5BFEA5B4712768E9n, 0x1E1032911FA78984n, 0x9A74ACB964E78CB3n,
+  0x4F80F7A035DAFB04n, 0x6304D09A0B3738C4n, 0x2171E64683023A08n, 0x5B9B63EB9CEFF80Cn, 0x506AACF489889342n, 0x1881AFC9A3A701D6n,
+  0x6503080440750644n, 0xDFD395339CDBF4A7n, 0xEF927DBCF00C20F2n, 0x7B32F7D1E03680ECn, 0xB9FD7620E7316243n, 0x05A7E8A57DB91B77n,
+  0xB5889C6E15630A75n, 0x4A750A09CE9573F7n, 0xCF464CEC899A2F8An, 0xF538639CE705B824n, 0x3C79A0FF5580EF7Fn, 0xEDE6C87F8477609Dn,
+  0x799E81F05BC93F31n, 0x86536B8CF3428A8Cn, 0x97D7374C60087B73n, 0xA246637CFF328532n, 0x043FCAE60CC0EBA0n, 0x920E449535DD359En,
+  0x70EB093B15B290CCn, 0x73A1921916591CBDn, 0x56436C9FE1A1AA8Dn, 0xEFAC4B70633B8F81n, 0xBB215798D45DF7AFn, 0x45F20042F24F1768n,
+  0x930F80F4E8EB7462n, 0xFF6712FFCFD75EA1n, 0xAE623FD67468AA70n, 0xDD2C5BC84BC8D8FCn, 0x7EED120D54CF2DD9n, 0x22FE545401165F1Cn,
+  0xC91800E98FB99929n, 0x808BD68E6AC10365n, 0xDEC468145B7605F6n, 0x1BEDE3A3AEF53302n, 0x43539603D6C55602n, 0xAA969B5C691CCB7An,
+  0xA87832D392EFEE56n, 0x65942C7B3C7E11AEn, 0xDED2D633CAD004F6n, 0x21F08570F420E565n, 0xB415938D7DA94E3Cn, 0x91B859E59ECB6350n,
+  0x10CFF333E0ED804An, 0x28AED140BE0BB7DDn, 0xC5CC1D89724FA456n, 0x5648F680F11A2741n, 0x2D255069F0B7DAB3n, 0x9BC5A38EF729ABD4n,
+  0xEF2F054308F6A2BCn, 0xAF2042F5CC5C2858n, 0x480412BAB7F5BE2An, 0xAEF3AF4A563DFE43n, 0x19AFE59AE451497Fn, 0x52593803DFF1E840n,
+  0xF4F076E65F2CE6F0n, 0x11379625747D5AF3n, 0xBCE5D2248682C115n, 0x9DA4243DE836994Fn, 0x066F70B33FE09017n, 0x4DC4DE189B671A1Cn,
+  0x51039AB7712457C3n, 0xC07A3F80C31FB4B4n, 0xB46EE9C5E64A6E7Cn, 0xB3819A42ABE61C87n, 0x21A007933A522A20n, 0x2DF16F761598AA4Fn,
+  0x763C4A1371B368FDn, 0xF793C46702E086A0n, 0xD7288E012AEB8D31n, 0xDE336A2A4BC1C44Bn, 0x0BF692B38D079F23n, 0x2C604A7A177326B3n,
+  0x4850E73E03EB6064n, 0xCFC447F1E53C8E1Bn, 0xB05CA3F564268D99n, 0x9AE182C8BC9474E8n, 0xA4FC4BD4FC5558CAn, 0xE755178D58FC4E76n,
+  0x69B97DB1A4C03DFEn, 0xF9B5B7C4ACC67C96n, 0xFC6A82D64B8655FBn, 0x9C684CB6C4D24417n, 0x8EC97D2917456ED0n, 0x6703DF9D2924E97En,
+  0xC547F57E42A7444En, 0x78E37644E7CAD29En, 0xFE9A44E9362F05FAn, 0x08BD35CC38336615n, 0x9315E5EB3A129ACEn, 0x94061B871E04DF75n,
+  0xDF1D9F9D784BA010n, 0x3BBA57B68871B59Dn, 0xD2B7ADEEDED1F73Fn, 0xF7A255D83BC373F8n, 0xD7F4F2448C0CEB81n, 0xD95BE88CD210FFA7n,
+  0x336F52F8FF4728E7n, 0xA74049DAC312AC71n, 0xA2F61BB6E437FDB5n, 0x4F2A5CB07F6A35B3n, 0x87D380BDA5BF7859n, 0x16B9F7E06C453A21n,
+  0x7BA2484C8A0FD54En, 0xF3A678CAD9A2E38Cn, 0x39B0BF7DDE437BA2n, 0xFCAF55C1BF8A4424n, 0x18FCF680573FA594n, 0x4C0563B89F495AC3n,
+  0x40E087931A00930Dn, 0x8CFFA9412EB642C1n, 0x68CA39053261169Fn, 0x7A1EE967D27579E2n, 0x9D1D60E5076F5B6Fn, 0x3810E399B6F65BA2n,
+  0x32095B6D4AB5F9B1n, 0x35CAB62109DD038An, 0xA90B24499FCFAFB1n, 0x77A225A07CC2C6BDn, 0x513E5E634C70E331n, 0x4361C0CA3F692F12n,
+  0xD941ACA44B20A45Bn, 0x528F7C8602C5807Bn, 0x52AB92BEB9613989n, 0x9D1DFA2EFC557F73n, 0x722FF175F572C348n, 0x1D1260A51107FE97n,
+  0x7A249A57EC0C9BA2n, 0x04208FE9E8F7F2D6n, 0x5A110C6058B920A0n, 0x0CD9A497658A5698n, 0x56FD23C8F9715A4Cn, 0x284C847B9D887AAEn,
+  0x04FEABFBBDB619CBn, 0x742E1E651C60BA83n, 0x9A9632E65904AD3Cn, 0x881B82A13B51B9E2n, 0x506E6744CD974924n, 0xB0183DB56FFC6A79n,
+  0x0ED9B915C66ED37En, 0x5E11E86D5873D484n, 0xF678647E3519AC6En, 0x1B85D488D0F20CC5n, 0xDAB9FE6525D89021n, 0x0D151D86ADB73615n,
+  0xA865A54EDCC0F019n, 0x93C42566AEF98FFBn, 0x99E7AFEABE000731n, 0x48CBFF086DDF285An, 0x7F9B6AF1EBF78BAFn, 0x58627E1A149BBA21n,
+  0x2CD16E2ABD791E33n, 0xD363EFF5F0977996n, 0x0CE2A38C344A6EEDn, 0x1A804AADB9CFA741n, 0x907F30421D78C5DEn, 0x501F65EDB3034D07n,
+  0x37624AE5A48FA6E9n, 0x957BAF61700CFF4En, 0x3A6C27934E31188An, 0xD49503536ABCA345n, 0x088E049589C432E0n, 0xF943AEE7FEBF21B8n,
+  0x6C3B8E3E336139D3n, 0x364F6FFA464EE52En, 0xD60F6DCEDC314222n, 0x56963B0DCA418FC0n, 0x16F50EDF91E513AFn, 0xEF1955914B609F93n,
+  0x565601C0364E3228n, 0xECB53939887E8175n, 0xBAC7A9A18531294Bn, 0xB344C470397BBA52n, 0x65D34954DAF3CEBDn, 0xB4B81B3FA97511E2n,
+  0xB422061193D6F6A7n, 0x071582401C38434Dn, 0x7A13F18BBEDC4FF5n, 0xBC4097B116C524D2n, 0x59B97885E2F2EA28n, 0x99170A5DC3115544n,
+  0x6F423357E7C6A9F9n, 0x325928EE6E6F8794n, 0xD0E4366228B03343n, 0x565C31F7DE89EA27n, 0x30F5611484119414n, 0xD873DB391292ED4Fn,
+  0x7BD94E1D8E17DEBCn, 0xC7D9F16864A76E94n, 0x947AE053EE56E63Cn, 0xC8C93882F9475F5Fn, 0x3A9BF55BA91F81CAn, 0xD9A11FBB3D9808E4n,
+  0x0FD22063EDC29FCAn, 0xB3F256D8ACA0B0B9n, 0xB03031A8B4516E84n, 0x35DD37D5871448AFn, 0xE9F6082B05542E4En, 0xEBFAFA33D7254B59n,
+  0x9255ABB50D532280n, 0xB9AB4CE57F2D34F3n, 0x693501D628297551n, 0xC62C58F97DD949BFn, 0xCD454F8F19C5126An, 0xBBE83F4ECC2BDECBn,
+  0xDC842B7E2819E230n, 0xBA89142E007503B8n, 0xA3BC941D0A5061CBn, 0xE9F6760E32CD8021n, 0x09C7E552BC76492Fn, 0x852F54934DA55CC9n,
+  0x8107FCCF064FCF56n, 0x098954D51FFF6580n, 0x23B70EDB1955C4BFn, 0xC330DE426430F69Dn, 0x4715ED43E8A45C0An, 0xA8D7E4DAB780A08Dn,
+  0x0572B974F03CE0BBn, 0xB57D2E985E1419C7n, 0xE8D9ECBE2CF3D73Fn, 0x2FE4B17170E59750n, 0x11317BA87905E790n, 0x7FBF21EC8A1F45ECn,
+  0x1725CABFCB045B00n, 0x964E915CD5E2B207n, 0x3E2B8BCBF016D66Dn, 0xBE7444E39328A0ACn, 0xF85B2B4FBCDE44B7n, 0x49353FEA39BA63B1n,
+  0x1DD01AAFCD53486An, 0x1FCA8A92FD719F85n, 0xFC7C95D827357AFAn, 0x18A6A990C8B35EBDn, 0xCCCB7005C6B9C28Dn, 0x3BDBB92C43B17F26n,
+  0xAA70B5B4F89695A2n, 0xE94C39A54A98307Fn, 0xB7A0B174CFF6F36En, 0xD4DBA84729AF48ADn, 0x2E18BC1AD9704A68n, 0x2DE0966DAF2F8B1Cn,
+  0xB9C11D5B1E43A07En, 0x64972D68DEE33360n, 0x94628D38D0C20584n, 0xDBC0D2B6AB90A559n, 0xD2733C4335C6A72Fn, 0x7E75D99D94A70F4Dn,
+  0x6CED1983376FA72Bn, 0x97FCAACBF030BC24n, 0x7B77497B32503B12n, 0x8547EDDFB81CCB94n, 0x79999CDFF70902CBn, 0xCFFE1939438E9B24n,
+  0x829626E3892D95D7n, 0x92FAE24291F2B3F1n, 0x63E22C147B9C3403n, 0xC678B6D860284A1Cn, 0x5873888850659AE7n, 0x0981DCD296A8736Dn,
+  0x9F65789A6509A440n, 0x9FF38FED72E9052Fn, 0xE479EE5B9930578Cn, 0xE7F28ECD2D49EECDn, 0x56C074A581EA17FEn, 0x5544F7D774B14AEFn,
+  0x7B3F0195FC6F290Fn, 0x12153635B2C0CF57n, 0x7F5126DBBA5E0CA7n, 0x7A76956C3EAFB413n, 0x3D5774A11D31AB39n, 0x8A1B083821F40CB4n,
+  0x7B4A38E32537DF62n, 0x950113646D1D6E03n, 0x4DA8979A0041E8A9n, 0x3BC36E078F7515D7n, 0x5D0A12F27AD310D1n, 0x7F9D1A2E1EBE1327n,
+  0xDA3A361B1C5157B1n, 0xDCDD7D20903D0C25n, 0x36833336D068F707n, 0xCE68341F79893389n, 0xAB9090168DD05F34n, 0x43954B3252DC25E5n,
+  0xB438C2B67F98E5E9n, 0x10DCD78E3851A492n, 0xDBC27AB5447822BFn, 0x9B3CDB65F82CA382n, 0xB67B7896167B4C84n, 0xBFCED1B0048EAC50n,
+  0xA9119B60369FFEBDn, 0x1FFF7AC80904BF45n, 0xAC12FB171817EEE7n, 0xAF08DA9177DDA93Dn, 0x1B0CAB936E65C744n, 0xB559EB1D04E5E932n,
+  0xC37B45B3F8D6F2BAn, 0xC3A9DC228CAAC9E9n, 0xF3B8B6675A6507FFn, 0x9FC477DE4ED681DAn, 0x67378D8ECCEF96CBn, 0x6DD856D94D259236n,
+  0xA319CE15B0B4DB31n, 0x073973751F12DD5En, 0x8A8E849EB32781A5n, 0xE1925C71285279F5n, 0x74C04BF1790C0EFEn, 0x4DDA48153C94938An,
+  0x9D266D6A1CC0542Cn, 0x7440FB816508C4FEn, 0x13328503DF48229Fn, 0xD6BF7BAEE43CAC40n, 0x4838D65F6EF6748Fn, 0x1E152328F3318DEAn,
+  0x8F8419A348F296BFn, 0x72C8834A5957B511n, 0xD7A023A73260B45Cn, 0x94EBC8ABCFB56DAEn, 0x9FC10D0F989993E0n, 0xDE68A2355B93CAE6n,
+  0xA44CFE79AE538BBEn, 0x9D1D84FCCE371425n, 0x51D2B1AB2DDFB636n, 0x2FD7E4B9E72CD38Cn, 0x65CA5B96B7552210n, 0xDD69A0D8AB3B546Dn,
+  0x604D51B25FBF70E2n, 0x73AA8A564FB7AC9En, 0x1A8C1E992B941148n, 0xAAC40A2703D9BEA0n, 0x764DBEAE7FA4F3A6n, 0x1E99B96E70A9BE8Bn,
+  0x2C5E9DEB57EF4743n, 0x3A938FEE32D29981n, 0x26E6DB8FFDF5ADFEn, 0x469356C504EC9F9Dn, 0xC8763C5B08D1908Cn, 0x3F6C6AF859D80055n,
+  0x7F7CC39420A3A545n, 0x9BFB227EBDF4C5CEn, 0x89039D79D6FC5C5Cn, 0x8FE88B57305E2AB6n, 0xA09E8C8C35AB96DEn, 0xFA7E393983325753n,
+  0xD6B6D0ECC617C699n, 0xDFEA21EA9E7557E3n, 0xB67C1FA481680AF8n, 0xCA1E3785A9E724E5n, 0x1CFC8BED0D681639n, 0xD18D8549D140CAEAn,
+  0x4ED0FE7E9DC91335n, 0xE4DBF0634473F5D2n, 0x1761F93A44D5AEFEn, 0x53898E4C3910DA55n, 0x734DE8181F6EC39An, 0x2680B122BAA28D97n,
+  0x298AF231C85BAFABn, 0x7983EED3740847D5n, 0x66C1A2A1A60CD889n, 0x9E17E49642A3E4C1n, 0xEDB454E7BADC0805n, 0x50B704CAB602C329n,
+  0x4CC317FB9CDDD023n, 0x66B4835D9EAFEA22n, 0x219B97E26FFC81BDn, 0x261E4E4C0A333A9Dn, 0x1FE2CCA76517DB90n, 0xD7504DFA8816EDBBn,
+  0xB9571FA04DC089C8n, 0x1DDC0325259B27DEn, 0xCF3F4688801EB9AAn, 0xF4F5D05C10CAB243n, 0x38B6525C21A42B0En, 0x36F60E2BA4FA6800n,
+  0xEB3593803173E0CEn, 0x9C4CD6257C5A3603n, 0xAF0C317D32ADAA8An, 0x258E5A80C7204C4Bn, 0x8B889D624D44885Dn, 0xF4D14597E660F855n,
+  0xD4347F66EC8941C3n, 0xE699ED85B0DFB40Dn, 0x2472F6207C2D0484n, 0xC2A1E7B5B459AEB5n, 0xAB4F6451CC1D45ECn, 0x63767572AE3D6174n,
+  0xA59E0BD101731A28n, 0x116D0016CB948F09n, 0x2CF9C8CA052F6E9Fn, 0x0B090A7560A968E3n, 0xABEEDDB2DDE06FF1n, 0x58EFC10B06A2068Dn,
+  0xC6E57A78FBD986E0n, 0x2EAB8CA63CE802D7n, 0x14A195640116F336n, 0x7C0828DD624EC390n, 0xD74BBE77E6116AC7n, 0x804456AF10F5FB53n,
+  0xEBE9EA2ADF4321C7n, 0x03219A39EE587A30n, 0x49787FEF17AF9924n, 0xA1E9300CD8520548n, 0x5B45E522E4B1B4EFn, 0xB49C3B3995091A36n,
+  0xD4490AD526F14431n, 0x12A8F216AF9418C2n, 0x001F837CC7350524n, 0x1877B51E57A764D5n, 0xA2853B80F17F58EEn, 0x993E1DE72D36D310n,
+  0xB3598080CE64A656n, 0x252F59CF0D9F04BBn, 0xD23C8E176D113600n, 0x1BDA0492E7E4586En, 0x21E0BD5026C619BFn, 0x3B097ADAF088F94En,
+  0x8D14DEDB30BE846En, 0xF95CFFA23AF5F6F4n, 0x3871700761B3F743n, 0xCA672B91E9E4FA16n, 0x64C8E531BFF53B55n, 0x241260ED4AD1E87Dn,
+  0x106C09B972D2E822n, 0x7FBA195410E5CA30n, 0x7884D9BC6CB569D8n, 0x0647DFEDCD894A29n, 0x63573FF03E224774n, 0x4FC8E9560F91B123n,
+  0x1DB956E450275779n, 0xB8D91274B9E9D4FBn, 0xA2EBEE47E2FBFCE1n, 0xD9F1F30CCD97FB09n, 0xEFED53D75FD64E6Bn, 0x2E6D02C36017F67Fn,
+  0xA9AA4D20DB084E9Bn, 0xB64BE8D8B25396C1n, 0x70CB6AF7C2D5BCF0n, 0x98F076A4F7A2322En, 0xBF84470805E69B5Fn, 0x94C3251F06F90CF3n,
+  0x3E003E616A6591E9n, 0xB925A6CD0421AFF3n, 0x61BDD1307C66E300n, 0xBF8D5108E27E0D48n, 0x240AB57A8B888B20n, 0xFC87614BAF287E07n,
+  0xEF02CDD06FFDB432n, 0xA1082C0466DF6C0An, 0x8215E577001332C8n, 0xD39BB9C3A48DB6CFn, 0x2738259634305C14n, 0x61CF4F94C97DF93Dn,
+  0x1B6BACA2AE4E125Bn, 0x758F450C88572E0Bn, 0x959F587D507A8359n, 0xB063E962E045F54Dn, 0x60E8ED72C0DFF5D1n, 0x7B64978555326F9Fn,
+  0xFD080D236DA814BAn, 0x8C90FD9B083F4558n, 0x106F72FE81E2C590n, 0x7976033A39F7D952n, 0xA4EC0132764CA04Bn, 0x733EA705FAE4FA77n,
+  0xB4D8F77BC3E56167n, 0x9E21F4F903B33FD9n, 0x9D765E419FB69F6Dn, 0xD30C088BA61EA5EFn, 0x5D94337FBFAF7F5Bn, 0x1A4E4822EB4D7A59n,
+  0x6FFE73E81B637FB3n, 0xDDF957BC36D8B9CAn, 0x64D0E29EEA8838B3n, 0x08DD9BDFD96B9F63n, 0x087E79E5A57D1D13n, 0xE328E230E3E2B3FBn,
+  0x1C2559E30F0946BEn, 0x720BF5F26F4D2EAAn, 0xB0774D261CC609DBn, 0x443F64EC5A371195n, 0x4112CF68649A260En, 0xD813F2FAB7F5C5CAn,
+  0x660D3257380841EEn, 0x59AC2C7873F910A3n, 0xE846963877671A17n, 0x93B633ABFA3469F8n, 0xC0C0F5A60EF4CDCFn, 0xCAF21ECD4377B28Cn,
+  0x57277707199B8175n, 0x506C11B9D90E8B1Dn, 0xD83CC2687A19255Fn, 0x4A29C6465A314CD1n, 0xED2DF21216235097n, 0xB5635C95FF7296E2n,
+  0x22AF003AB672E811n, 0x52E762596BF68235n, 0x9AEBA33AC6ECC6B0n, 0x944F6DE09134DFB6n, 0x6C47BEC883A7DE39n, 0x6AD047C430A12104n,
+  0xA5B1CFDBA0AB4067n, 0x7C45D833AFF07862n, 0x5092EF950A16DA0Bn, 0x9338E69C052B8E7Bn, 0x455A4B4CFE30E3F5n, 0x6B02E63195AD0CF8n,
+  0x6B17B224BAD6BF27n, 0xD1E0CCD25BB9C169n, 0xDE0C89A556B9AE70n, 0x50065E535A213CF6n, 0x9C1169FA2777B874n, 0x78EDEFD694AF1EEDn,
+  0x6DC93D9526A50E68n, 0xEE97F453F06791EDn, 0x32AB0EDB696703D3n, 0x3A6853C7E70757A7n, 0x31865CED6120F37Dn, 0x67FEF95D92607890n,
+  0x1F2B1D1F15F6DC9Cn, 0xB69E38A8965C6B65n, 0xAA9119FF184CCCF4n, 0xF43C732873F24C13n, 0xFB4A3D794A9A80D2n, 0x3550C2321FD6109Cn,
+  0x371F77E76BB8417En, 0x6BFA9AAE5EC05779n, 0xCD04F3FF001A4778n, 0xE3273522064480CAn, 0x9F91508BFFCFC14An, 0x049A7F41061A9E60n,
+  0xFCB6BE43A9F2FE9Bn, 0x08DE8A1C7797DA9Bn, 0x8F9887E6078735A1n, 0xB5B4071DBFC73A66n, 0x230E343DFBA08D33n, 0x43ED7F5A0FAE657Dn,
+  0x3A88A0FBBCB05C63n, 0x21874B8B4D2DBC4Fn, 0x1BDEA12E35F6A8C9n, 0x53C065C6C8E63528n, 0xE34A1D250E7A8D6Bn, 0xD6B04D3B7651DD7En,
+  0x5E90277E7CB39E2Dn, 0x2C046F22062DC67Dn, 0xB10BB459132D0A26n, 0x3FA9DDFB67E2F199n, 0x0E09B88E1914F7AFn, 0x10E8B35AF3EEAB37n,
+  0x9EEDECA8E272B933n, 0xD4C718BC4AE8AE5Fn, 0x81536D601170FC20n, 0x91B534F885818A06n, 0xEC8177F83F900978n, 0x190E714FADA5156En,
+  0xB592BF39B0364963n, 0x89C350C893AE7DC1n, 0xAC042E70F8B383F2n, 0xB49B52E587A1EE60n, 0xFB152FE3FF26DA89n, 0x3E666E6F69AE2C15n,
+  0x3B544EBE544C19F9n, 0xE805A1E290CF2456n, 0x24B33C9D7ED25117n, 0xE74733427B72F0C1n, 0x0A804D18B7097475n, 0x57E3306D881EDB4Fn,
+  0x4AE7D6A36EB5DBCBn, 0x2D8D5432157064C8n, 0xD1E649DE1E7F268Bn, 0x8A328A1CEDFE552Cn, 0x07A3AEC79624C7DAn, 0x84547DDC3E203C94n,
+  0x990A98FD5071D263n, 0x1A4FF12616EEFC89n, 0xF6F7FD1431714200n, 0x30C05B1BA332F41Cn, 0x8D2636B81555A786n, 0x46C9FEB55D120902n,
+  0xCCEC0A73B49C9921n, 0x4E9D2827355FC492n, 0x19EBB029435DCB0Fn, 0x4659D2B743848A2Cn, 0x963EF2C96B33BE31n, 0x74F85198B05A2E7Dn,
+  0x5A0F544DD2B1FB18n, 0x03727073C2E134B1n, 0xC7F6AA2DE59AEA61n, 0x352787BAA0D7C22Fn, 0x9853EAB63B5E0B35n, 0xABBDCDD7ED5C0860n,
+  0xCF05DAF5AC8D77B0n, 0x49CAD48CEBF4A71En, 0x7A4C10EC2158C4A6n, 0xD9E92AA246BF719En, 0x13AE978D09FE5557n, 0x730499AF921549FFn,
+  0x4E4B705B92903BA4n, 0xFF577222C14F0A3An, 0x55B6344CF97AAFAEn, 0xB862225B055B6960n, 0xCAC09AFBDDD2CDB4n, 0xDAF8E9829FE96B5Fn,
+  0xB5FDFC5D3132C498n, 0x310CB380DB6F7503n, 0xE87FBB46217A360En, 0x2102AE466EBB1148n, 0xF8549E1A3AA5E00Dn, 0x07A69AFDCC42261An,
+  0xC4C118BFE78FEAAEn, 0xF9F4892ED96BD438n, 0x1AF3DBE25D8F45DAn, 0xF5B4B0B0D2DEEEB4n, 0x962ACEEFA82E1C84n, 0x046E3ECAAF453CE9n,
+  0xF05D129681949A4Cn, 0x964781CE734B3C84n, 0x9C2ED44081CE5FBDn, 0x522E23F3925E319En, 0x177E00F9FC32F791n, 0x2BC60A63A6F3B3F2n,
+  0x222BBFAE61725606n, 0x486289DDCC3D6780n, 0x7DC7785B8EFDFC80n, 0x8AF38731C02BA980n, 0x1FAB64EA29A2DDF7n, 0xE4D9429322CD065An,
+  0x9DA058C67844F20Cn, 0x24C0E332B70019B0n, 0x233003B5A6CFE6ADn, 0xD586BD01C5C217F6n, 0x5E5637885F29BC2Bn, 0x7EBA726D8C94094Bn,
+  0x0A56A5F0BFE39272n, 0xD79476A84EE20D06n, 0x9E4C1269BAA4BF37n, 0x17EFEE45B0DEE640n, 0x1D95B0A5FCF90BC6n, 0x93CBE0B699C2585Dn,
+  0x65FA4F227A2B6D79n, 0xD5F9E858292504D5n, 0xC2B5A03F71471A6Fn, 0x59300222B4561E00n, 0xCE2F8642CA0712DCn, 0x7CA9723FBB2E8988n,
+  0x2785338347F2BA08n, 0xC61BB3A141E50E8Cn, 0x150F361DAB9DEC26n, 0x9F6A419D382595F4n, 0x64A53DC924FE7AC9n, 0x142DE49FFF7A7C3Dn,
+  0x0C335248857FA9E7n, 0x0A9C32D5EAE45305n, 0xE6C42178C4BBB92En, 0x71F1CE2490D20B07n, 0xF1BCC3D275AFE51An, 0xE728E8C83C334074n,
+  0x96FBF83A12884624n, 0x81A1549FD6573DA5n, 0x5FA7867CAF35E149n, 0x56986E2EF3ED091Bn, 0x917F1DD5F8886C61n, 0xD20D8C88C8FFE65Fn,
+  0x31D71DCE64B2C310n, 0xF165B587DF898190n, 0xA57E6339DD2CF3A0n, 0x1EF6E6DBB1961EC9n, 0x70CC73D90BC26E24n, 0xE21A6B35DF0C3AD7n,
+  0x003A93D8B2806962n, 0x1C99DED33CB890A1n, 0xCF3145DE0ADD4289n, 0xD0E4427A5514FB72n, 0x77C621CC9FB3A483n, 0x67A34DAC4356550Bn,
+  0xF8D626AAAF278509n
+];
+const EMBEDDED_ECO = {"rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq -":["A00","Amar Opening"],"r1bqkb1r/ppp2ppp/2np1n2/4p3/2P5/1PN1P3/P2P1PPP/R1BQKBNR w KQkq -":["A00","Amsterdam Attack"],"rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq -":["A00","Anderssen's Opening"],"rnbqkbnr/1ppppppp/8/p7/1P6/P7/2PPPPPP/RNBQKBNR b KQkq b3":["A00","Anderssen's Opening: Polish Gambit"],"rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq -":["A00","Barnes Opening"],"rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPPKPP/RNBQ1BNR b kq -":["A00","Barnes Opening: Hammerschlag"],"rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBQKBNR b KQkq -":["A00","Clemenz Opening"],"rnbqkbnr/ppppppp1/8/7p/6P1/7P/PPPPPP2/RNBQKBNR b KQkq g3":["A00","Clemenz Opening: Spike Lee Gambit"],"rnbqkbnr/pppp1ppp/8/4p3/8/P6P/1PPPPPP1/RNBQKBNR b KQkq -":["A00","Global Opening"],"rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBQKBNR b KQkq g3":["A00","Grob Opening"],"rnbqkbnr/ppppp1pp/8/5p2/6P1/8/PPPPPP1P/RNBQKBNR w KQkq f6":["A00","Grob Opening: Alessi Gambit"],"rnbqkbnr/pppppp1p/8/6p1/6P1/8/PPPPPP1P/RNBQKBNR w KQkq g6":["A00","Grob Opening: Double Grob"],"rnbqkbnr/pppppp1p/8/6p1/5PP1/8/PPPPP2P/RNBQKBNR b KQkq f3":["A00","Grob Opening: Double Grob, Coca-Cola Gambit"],"rnbqkbnr/ppp1pppp/8/3p4/6P1/8/PPPPPPBP/RNBQK1NR b KQkq -":["A00","Grob Opening: Grob Gambit"],"rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR b KQkq -":["A00","Hungarian Opening"],"rnbqkbnr/ppppp1pp/8/5p2/8/6P1/PPPPPP1P/RNBQKBNR w KQkq f6":["A00","Hungarian Opening: Dutch Defense"],"rnbqkb1r/pppppppp/5n2/8/8/6P1/PPPPPP1P/RNBQKBNR w KQkq -":["A00","Hungarian Opening: Indian Defense"],"rnbqkbnr/pppppp1p/8/6p1/8/6P1/PPPPPP1P/RNBQKBNR w KQkq g6":["A00","Hungarian Opening: Myers Defense"],"rnbqkbnr/pppp1ppp/8/4p3/8/5NP1/PPPPPP1P/RNBQKB1R b KQkq -":["A00","Hungarian Opening: Reversed Alekhine"],"rnbqkbnr/pp1ppppp/8/2p5/8/6P1/PPPPPP1P/RNBQKBNR w KQkq c6":["A00","Hungarian Opening: Sicilian Invitation"],"rnbqkbnr/pppppp1p/6p1/8/8/6P1/PPPPPP1P/RNBQKBNR w KQkq -":["A00","Hungarian Opening: Symmetrical Variation"],"rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq h3":["A00","Kádas Opening"],"rnbqkbnr/ppp1pppp/8/3p4/7P/7R/PPPPPPP1/RNBQKBN1 b Qkq -":["A00","Kádas Opening: Beginner's Trap"],"rnbqkbnr/1ppppppp/8/p7/7P/8/PPPPPPP1/RNBQKBNR w KQkq a6":["A00","Kádas Opening: Koola-Koola Variation"],"rnbqkbnr/pp1ppppp/8/2p5/1P5P/8/P1PPPPP1/RNBQKBNR b KQkq b3":["A00","Kádas Opening: Kádas Gambit"],"rnbqkbnr/pppppp1p/8/6p1/7P/8/PPPPPPP1/RNBQKBNR w KQkq g6":["A00","Kádas Opening: Schneider Gambit"],"rnbqkbnr/ppppppp1/8/7p/8/6P1/PPPPPP1P/RNBQKBNR w KQkq h6":["A00","Lasker Simul Special"],"rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq -":["A00","Mieses Opening"],"rnbqkbnr/pppppp1p/6p1/8/6P1/3P4/PPP1PP1P/RNBQKBNR b KQkq g3":["A00","Mieses Opening: Myers Spike Attack"],"rnbqkbnr/pppp1ppp/8/4p3/8/3P4/PPP1PPPP/RNBQKBNR w KQkq e6":["A00","Mieses Opening: Reversed Rat"],"rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBQKBNR b KQkq b3":["A00","Polish Opening"],"rnbqkbnr/ppp1pppp/8/3p4/1P6/8/P1PPPPPP/RNBQKBNR w KQkq d6":["A00","Polish Opening, with d5"],"rnbqkb1r/ppp1pppp/5n2/3p4/1P6/5N2/PBPPPPPP/RN1QKB1R b KQkq -":["A00","Polish Opening, with d5"],"rnbqkbnr/pp1ppppp/8/2p5/1P6/8/P1PPPPPP/RNBQKBNR w KQkq c6":["A00","Polish Opening: Birmingham Gambit"],"rnbqkbnr/pppp1ppp/8/4p3/1P6/P7/2PPPPPP/RNBQKBNR b KQkq -":["A00","Polish Opening: Bugayev Attack"],"rnbqkbnr/ppppp1pp/8/5p2/1P6/8/P1PPPPPP/RNBQKBNR w KQkq f6":["A00","Polish Opening: Dutch Defense"],"r1bqkbnr/pppppppp/2n5/8/1P6/8/P1PPPPPP/RNBQKBNR w KQkq -":["A00","Polish Opening: Grigorian Variation"],"rnbqkb1r/pppppppp/7n/8/1P6/8/P1PPPPPP/RNBQKBNR w KQkq -":["A00","Polish Opening: Karniewski Variation"],"rnbqkbnr/pp1ppppp/2p5/8/1P6/8/P1PPPPPP/RNBQKBNR w KQkq -":["A00","Polish Opening: Outflank Variation"],"rnbqkbnr/p1pppppp/8/1p6/1P6/8/P1PPPPPP/RNBQKBNR w KQkq b6":["A00","Polish Opening: Symmetrical Variation"],"rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq -":["A00","Saragossa Opening"],"rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq -":["A00","Sodium Attack"],"rnbqkbnr/pppppp1p/6p1/8/6P1/N7/PPPPPP1P/R1BQKBNR b KQkq g3":["A00","Sodium Attack: Chenoboskion Variation"],"rnbqkbnr/pppp1ppp/8/4p3/8/3P4/PPPNPPPP/R1BQKBNR b KQkq -":["A00","Valencia Opening"],"rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq -":["A00","Van Geet Opening"],"rnbqkbnr/pppp1ppp/8/4p3/8/P1N5/1PPPPPPP/R1BQKBNR b KQkq -":["A00","Van Geet Opening: Battambang Variation"],"rnbqkbnr/pp1ppppp/8/2p5/1P6/2N5/P1PPPPPP/R1BQKBNR b KQkq b3":["A00","Van Geet Opening: Düsseldorf Gambit"],"rnbqkbnr/p1pppppp/8/1p6/8/2N5/PPPPPPPP/R1BQKBNR w KQkq b6":["A00","Van Geet Opening: Laroche Gambit"],"rnbqkbnr/pppppp1p/6p1/8/7P/2N5/PPPPPPP1/R1BQKBNR b KQkq h3":["A00","Van Geet Opening: Myers Attack"],"rnbqkbnr/pppp1ppp/8/4p3/8/2N5/PPPPPPPP/R1BQKBNR w KQkq e6":["A00","Van Geet Opening: Reversed Nimzowitsch"],"rnbqkbnr/pp1ppppp/8/2p5/8/2N5/PPPPPPPP/1RBQKBNR b Kkq -":["A00","Van Geet Opening: Twyble Attack"],"rnbqkb1r/pppppppp/5n2/8/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq g3":["A00","Van Geet Opening: Tübingen Gambit"],"rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq -":["A00","Van't Kruijs Opening"],"rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq a3":["A00","Ware Opening"],"rnbqkbnr/pppp1ppp/8/4p3/P6P/8/1PPPPPP1/RNBQKBNR b KQkq h3":["A00","Ware Opening: Crab Variation"],"rnbqkbnr/pppp1ppp/8/4p3/P7/R7/1PPPPPPP/1NBQKBNR b Kkq -":["A00","Ware Opening: Meadow Hay Trap"],"rnbqkbnr/1ppppppp/8/p7/P7/8/1PPPPPPP/RNBQKBNR w KQkq a6":["A00","Ware Opening: Symmetric Variation"],"rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq -":["A01","Nimzo-Larsen Attack"],"rnbqkbnr/ppp1pppp/8/3p4/8/1P6/P1PPPPPP/RNBQKBNR w KQkq d6":["A01","Nimzo-Larsen Attack: Classical Variation"],"rnbqkbnr/ppppp1pp/8/5p2/8/1P6/P1PPPPPP/RNBQKBNR w KQkq f6":["A01","Nimzo-Larsen Attack: Dutch Variation"],"rnbqkbnr/pp1ppppp/8/2p5/8/1P6/P1PPPPPP/RNBQKBNR w KQkq c6":["A01","Nimzo-Larsen Attack: English Variation"],"rnbqkbnr/ppp1pppp/8/3p4/8/BP6/P1PPPPPP/RN1QKBNR b KQkq -":["A01","Nimzo-Larsen Attack: Graz Attack"],"rnbqkb1r/pppppppp/5n2/8/8/1P6/P1PPPPPP/RNBQKBNR w KQkq -":["A01","Nimzo-Larsen Attack: Indian Variation"],"rnbqkbnr/pppp1ppp/8/4p3/8/1P6/P1PPPPPP/RNBQKBNR w KQkq e6":["A01","Nimzo-Larsen Attack: Modern Variation"],"rnbqkbnr/p1pppppp/8/1p6/8/1P6/P1PPPPPP/RNBQKBNR w KQkq b6":["A01","Nimzo-Larsen Attack: Polish Variation"],"rnbqkbnr/p1pppppp/1p6/8/8/1P6/P1PPPPPP/RNBQKBNR w KQkq -":["A01","Nimzo-Larsen Attack: Symmetrical Variation"],"rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBQKBNR b KQkq f3":["A02","Bird Opening"],"rnbqkbnr/pppp1ppp/8/4p3/5P2/8/PPPPP1PP/RNBQKBNR w KQkq e6":["A02","Bird Opening: From's Gambit"],"rnbqkbnr/pppp1ppp/8/4p3/5P2/2N5/PPPPP1PP/R1BQKBNR b KQkq -":["A02","Bird Opening: From's Gambit, Bahr Gambit"],"rnbqkbnr/pppppp1p/8/6p1/5P2/8/PPPPP1PP/RNBQKBNR w KQkq g6":["A02","Bird Opening: Hobbs Gambit"],"rnbqkb1r/pppppppp/7n/8/5P2/8/PPPPP1PP/RNBQKBNR w KQkq -":["A02","Bird Opening: Horsefly Defense"],"rnbqkb1r/pppppppp/5n2/8/2P2P2/8/PP1PP1PP/RNBQKBNR b KQkq c3":["A02","Bird Opening: Mujannah"],"rnbqkbnr/p1pppppp/8/1p6/5P2/8/PPPPP1PP/RNBQKBNR w KQkq b6":["A02","Bird Opening: Myers Defense"],"rnbqkbnr/ppppp1pp/8/5p2/4PP2/8/PPPP2PP/RNBQKBNR b KQkq e3":["A02","Bird Opening: Wagner-Zwitersch Gambit"],"rnbqkbnr/ppp1pppp/8/3p4/5P2/8/PPPPP1PP/RNBQKBNR w KQkq d6":["A03","Bird Opening: Dutch Variation"],"rnbqkbnr/ppp1pppp/8/3p4/5PP1/8/PPPPP2P/RNBQKBNR b KQkq g3":["A03","Bird Opening: Dutch Variation, Dudweiler Gambit"],"rnbqkbnr/ppp1pppp/8/3p4/2P2P2/8/PP1PP1PP/RNBQKBNR b KQkq c3":["A03","Bird Opening: Sturm Gambit"],"rnbqkbnr/ppp1pppp/8/3p4/4PP2/8/PPPP2PP/RNBQKBNR b KQkq e3":["A03","Bird Opening: Williams Gambit"],"rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq -":["A04","Zukertort Opening"],"rnbqkbnr/ppppp1pp/5p2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Arctic Defense"],"rnbqkbnr/ppppppp1/7p/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Basman Defense"],"r1bqkbnr/pppppppp/2n5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Black Mustang Defense"],"rnbqkbnr/ppppp1pp/8/5p2/8/5N2/PPPPPPPP/RNBQKB1R w KQkq f6":["A04","Zukertort Opening: Dutch Variation"],"rnbqkbnr/pppppp1p/8/6p1/8/5N2/PPPPPPPP/RNBQKB1R w KQkq g6":["A04","Zukertort Opening: Herrstrom Gambit"],"rnbqkbnr/pppppp1p/6p1/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Kingside Fianchetto"],"rnbqkbnr/ppppp1pp/8/5p2/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq e3":["A04","Zukertort Opening: Lisitsyn Gambit"],"rnbqkbnr/ppp1pppp/3p4/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Pirc Invitation"],"rnbqkbnr/p1pppppp/8/1p6/8/5N2/PPPPPPPP/RNBQKB1R w KQkq b6":["A04","Zukertort Opening: Polish Defense"],"rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Queen's Gambit Invitation"],"rnbqkbnr/p1pppppp/1p6/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Queenside Fianchetto Variation"],"rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq e6":["A04","Zukertort Opening: Ross Gambit"],"rnbqkbnr/pp1ppppp/8/2p5/8/5N2/PPPPPPPP/RNBQKB1R w KQkq c6":["A04","Zukertort Opening: Sicilian Invitation"],"rnbqkbnr/pp1ppppp/2p5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: Slav Invitation"],"rnbqkbnr/1ppppppp/p7/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A04","Zukertort Opening: St. George Defense"],"rnbqkbnr/1ppppppp/8/p7/8/5N2/PPPPPPPP/RNBQKB1R w KQkq a6":["A04","Zukertort Opening: Ware Defense"],"rnbqkb1r/ppp1pppp/5n2/3p4/8/5NP1/PPPPPP1P/RNBQKB1R w KQkq d6":["A05","King's Indian Attack"],"rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq -":["A05","Zukertort Opening"],"r1bqkb1r/pppppppp/2n2n2/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq -":["A05","Zukertort Opening"],"rnbqkb1r/pppppppp/5n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq e3":["A05","Zukertort Opening: Lemberger Gambit"],"rnbqkb1r/pppppppp/5n2/8/8/1P3N2/P1PPPPPP/RNBQKB1R b KQkq -":["A05","Zukertort Opening: Nimzo-Larsen Variation"],"rnbqkb1r/pppppppp/5n2/8/8/4PN2/PPPP1PPP/RNBQKB1R b KQkq -":["A05","Zukertort Opening: Quiet System"],"rnbqkbnr/ppp1pppp/8/3p4/8/1P3N2/P1PPPPPP/RNBQKB1R b KQkq -":["A06","Nimzo-Larsen Attack: Classical Variation"],"rnbqkbnr/ppp1pppp/8/3p4/8/5N2/PPPPPPPP/RNBQKB1R w KQkq d6":["A06","Zukertort Opening"],"rnbqkbnr/ppp1pppp/8/3p4/8/5N2/PPPPPPPP/RNBQKBR1 b Qkq -":["A06","Zukertort Opening: Ampel Variation"],"rnbqkbnr/ppp1pppp/8/3p4/8/3P1N2/PPP1PPPP/RNBQKB1R b KQkq -":["A06","Zukertort Opening: Old Indian Attack"],"rnbqkbnr/ppp1pppp/8/3p4/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq -":["A06","Zukertort Opening: Reversed Mexican Defense"],"rnbqkbnr/ppp1pppp/8/3p4/1P6/5N2/P1PPPPPP/RNBQKB1R b KQkq -":["A06","Zukertort Opening: Santasiere's Folly"],"rnbqkbnr/ppp1pppp/8/3p4/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["A06","Zukertort Opening: Tennison Gambit"],"rnbqkbnr/ppp1pppp/8/3p4/P7/5N2/1PPPPPPP/RNBQKB1R b KQkq a3":["A06","Zukertort Opening: The Potato"],"rnbqkbnr/ppp1pppp/8/3p4/8/5NP1/PPPPPP1P/RNBQKB1R b KQkq -":["A07","King's Indian Attack"],"rn1qkb1r/pp2pppp/2p2n2/3p1b2/8/5NP1/PPPPPPBP/RNBQ1RK1 w kq -":["A07","King's Indian Attack, with Bf5"],"rnbqkb1r/ppp2ppp/4pn2/3p4/8/5NP1/PPPPPPBP/RNBQK2R w KQkq -":["A07","King's Indian Attack, with e6"],"rnbqk2r/ppp1bppp/4pn2/3p4/8/5NP1/PPPPPPBP/RNBQ1RK1 w kq -":["A07","King's Indian Attack, with e6"],"rnbqkbnr/ppp1pppp/8/3p4/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq c3":["A09","Réti Opening"],"rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq c3":["A10","English Opening"],"rnbqkb1r/pppppppp/5n2/8/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq e3":["A10","English Opening: Achilles-Omega Gambit"],"rnbqkbnr/ppppp1pp/8/5p2/2P5/8/PP1PPPPP/RNBQKBNR w KQkq f6":["A10","English Opening: Anglo-Dutch Defense"],"rnbqkbnr/ppppp1pp/8/5p2/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq e3":["A10","English Opening: Anglo-Dutch Defense, Hickmann Gambit"],"r1bqkbnr/pppppppp/2n5/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -":["A10","English Opening: Anglo-Lithuanian Variation"],"rnbqkbnr/ppp1pppp/8/3p4/2P5/8/PP1PPPPP/RNBQKBNR w KQkq d6":["A10","English Opening: Anglo-Scandinavian Defense"],"rnbqkbnr/pppppp1p/6p1/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -":["A10","English Opening: Great Snake Variation"],"rnbqkbnr/p1pppppp/8/1p6/2P5/8/PP1PPPPP/RNBQKBNR w KQkq b6":["A10","English Opening: Jaenisch Gambit"],"rnbqkbnr/pppppp1p/8/6p1/2P5/8/PP1PPPPP/RNBQKBNR w KQkq g6":["A10","English Opening: Myers Defense"],"rnbqkbnr/ppppp1pp/8/5p2/2P3P1/8/PP1PPP1P/RNBQKBNR b KQkq g3":["A10","English Opening: Wade Gambit"],"rnbqkbnr/pp1ppppp/2p5/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -":["A11","English Opening: Caro-Kann Defensive System"],"rnbqkbnr/pppp1ppp/4p3/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -":["A13","English Opening: Agincourt Defense"],"rnbqkbnr/pppp1ppp/4p3/8/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -":["A13","English Opening: Agincourt Defense"],"rnbqkbnr/ppp2ppp/4p3/3p4/2P5/5N2/PP1PPPPP/RNBQKB1R w KQkq d6":["A13","English Opening: Agincourt Defense"],"rnbq1rk1/ppp1bppp/4pn2/3p4/2P5/1P2PN2/PB1P1PPP/RN1QKB1R w KQ -":["A13","English Opening: Agincourt Defense"],"rnbq1rk1/ppp1bppp/4pn2/3p4/2PP4/1P2PN2/PB3PPP/RN1QKB1R b KQ d3":["A13","English Opening: Agincourt Defense"],"rnbqkb1r/pppppppp/5n2/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq -":["A15","English Opening: Anglo-Indian Defense"],"rnbqkb1r/pppppppp/5n2/8/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -":["A15","English Opening: Anglo-Indian Defense, King's Knight Variation"],"rnbqkb1r/pppppppp/5n2/8/1PP5/8/P2PPPPP/RNBQKBNR b KQkq b3":["A15","English Orangutan"],"rnbqkb1r/pppppp1p/5np1/8/1PP5/5N2/P2PPPPP/RNBQKB1R b KQkq b3":["A15","English Orangutan"],"rnbqkb1r/pppppppp/5n2/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq -":["A16","English Opening: Anglo-Indian Defense, Queen's Knight Variation"],"rnbqkbnr/pppp1ppp/8/4p3/2P5/8/PP1PPPPP/RNBQKBNR w KQkq e6":["A20","English Opening: King's English Variation"],"rnbqkbnr/pppp1ppp/8/4p3/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -":["A20","English Opening: King's English Variation, Nimzowitsch Variation"],"rnbqkbnr/pppp1ppp/8/4p3/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq -":["A21","English Opening: King's English Variation, Reversed Sicilian"],"rnbqkbnr/pp1ppppp/8/2p5/2P5/8/PP1PPPPP/RNBQKBNR w KQkq c6":["A30","English Opening: Symmetrical Variation"],"rnbqkbnr/pp1ppppp/8/2p5/2P5/5N2/PP1PPPPP/RNBQKB1R b KQkq -":["A30","English Opening: Symmetrical Variation"],"rnbqkbnr/pp1ppppp/8/2p5/1PP5/8/P2PPPPP/RNBQKBNR b KQkq b3":["A30","English Opening: Wing Gambit"],"rnbqkbnr/pp1ppppp/8/2p5/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq -":["A34","English Opening: Symmetrical Variation, Normal Variation"],"r1bqkbnr/pppppppp/n7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","Australian Defense"],"rnbqkbnr/pppppp1p/8/6p1/3P4/8/PPP1PPPP/RNBQKBNR w KQkq g6":["A40","Borg Defense: Borg Gambit"],"rnbqkbnr/p1pppppp/1p6/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","English Defense"],"rnbqkbnr/p1pp1ppp/1p2p3/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A40","English Defense"],"rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq e6":["A40","Englund Gambit"],"rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR b KQkq -":["A40","Englund Gambit Declined"],"rnbqkbnr/pppp1ppp/8/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq -":["A40","Englund Gambit Declined: Reversed Alekhine"],"rnbqkbnr/pppp1ppp/8/4p3/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq -":["A40","Englund Gambit Declined: Reversed French"],"rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","Horwitz Defense"],"rnbqk1nr/pppp1ppp/4p3/8/1bPP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A40","Kangaroo Defense"],"r1bqkbnr/pppppppp/2n5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","Mikenas Defense"],"rnbqkbnr/pppppppp/8/3P4/8/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","Montevideo Defense"],"rnbqkbnr/p1pppppp/8/1p6/3P4/8/PPP1PPPP/RNBQKBNR w KQkq b6":["A40","Polish Defense"],"rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3":["A40","Queen's Pawn Game"],"rnbqkbnr/pppppp1p/6p1/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A40","Queen's Pawn Game: Modern Defense"],"rnbqkbnr/pppppppp/8/3PP3/8/8/PPP2PPP/RNBQKBNR w KQkq -":["A40","Zaire Defense"],"rnbqk1nr/ppp1ppbp/3p2p1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq -":["A41","Modern Defense"],"rnbqkbnr/ppp1pppp/3p4/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3":["A41","Old Indian Defense"],"rnbqkbnr/ppp1pppp/3p4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A41","Queen's Pawn Game"],"rn1qkbnr/ppp1pppp/3p4/8/3P2b1/5N2/PPP1PPPP/RNBQKB1R w KQkq -":["A41","Wade Defense"],"rnbqkbnr/pp1ppppp/8/2P5/8/8/PPP1PPPP/RNBQKBNR b KQkq -":["A43","Benoni Defense: Benoni Gambit Accepted"],"rnbqkbnr/pp1ppppp/8/2p5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq c6":["A43","Benoni Defense: Old Benoni"],"rnbqkbnr/pp1ppppp/8/2pP4/8/8/PPP1PPPP/RNBQKBNR b KQkq -":["A43","Benoni Defense: Old Benoni"],"rnbqkbnr/pp1ppppp/8/2p5/1P1P4/8/P1P1PPPP/RNBQKBNR b KQkq b3":["A43","Benoni Defense: Zilbermints-Benoni Gambit"],"rnbqkb1r/pppppppp/5n2/8/3P4/1P6/P1P1PPPP/RNBQKBNR b KQkq -":["A45","Basque Opening"],"rnbqkb1r/pppppppp/5n2/8/3P1P2/8/PPP1P1PP/RNBQKBNR b KQkq f3":["A45","Canard Opening"],"rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":["A45","Indian Defense"],"rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -":["A45","Indian Defense: Accelerated London System"],"rnbqkb1r/pppppppp/5n2/8/3P2P1/8/PPP1PP1P/RNBQKBNR b KQkq g3":["A45","Indian Defense: Gibbins-Weidenhagen Gambit"],"rnbqkb1r/pppppppp/5n2/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3":["A45","Indian Defense: Omega Gambit"],"rnbqkb1r/pppppppp/5n2/3P4/8/8/PPP1PPPP/RNBQKBNR b KQkq -":["A45","Indian Defense: Pawn Push Variation"],"rnbqkb1r/pppppppp/5n2/8/3P4/6P1/PPP1PP1P/RNBQKBNR b KQkq -":["A45","Indian Defense: Tartakower Attack"],"rnbqkb1r/pppppppp/5n2/8/3P4/5P2/PPP1P1PP/RNBQKBNR b KQkq -":["A45","Paleface Attack"],"rnbqkb1r/pppppppp/5n2/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq -":["A45","Trompowsky Attack"],"rnbqkb1r/pppppppp/8/8/3Pn3/5N2/PPP1PPPP/RNBQKB1R w KQkq -":["A46","Döry Defense"],"rnbqkb1r/pppppppp/5n2/8/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq -":["A46","Indian Defense: Knights Variation"],"rnbqkb1r/pppp1ppp/4pn2/8/3P4/4PN2/PPP2PPP/RNBQKB1R b KQkq -":["A46","Yusupov-Rubinstein System"],"rn1qkb1r/pb1ppppp/1p3n2/2p5/3P4/5NP1/PPP1PPBP/RNBQK2R w KQkq c6":["A47","Marienbad System"],"rnbqkb1r/p1pppppp/1p3n2/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq -":["A47","Pseudo Queen's Indian Defense"],"rnbqkb1r/pppppp1p/5np1/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq -":["A48","East Indian Defense"],"rnbqkb1r/pppppp1p/5np1/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq -":["A48","London System"],"rnbqk2r/ppppppbp/5np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq -":["A48","London System"],"rnbqk2r/ppp1ppbp/3p1np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -":["A48","London System"],"rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3":["A50","Indian Defense: Normal Variation"],"r1bqkb1r/pppppppp/2n2n2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A50","Mexican Defense"],"rnbqkb1r/p1pppppp/1p3n2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A50","Queen's Indian Accelerated"],"rnbqkb1r/pp1ppppp/2p2n2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A50","Slav Indian"],"rnbqkb1r/ppp1pppp/3p1n2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["A53","Old Indian Defense"],"rnbqkb1r/pp1ppppp/5n2/2p5/2PP4/8/PP2PPPP/RNBQKBNR w KQkq c6":["A56","Benoni Defense"],"rnbqkb1r/pp1ppppp/8/2pP4/2P1n3/8/PP2PPPP/RNBQKBNR w KQkq -":["A56","Vulture Defense"],"rnbqkb1r/p2ppppp/5n2/1ppP4/2P5/8/PP2PPPP/RNBQKBNR w KQkq b6":["A57","Benko Gambit"],"rnbqkb1r/3ppppp/p4n2/1PpP4/8/8/PP2PPPP/RNBQKBNR w KQkq -":["A57","Benko Gambit Accepted"],"rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq f6":["A80","Dutch Defense"],"rnbqkbnr/ppppp1pp/8/5p2/3P4/3Q4/PPP1PPPP/RNB1KBNR b KQkq -":["A80","Dutch Defense: Alapin Variation"],"rnbqkbnr/ppppp1pp/8/5pB1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq -":["A80","Dutch Defense: Hopton Attack"],"rnbqkbnr/ppppp1pp/8/5p2/3P4/7P/PPP1PPP1/RNBQKBNR b KQkq -":["A80","Dutch Defense: Korchnoi Attack"],"rnbqkbnr/ppppp1pp/8/5p2/3P2P1/8/PPP1PP1P/RNBQKBNR b KQkq g3":["A80","Dutch Defense: Krejcik Gambit"],"rnbqkbnr/ppppp1pp/8/5p2/3P4/2N5/PPP1PPPP/R1BQKBNR b KQkq -":["A80","Dutch Defense: Raphael Variation"],"rnbqkbnr/ppppp1pp/8/5p2/3P4/6P1/PPP1PP1P/RNBQKBNR b KQkq -":["A81","Dutch Defense: Fianchetto Attack"],"rnbqkbnr/ppppp1pp/8/5p2/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3":["A82","Dutch Defense: Staunton Gambit"],"rnbqkbnr/ppppp1pp/8/5p2/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3":["A84","Dutch Defense"],"rnbqkbnr/ppppp1pp/5p2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Barnes Defense"],"rnbqkbnr/pppppp1p/8/6p1/4P3/8/PPPP1PPP/RNBQKBNR w KQkq g6":["B00","Borg Defense"],"rnbqkbnr/ppppppp1/7p/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Carr Defense"],"rnbqkbnr/ppppp1pp/8/5p2/4P3/8/PPPP1PPP/RNBQKBNR w KQkq f6":["B00","Duras Gambit"],"rnbq1bnr/pppppkpp/5p2/8/3PP3/8/PPP2PPP/RNBQKBNR w KQ -":["B00","Fried Fox Defense"],"rnbqkbnr/ppppppp1/8/7p/4P3/8/PPPP1PPP/RNBQKBNR w KQkq h6":["B00","Goldsmith Defense"],"rnbqkb1r/pppppppp/7n/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Hippopotamus Defense"],"rnbqkb1r/ppppp2p/5ppn/8/2PPP3/8/PP3PPP/RNBQKBNR w KQkq -":["B00","Hippopotamus Defense"],"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3":["B00","King's Pawn Game"],"r1bqkbnr/pppppppp/n7/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Lemming Defense"],"r1bqkbnr/pppppppp/2n5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Nimzowitsch Defense"],"r1bqkbnr/pppppppp/2n5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["B00","Nimzowitsch Defense"],"r1bqkbnr/pppppppp/2n5/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["B00","Nimzowitsch Defense: Declined Variation"],"r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -":["B00","Nimzowitsch Defense: French Connection"],"r1bqkbnr/pppppppp/2n5/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["B00","Nimzowitsch Defense: Pseudo-Spanish Variation"],"r1bqkbnr/pppppppp/2n5/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq b3":["B00","Nimzowitsch Defense: Wheeler Gambit"],"rnbqkbnr/p1pppppp/1p6/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Owen Defense"],"rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","Pirc Defense"],"rnbqkbnr/ppp1pppp/3p4/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["B00","Pirc Defense"],"rnbqkb1r/ppp1pppp/3p1n2/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq -":["B00","Pirc Defense"],"rnbqkbnr/ppp1pppp/3p4/8/4PP2/8/PPPP2PP/RNBQKBNR b KQkq f3":["B00","Rat Defense: Harmonist"],"rnbqkbnr/ppp1pppp/3p4/8/4P2P/8/PPPP1PP1/RNBQKBNR b KQkq h3":["B00","Rat Defense: Petruccioli Attack"],"rnbqkbnr/ppp1pppp/3p4/8/4P1P1/8/PPPP1P1P/RNBQKBNR b KQkq g3":["B00","Rat Defense: Spike Attack"],"rnbqkbnr/1ppppppp/p7/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B00","St. George Defense"],"rnbqkbnr/1ppppppp/8/p7/4P3/8/PPPP1PPP/RNBQKBNR w KQkq a6":["B00","Ware Defense"],"rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6":["B01","Scandinavian Defense"],"rnbqkbnr/ppp1pppp/8/3p4/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq -":["B01","Scandinavian Defense"],"rnbqkbnr/ppp1pppp/8/3p4/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq b3":["B01","Scandinavian Defense: Zilbermints Gambit"],"rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B02","Alekhine Defense"],"rnbqkb1r/pppppppp/5n2/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["B02","Alekhine Defense: Krejcik Variation"],"rnbqkb1r/pppppppp/5n2/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq -":["B02","Alekhine Defense: Maróczy Variation"],"rnbqkb1r/pppppppp/8/3nP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq d3":["B03","Alekhine Defense"],"rnbqkb1r/ppp1pppp/3p4/3nP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq -":["B03","Alekhine Defense"],"rnbqkb1r/ppp1pppp/3p4/3nP3/2PP4/8/PP3PPP/RNBQKBNR b KQkq c3":["B03","Alekhine Defense"],"rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B06","Modern Defense"],"rnbqk1nr/ppppppbp/6p1/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq -":["B06","Modern Defense"],"rnbqkb1r/pp2pppp/2pp1n2/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["B07","Czech Defense"],"r1bqkb1r/pppnpppp/3p1n2/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["B07","Lion Defense"],"rnbqkb1r/ppp1pp1p/3p1np1/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["B07","Pirc Defense"],"rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["B10","Caro-Kann Defense"],"rnbqkbnr/pp1ppppp/2p5/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":["B10","Caro-Kann Defense"],"rnbqkbnr/pp2pppp/2p5/3p4/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq d6":["B10","Caro-Kann Defense"],"rnbqkbnr/pp1ppppp/2p5/8/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq c3":["B10","Caro-Kann Defense: Accelerated Panov Attack"],"rnbqkbnr/pp1ppppp/2p5/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq -":["B10","Caro-Kann Defense: Breyer Variation"],"rnbqkbnr/pp1ppppp/2p5/8/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq -":["B10","Caro-Kann Defense: Euwe Attack"],"rnbqkbnr/pp1ppppp/2p5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["B10","Caro-Kann Defense: Hillbilly Attack"],"rnbqkbnr/pp1ppppp/2p5/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq b3":["B10","Caro-Kann Defense: Labahn Attack"],"rnbqkbnr/pp1ppppp/2p5/8/4P1P1/8/PPPP1P1P/RNBQKBNR b KQkq g3":["B10","Caro-Kann Defense: Spike Variation"],"rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["B12","Caro-Kann Defense"],"rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq d6":["B12","Caro-Kann Defense"],"rnbqkbnr/pp2pppp/2p5/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq -":["B15","Caro-Kann Defense"],"rnbqkbnr/pp2pppp/2p5/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["B15","Caro-Kann Defense"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6":["B20","Sicilian Defense"],"rnbqkbnr/pp1ppppp/8/2p5/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq -":["B20","Sicilian Defense: Amazon Attack"],"rnbqkbnr/pp1ppppp/8/2p5/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["B20","Sicilian Defense: Bowdler Attack"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/7N/PPPP1PPP/RNBQKB1R b KQkq -":["B20","Sicilian Defense: Brick Variation"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq -":["B20","Sicilian Defense: Czerniak Attack"],"rnbqkbnr/pp1ppppp/8/2p5/4P1P1/8/PPPP1P1P/RNBQKBNR b KQkq g3":["B20","Sicilian Defense: Grob Variation"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPPNPPP/RNBQKB1R b KQkq -":["B20","Sicilian Defense: Keres Variation"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPPKPPP/RNBQ1BNR b kq -":["B20","Sicilian Defense: King David's Opening"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/N7/PPPP1PPP/R1BQKBNR b KQkq -":["B20","Sicilian Defense: Kronberger Variation"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/6P1/PPPP1P1P/RNBQKBNR b KQkq -":["B20","Sicilian Defense: Lasker-Dunne Attack"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/P7/1PPP1PPP/RNBQKBNR b KQkq -":["B20","Sicilian Defense: Mengarini Variation"],"rnbqkbnr/pp1ppppp/8/2p5/P3P3/8/1PPP1PPP/RNBQKBNR b KQkq a3":["B20","Sicilian Defense: Myers Attack, with a4"],"rnbqkbnr/pp1ppppp/8/2p5/4P2P/8/PPPP1PP1/RNBQKBNR b KQkq h3":["B20","Sicilian Defense: Myers Attack, with h4"],"rnbqkbnr/pp1ppppp/8/2p5/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq c3":["B20","Sicilian Defense: Staunton-Cochrane Variation"],"rnbqkbnr/pp1ppppp/8/2p5/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq b3":["B20","Sicilian Defense: Wing Gambit"],"rnbqkbnr/pp1ppppp/8/2p5/4PP2/8/PPPP2PP/RNBQKBNR b KQkq f3":["B21","Sicilian Defense: McDonnell Attack"],"rnbqkbnr/pp1ppppp/8/2p5/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["B21","Sicilian Defense: Smith-Morra Gambit"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq -":["B22","Sicilian Defense: Alapin Variation"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":["B23","Sicilian Defense: Closed"],"rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["B27","Sicilian Defense"],"rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq d3":["B50","Sicilian Defense"],"rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq -":["B50","Sicilian Defense"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":["C00","French Defense"],"rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq d6":["C00","French Defense"],"rnbqkbnr/pppp1ppp/4p3/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq b3":["C00","French Defense: Banzai-Leong Gambit"],"rnbqkbnr/pppp1ppp/4p3/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["C00","French Defense: Bird Invitation"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPPQPPP/RNB1KBNR b KQkq -":["C00","French Defense: Chigorin Variation"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq -":["C00","French Defense: Horwitz Attack"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq -":["C00","French Defense: King's Indian Attack"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["C00","French Defense: Knight Variation"],"rnbqkbnr/pppp1ppp/4p3/8/4PP2/8/PPPP2PP/RNBQKBNR b KQkq f3":["C00","French Defense: La Bourdonnais Variation"],"rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["C00","French Defense: Normal Variation"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":["C00","French Defense: Queen's Knight"],"rnbqkbnr/pppp1ppp/4p3/8/4P3/6P1/PPPP1P1P/RNBQKBNR b KQkq -":["C00","French Defense: Réti-Spielmann Attack"],"rnbqkbnr/pppp1ppp/4p3/8/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq c3":["C00","French Defense: Steiner Variation"],"rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq -":["C00","French Defense: Steinitz Attack"],"rnbqkbnr/ppp2ppp/4p3/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["C10","French Defense: Rubinstein Variation"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPPKPPP/RNBQ1BNR b kq -":["C20","Bongcloud Attack"],"rnbqkbnr/pppp1ppp/8/4p3/3PP3/8/PPP2PPP/RNBQKBNR b KQkq d3":["C20","Center Game"],"rnbqkbnr/pppp1ppp/8/4p3/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq c3":["C20","English Opening: The Whale"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6":["C20","King's Pawn Game"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPPNPPP/RNBQKB1R b KQkq -":["C20","King's Pawn Game: Alapin Opening"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/5P2/PPPP2PP/RNBQKBNR b KQkq -":["C20","King's Pawn Game: King's Head Opening"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq -":["C20","King's Pawn Game: Leonardis Variation"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq -":["C20","King's Pawn Game: MacLeod Attack"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/P7/1PPP1PPP/RNBQKBNR b KQkq -":["C20","King's Pawn Game: Mengarini's Opening"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq -":["C20","King's Pawn Game: Napoleon Attack"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/3B4/PPPP1PPP/RNBQK1NR b KQkq -":["C20","King's Pawn Game: Tortoise Opening"],"rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq -":["C20","King's Pawn Game: Wayward Queen Attack"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq -":["C20","King's Pawn Opening"],"rnbqkbnr/pppp1ppp/8/1B2p3/4P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["C20","Portuguese Opening"],"rnbqkbnr/pppp1ppp/8/8/3QP3/8/PPP2PPP/RNB1KBNR b KQkq -":["C21","Center Game"],"rnbqkbnr/pppp1ppp/8/8/3pP3/8/PPP2PPP/RNBQKBNR w KQkq -":["C21","Center Game Accepted"],"rnbqkbnr/pppp1ppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq -":["C21","Danish Gambit"],"rnbqkbnr/pppp1ppp/8/8/4P3/2p5/PP3PPP/RNBQKBNR w KQkq -":["C21","Danish Gambit Accepted"],"rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":["C23","Bishop's Opening"],"r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq f3":["C25","Vienna Gambit, with Max Lange Defense"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":["C25","Vienna Game"],"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -":["C25","Vienna Game: Max Lange Defense"],"rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq f3":["C30","King's Gambit"],"rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq -":["C33","King's Gambit Accepted"],"rnbqkbnr/ppp2ppp/8/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq d6":["C40","Elephant Gambit"],"rnb1kbnr/ppppqppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":["C40","Gunderam Defense"],"rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["C40","King's Knight Opening"],"rnbqkbnr/pppp2pp/8/4pp2/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq f6":["C40","Latvian Gambit"],"rnbqkbnr/pppp2pp/8/4pP2/8/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["C40","Latvian Gambit Accepted"],"rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":["C41","Philidor Defense"],"rnbqkbnr/ppp2ppp/3p4/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq d3":["C41","Philidor Defense"],"rnbqkbnr/ppp2ppp/3p4/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq -":["C41","Philidor Defense"],"rnbqk1nr/ppp1bppp/3p4/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":["C41","Philidor Defense"],"rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":["C42","Petrov's Defense"],"rnbqkb1r/pppp1ppp/5n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq -":["C42","Petrov's Defense"],"rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq -":["C42","Petrov's Defense"],"rnbqkb1r/ppp2ppp/3p1n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":["C42","Petrov's Defense"],"rnbqkb1r/ppp2ppp/3p4/8/4n3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":["C42","Petrov's Defense"],"r1bqkbnr/pppp1ppp/2n5/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq -":["C44","Irish Gambit"],"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2P2N2/PP1P1PPP/RNBQKB1R b KQkq -":["C44","Ponziani Opening"],"r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq d3":["C44","Scotch Game"],"r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq -":["C44","Scotch Game"],"r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq -":["C45","Scotch Game"],"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq -":["C46","Three Knights Opening"],"r1bqk1nr/pppp1ppp/2n5/4p3/1b2P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq -":["C46","Three Knights Opening"],"r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq -":["C47","Four Knights Game"],"r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq -":["C50","Italian Game"],"r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq -":["C60","Ruy Lopez"],"r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq -":["C80","Ruy Lopez: Open"],"r1bqkb1r/1ppp1ppp/p1n5/4p3/B2Pn3/5N2/PPP2PPP/RNBQ1RK1 b kq d3":["C80","Ruy Lopez: Open"],"r1bqkb1r/2pp1ppp/p1n5/1p2p3/3Pn3/1B3N2/PPP2PPP/RNBQ1RK1 b kq -":["C80","Ruy Lopez: Open"],"r1bqkb1r/2p2ppp/p1n5/1p1pP3/4n3/1B3N2/PPP2PPP/RNBQ1RK1 b kq -":["C80","Ruy Lopez: Open"],"rnbqkbnr/ppp1pppp/8/3p4/3P4/3Q4/PPP1PPPP/RNB1KBNR b KQkq -":["D00","Amazon Attack"],"rnbqkbnr/ppp1pppp/8/3p4/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3":["D00","Blackmar-Diemer Gambit"],"rnbqkb1r/ppp1pppp/5n2/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq -":["D00","Blackmar-Diemer Gambit"],"rnbqkb1r/ppp1pppp/5n2/8/3P4/2N2p2/PPP3PP/R1BQKBNR w KQkq -":["D00","Blackmar-Diemer Gambit Accepted"],"rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq d6":["D00","Queen's Pawn Game"],"rnbqkbnr/ppp1pppp/8/3p4/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq -":["D00","Queen's Pawn Game"],"rnbqkb1r/ppp1pppp/5n2/3p4/3P4/4P3/PPP2PPP/RNBQKBNR w KQkq -":["D00","Queen's Pawn Game"],"rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -":["D00","Queen's Pawn Game: Accelerated London System"],"rnbqkbnr/ppp1pppp/8/3p4/3P4/2N5/PPP1PPPP/R1BQKBNR b KQkq -":["D00","Queen's Pawn Game: Chigorin Variation"],"rnbqkbnr/ppp1pppp/8/3p2B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq -":["D00","Queen's Pawn Game: Levitsky Attack"],"rnbqkbnr/ppp1pppp/8/3p4/3P1P2/8/PPP1P1PP/RNBQKBNR b KQkq f3":["D00","Queen's Pawn Game: Mason Attack"],"rnbqkbnr/ppp1pppp/8/3p4/3P2P1/8/PPP1PP1P/RNBQKBNR b KQkq g3":["D00","Queen's Pawn Game: Zurich Gambit"],"rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq -":["D01","Rapport-Jobava System"],"rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR w KQkq -":["D01","Rapport-Jobava System"],"rnbqkb1r/ppp1pp1p/5np1/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR w KQkq -":["D01","Rapport-Jobava System"],"rnbqkbnr/ppp2ppp/4p3/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq -":["D01","Rapport-Jobava System, with e6"],"rnbqkb1r/ppp1pppp/5n2/3p2B1/3P4/2N5/PPP1PPPP/R2QKBNR b KQkq -":["D01","Richter-Veresov Attack"],"rn1qkb1r/ppp1pppp/5n2/3p1bB1/3P4/2N5/PPP1PPPP/R2QKBNR w KQkq -":["D01","Richter-Veresov Attack"],"rnbqkbnr/ppp1pppp/8/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq -":["D02","Queen's Pawn Game: Zukertort Variation"],"rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3":["D06","Queen's Gambit"],"rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["D10","Slav Defense"],"rnbqkbnr/pp2pppp/2p5/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -":["D10","Slav Defense"],"rnbqkbnr/pp2pppp/2p5/8/2pP4/2N5/PP2PPPP/R1BQKBNR w KQkq -":["D10","Slav Defense"],"rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq -":["D20","Queen's Gambit Accepted"],"rnbqkb1r/ppp1pppp/5n2/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq -":["D23","Queen's Gambit Accepted"],"rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -":["D30","Queen's Gambit Declined"],"rnbqkbnr/pp3ppp/4p3/2pp4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq c6":["D32","Tarrasch Defense"],"rnbqkb1r/pp3ppp/2p1pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq -":["D43","Semi-Slav Defense"],"rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq -":["D53","Queen's Gambit Declined"],"rnbqkb1r/ppp1pp1p/5np1/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq d6":["D80","Grünfeld Defense"],"rnbqkb1r/pppp1ppp/4pn2/8/2PP4/6P1/PP2PP1P/RNBQKBNR b KQkq -":["E00","Catalan Opening"],"rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/6P1/PP2PP1P/RNBQKBNR w KQkq d6":["E00","Catalan Opening"],"rnbqkb1r/pppp1ppp/4pn2/8/2PP4/1Q6/PP2PPPP/RNB1KBNR b KQkq -":["E00","Indian Defense"],"rnbqkb1r/p2p1ppp/4pn2/1ppP4/2P5/5N2/PP2PPPP/RNBQKB1R w KQkq b6":["E10","Blumenfeld Countergambit"],"rnbqk2r/pppp1ppp/4pn2/8/1bPP4/5N2/PP2PPPP/RNBQKB1R w KQkq -":["E11","Bogo-Indian Defense"],"rnbqkb1r/p1pp1ppp/1p2pn2/8/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq -":["E12","Queen's Indian Defense"],"rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq -":["E20","Nimzo-Indian Defense"],"rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PPQ1PPPP/RNB1KBNR b KQkq -":["E60","Queen's Pawn, Mengarini Attack"],"rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -":["E61","King's Indian Defense"]};
+const EMBEDDED_STUDY = {"generatedAt":"2026-12-31T09:55:30.705Z","summary":{"1ply":{"scenarios":9,"totalQueriedPlies":45,"totalMovesInMasters":19,"fractionMovesInMasters":0.4222,"openingMovesFractionInMasters":0.4444,"meanTotalPlyAtTN":6.89,"meanOpeningPlyAtTN":4.2,"meanBookContinuationPliesBeforeTN":2.75,"uniqueEcoOpeningsEntered":["B00: King's Pawn Game","C00: French Defense","C00: French Defense: Queen's Knight","B00: Nimzowitsch Defense: French Connection","A40: Horwitz Defense","A13: English Opening: Agincourt Defense","A04: Zukertort Opening: Queen's Gambit Invitation","C80: Ruy Lopez: Open","C10: French Defense: Rubinstein Variation"],"citedGameEntries":24},"2ply":{"scenarios":9,"totalQueriedPlies":42,"totalMovesInMasters":16,"fractionMovesInMasters":0.381,"openingMovesFractionInMasters":0.4,"meanTotalPlyAtTN":6.56,"meanOpeningPlyAtTN":3.8,"meanBookContinuationPliesBeforeTN":2.5,"uniqueEcoOpeningsEntered":["A00: Van't Kruijs Opening","C20: King's Pawn Game","C25: Vienna Game","C25: Vienna Game: Max Lange Defense","A40: Horwitz Defense","A13: English Opening: Agincourt Defense","A04: Zukertort Opening: Queen's Gambit Invitation","C80: Ruy Lopez: Open","C10: French Defense: Rubinstein Variation"],"citedGameEntries":23}},"scenarios":{"1ply":[{"id":"startpos_white","label":"White from Startpos","mode":"1ply","seedMoves":[],"startFen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","startEco":null,"queriedPlies":6,"seenInMasterGames":3,"seenFraction":0.5,"noveltyPlyInWindow":4,"noveltyPlyFromStart":4,"spontaneousEcoOpenings":["B00: King's Pawn Game","C00: French Defense","C00: French Defense: Queen's Knight","B00: Nimzowitsch Defense: French Connection"],"citedGames":[{"id":"dfYKaW8J","url":"https://lichess.org/dfYKaW8J","white":"Carlsen, M.","whiteRating":2839,"black":"Nakamura, Hi","blackRating":2816,"winner":"draw","year":2025,"month":"2025-10","atPly":1,"afterSan":"e4"},{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10","atPly":2,"afterSan":"e6"},{"id":"5C7mGGJp","url":"https://lichess.org/5C7mGGJp","white":"Carlsen, M.","whiteRating":2875,"black":"Grischuk, A.","blackRating":2775,"winner":"white","year":2019,"month":"2019-06","atPly":3,"afterSan":"Nc3"}],"plies":[{"plyFromStart":1,"step":1,"side":"W","san":"e4","uci":"e2e4","fenAfter":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1","trauma":2.1865,"eco":{"eco":"B00","name":"King's Pawn Game"},"mastersStatus":"ok","positionMasterGames":2997412,"positionWDL":[958331,1346565,692516],"moveMasterGames":1368125,"moveMasterRank":1,"averageRating":2390,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"dfYKaW8J","url":"https://lichess.org/dfYKaW8J","white":"Carlsen, M.","whiteRating":2839,"black":"Nakamura, Hi","blackRating":2816,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":2,"step":2,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2","trauma":2.2168,"eco":{"eco":"C00","name":"French Defense"},"mastersStatus":"ok","positionMasterGames":1368125,"positionWDL":[431551,610338,326236],"moveMasterGames":158336,"moveMasterRank":3,"averageRating":2384,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":3,"step":3,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2","trauma":1.9786,"eco":{"eco":"C00","name":"French Defense: Queen's Knight"},"mastersStatus":"ok","positionMasterGames":158336,"positionWDL":[55138,65586,37612],"moveMasterGames":1082,"moveMasterRank":5,"averageRating":2362,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"5C7mGGJp","url":"https://lichess.org/5C7mGGJp","white":"Carlsen, M.","whiteRating":2875,"black":"Grischuk, A.","blackRating":2775,"winner":"white","year":2019,"month":"2019-06"}},{"plyFromStart":4,"step":4,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3","trauma":2.0562,"eco":{"eco":"B00","name":"Nimzowitsch Defense: French Connection"},"mastersStatus":"ok","positionMasterGames":1129,"positionWDL":[363,443,323],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"cyTuZNOg","url":"https://lichess.org/cyTuZNOg","white":"Nakamura, Hi","whiteRating":2787,"black":"Harikrishna, P.","blackRating":2763,"winner":"white","year":2016,"month":"2016-05"}},{"plyFromStart":5,"step":5,"side":"W","san":"Rb1","uci":"a1b1","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3","trauma":1.9803,"eco":null,"mastersStatus":"ok","positionMasterGames":136,"positionWDL":[59,33,44],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"MBc89M2y","url":"https://lichess.org/MBc89M2y","white":"Fedorov, Alexei","whiteRating":2646,"black":"Conquest, Stuart","blackRating":2529,"winner":"draw","year":2000,"month":"2000-07"}},{"plyFromStart":6,"step":6,"side":"B","san":"Rb8","uci":"a8b8","fenAfter":"1rbqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4","trauma":1.9652,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_e4","label":"Black vs 1.e4","mode":"1ply","seedMoves":["e4"],"startFen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1","startEco":{"eco":"B00","name":"King's Pawn Game"},"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":4,"spontaneousEcoOpenings":["C00: French Defense","C00: French Defense: Queen's Knight","B00: Nimzowitsch Defense: French Connection"],"citedGames":[{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10","atPly":2,"afterSan":"e6"},{"id":"5C7mGGJp","url":"https://lichess.org/5C7mGGJp","white":"Carlsen, M.","whiteRating":2875,"black":"Grischuk, A.","blackRating":2775,"winner":"white","year":2019,"month":"2019-06","atPly":3,"afterSan":"Nc3"},{"id":"cyTuZNOg","url":"https://lichess.org/cyTuZNOg","white":"Nakamura, Hi","whiteRating":2787,"black":"Harikrishna, P.","blackRating":2763,"winner":"white","year":2016,"month":"2016-05","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2","trauma":2.2168,"eco":{"eco":"C00","name":"French Defense"},"mastersStatus":"ok","positionMasterGames":1368125,"positionWDL":[431551,610338,326236],"moveMasterGames":158336,"moveMasterRank":3,"averageRating":2384,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2","trauma":1.9786,"eco":{"eco":"C00","name":"French Defense: Queen's Knight"},"mastersStatus":"ok","positionMasterGames":158336,"positionWDL":[55138,65586,37612],"moveMasterGames":1082,"moveMasterRank":5,"averageRating":2362,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"5C7mGGJp","url":"https://lichess.org/5C7mGGJp","white":"Carlsen, M.","whiteRating":2875,"black":"Grischuk, A.","blackRating":2775,"winner":"white","year":2019,"month":"2019-06"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3","trauma":2.0562,"eco":{"eco":"B00","name":"Nimzowitsch Defense: French Connection"},"mastersStatus":"ok","positionMasterGames":1129,"positionWDL":[363,443,323],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"cyTuZNOg","url":"https://lichess.org/cyTuZNOg","white":"Nakamura, Hi","whiteRating":2787,"black":"Harikrishna, P.","blackRating":2763,"winner":"white","year":2016,"month":"2016-05"}},{"plyFromStart":5,"step":4,"side":"W","san":"Rb1","uci":"a1b1","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3","trauma":1.9803,"eco":null,"mastersStatus":"ok","positionMasterGames":136,"positionWDL":[59,33,44],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"MBc89M2y","url":"https://lichess.org/MBc89M2y","white":"Fedorov, Alexei","whiteRating":2646,"black":"Conquest, Stuart","blackRating":2529,"winner":"draw","year":2000,"month":"2000-07"}},{"plyFromStart":6,"step":5,"side":"B","san":"Rb8","uci":"a8b8","fenAfter":"1rbqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4","trauma":1.9652,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_d4","label":"Black vs 1.d4","mode":"1ply","seedMoves":["d4"],"startFen":"rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1","startEco":{"eco":"A40","name":"Queen's Pawn Game"},"queriedPlies":7,"seenInMasterGames":4,"seenFraction":0.5714,"noveltyPlyInWindow":5,"noveltyPlyFromStart":6,"spontaneousEcoOpenings":["A40: Horwitz Defense"],"citedGames":[{"id":"cJsGI6A4","url":"https://lichess.org/cJsGI6A4","white":"Carlsen, M.","whiteRating":2859,"black":"Ding Liren","blackRating":2811,"winner":"draw","year":2023,"month":"2023-01","atPly":2,"afterSan":"e6"},{"id":"7nbTX8Jv","url":"https://lichess.org/7nbTX8Jv","white":"Carlsen, M.","whiteRating":2881,"black":"Caruana, F.","blackRating":2791,"winner":"white","year":2014,"month":"2014-06","atPly":3,"afterSan":"e4"},{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2","trauma":2.1776,"eco":{"eco":"A40","name":"Horwitz Defense"},"mastersStatus":"ok","positionMasterGames":1070515,"positionWDL":[342556,488326,239633],"moveMasterGames":42784,"moveMasterRank":3,"averageRating":2401,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"cJsGI6A4","url":"https://lichess.org/cJsGI6A4","white":"Carlsen, M.","whiteRating":2859,"black":"Ding Liren","blackRating":2811,"winner":"draw","year":2023,"month":"2023-01"}},{"plyFromStart":3,"step":2,"side":"W","san":"e4","uci":"e2e4","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq e3 0 2","trauma":2.1222,"eco":null,"mastersStatus":"ok","positionMasterGames":42784,"positionWDL":[14651,17630,10503],"moveMasterGames":4555,"moveMasterRank":3,"averageRating":2388,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"7nbTX8Jv","url":"https://lichess.org/7nbTX8Jv","white":"Carlsen, M.","whiteRating":2881,"black":"Caruana, F.","blackRating":2791,"winner":"white","year":2014,"month":"2014-06"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 1 3","trauma":1.9727,"eco":null,"mastersStatus":"ok","positionMasterGames":146450,"positionWDL":[50738,62130,33582],"moveMasterGames":3,"moveMasterRank":11,"averageRating":2300,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12"}},{"plyFromStart":5,"step":4,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 2 3","trauma":2.0572,"eco":null,"mastersStatus":"ok","positionMasterGames":16,"positionWDL":[6,5,5],"moveMasterGames":2,"moveMasterRank":2,"averageRating":2418,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"3VFtYD2s","url":"https://lichess.org/3VFtYD2s","white":"Lagarde, Max","whiteRating":2615,"black":"Bauer, Ch","blackRating":2644,"winner":"draw","year":2018,"month":"2018-07"}},{"plyFromStart":6,"step":5,"side":"B","san":"Nxd4","uci":"c6d4","fenAfter":"r1bqkbnr/pppp1ppp/4p3/8/3nP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4","trauma":1.362,"eco":null,"mastersStatus":"ok","positionMasterGames":108,"positionWDL":[51,24,33],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"3VFtYD2s","url":"https://lichess.org/3VFtYD2s","white":"Lagarde, Max","whiteRating":2615,"black":"Bauer, Ch","blackRating":2644,"winner":"draw","year":2018,"month":"2018-07"}},{"plyFromStart":7,"step":6,"side":"W","san":"Qxd4","uci":"d1d4","fenAfter":"r1bqkbnr/pppp1ppp/4p3/8/3QP3/2N5/PPP2PPP/R1B1KBNR b KQkq - 0 4","trauma":1.8395,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":8,"step":7,"side":"B","san":"Nf6","uci":"g8f6","fenAfter":"r1bqkb1r/pppp1ppp/4pn2/8/3QP3/2N5/PPP2PPP/R1B1KBNR w KQkq - 1 5","trauma":2.4564,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_c4","label":"Black vs 1.c4","mode":"1ply","seedMoves":["c4"],"startFen":"rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq c3 0 1","startEco":{"eco":"A10","name":"English Opening"},"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":4,"spontaneousEcoOpenings":["A13: English Opening: Agincourt Defense"],"citedGames":[{"id":"hhaSI6SI","url":"https://lichess.org/hhaSI6SI","white":"Carlsen, Magnus","whiteRating":2863,"black":"Caruana, Fabiano","blackRating":2835,"winner":"white","year":2020,"month":"2020-06","atPly":2,"afterSan":"e6"},{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04","atPly":3,"afterSan":"Nc3"},{"id":"Z0HzvHCK","url":"https://lichess.org/Z0HzvHCK","white":"Romanov, E.","whiteRating":2621,"black":"Fedoseev, Vl3","blackRating":2724,"winner":"white","year":2018,"month":"2018-02","atPly":5,"afterSan":"e3"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2","trauma":2.1689,"eco":{"eco":"A13","name":"English Opening: Agincourt Defense"},"mastersStatus":"ok","positionMasterGames":206316,"positionWDL":[68689,91659,45968],"moveMasterGames":32039,"moveMasterRank":3,"averageRating":2404,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"hhaSI6SI","url":"https://lichess.org/hhaSI6SI","white":"Carlsen, Magnus","whiteRating":2863,"black":"Caruana, Fabiano","blackRating":2835,"winner":"white","year":2020,"month":"2020-06"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 1 2","trauma":2.1801,"eco":null,"mastersStatus":"ok","positionMasterGames":32039,"positionWDL":[11407,13697,6935],"moveMasterGames":9979,"moveMasterRank":2,"averageRating":2456,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3","trauma":2.0014,"eco":null,"mastersStatus":"ok","positionMasterGames":9979,"positionWDL":[3640,4298,2041],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04"}},{"plyFromStart":5,"step":4,"side":"W","san":"e3","uci":"e2e3","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 0 3","trauma":2.0458,"eco":null,"mastersStatus":"ok","positionMasterGames":4,"positionWDL":[4,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"Z0HzvHCK","url":"https://lichess.org/Z0HzvHCK","white":"Romanov, E.","whiteRating":2621,"black":"Fedoseev, Vl3","blackRating":2724,"winner":"white","year":2018,"month":"2018-02"}},{"plyFromStart":6,"step":5,"side":"B","san":"Rb8","uci":"a8b8","fenAfter":"1rbqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR w KQk - 1 4","trauma":1.9528,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_nf3","label":"Black vs 1.Nf3","mode":"1ply","seedMoves":["Nf3"],"startFen":"rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1","startEco":{"eco":"A04","name":"Zukertort Opening"},"queriedPlies":4,"seenInMasterGames":1,"seenFraction":0.25,"noveltyPlyInWindow":2,"noveltyPlyFromStart":3,"spontaneousEcoOpenings":["A04: Zukertort Opening: Queen's Gambit Invitation"],"citedGames":[{"id":"CchXqKRa","url":"https://lichess.org/CchXqKRa","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2806,"winner":"draw","year":2022,"month":"2022-05","atPly":2,"afterSan":"e6"},{"id":"UItHQndh","url":"https://lichess.org/UItHQndh","white":"Kramnik, Vladimir","whiteRating":2812,"black":"Carlsen, M.","blackRating":2855,"winner":"black","year":2016,"month":"2016-06","atPly":3,"afterSan":"Nc3"},{"id":"sRPn36QB","url":"https://lichess.org/sRPn36QB","white":"Brito, L.","whiteRating":2259,"black":"Hernandez Guerrero, G.","blackRating":2547,"winner":"draw","year":2019,"month":"2019-08","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2","trauma":2.3042,"eco":{"eco":"A04","name":"Zukertort Opening: Queen's Gambit Invitation"},"mastersStatus":"ok","positionMasterGames":303300,"positionWDL":[99692,137008,66600],"moveMasterGames":4434,"moveMasterRank":7,"averageRating":2368,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"CchXqKRa","url":"https://lichess.org/CchXqKRa","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2806,"winner":"draw","year":2022,"month":"2022-05"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq - 1 2","trauma":2.1185,"eco":null,"mastersStatus":"ok","positionMasterGames":4434,"positionWDL":[1731,1795,908],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"UItHQndh","url":"https://lichess.org/UItHQndh","white":"Kramnik, Vladimir","whiteRating":2812,"black":"Carlsen, M.","blackRating":2855,"winner":"black","year":2016,"month":"2016-06"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3","trauma":2.1379,"eco":null,"mastersStatus":"ok","positionMasterGames":11,"positionWDL":[4,5,2],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"sRPn36QB","url":"https://lichess.org/sRPn36QB","white":"Brito, L.","whiteRating":2259,"black":"Hernandez Guerrero, G.","blackRating":2547,"winner":"draw","year":2019,"month":"2019-08"}},{"plyFromStart":5,"step":4,"side":"W","san":"e3","uci":"e2e3","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1PN2/PPPP1PPP/R1BQKB1R b KQkq - 0 3","trauma":1.9944,"eco":null,"mastersStatus":"ok","positionMasterGames":1,"positionWDL":[0,0,1],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"rM4zId5h","url":"https://lichess.org/rM4zId5h","white":"Gao, Rui","whiteRating":2475,"black":"Wang, Yue","blackRating":2706,"winner":"black","year":2013,"month":"2013-10"}}]},{"id":"sicilian_book","label":"Sicilian Defense Continuation","mode":"1ply","seedMoves":["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3"],"startFen":"rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5","startEco":{"eco":"B54","name":"Sicilian Defense: Modern Variations, Main Line"},"queriedPlies":3,"seenInMasterGames":0,"seenFraction":0,"noveltyPlyInWindow":1,"noveltyPlyFromStart":10,"spontaneousEcoOpenings":[],"citedGames":[{"id":"vDq0pmw3","url":"https://lichess.org/vDq0pmw3","white":"Ding, Liren","whiteRating":2791,"black":"Carlsen, Magnus","blackRating":2863,"winner":"white","year":2020,"month":"2020-08","atPly":10,"afterSan":"Nxe4"}],"plies":[{"plyFromStart":10,"step":1,"side":"B","san":"Nxe4","uci":"f6e4","fenAfter":"rnbqkb1r/pp2pppp/3p4/8/3Nn3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6","trauma":1.6203,"eco":null,"mastersStatus":"ok","positionMasterGames":186090,"positionWDL":[54006,90093,41991],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"vDq0pmw3","url":"https://lichess.org/vDq0pmw3","white":"Ding, Liren","whiteRating":2791,"black":"Carlsen, Magnus","blackRating":2863,"winner":"white","year":2020,"month":"2020-08"}},{"plyFromStart":11,"step":2,"side":"W","san":"Nxe4","uci":"c3e4","fenAfter":"rnbqkb1r/pp2pppp/3p4/8/3NN3/8/PPP2PPP/R1BQKB1R b KQkq - 0 6","trauma":1.4541,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":12,"step":3,"side":"B","san":"Kd7","uci":"e8d7","fenAfter":"rnbq1b1r/pp1kpppp/3p4/8/3NN3/8/PPP2PPP/R1BQKB1R w KQ - 1 7","trauma":2.3286,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"ruy_lopez_book","label":"Ruy Lopez Continuation","mode":"1ply","seedMoves":["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O"],"startFen":"r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5","startEco":{"eco":"C78","name":"Ruy Lopez: Morphy Defense"},"queriedPlies":6,"seenInMasterGames":4,"seenFraction":0.6667,"noveltyPlyInWindow":5,"noveltyPlyFromStart":14,"spontaneousEcoOpenings":["C80: Ruy Lopez: Open"],"citedGames":[{"id":"91pLjvXB","url":"https://lichess.org/91pLjvXB","white":"Caruana, Fabiano","whiteRating":2835,"black":"Carlsen, Magnus","blackRating":2863,"winner":"draw","year":2020,"month":"2020-04","atPly":10,"afterSan":"Nxe4"},{"id":"hFigNtet","url":"https://lichess.org/hFigNtet","white":"Caruana, F.","whiteRating":2819,"black":"Carlsen, M.","blackRating":2875,"winner":"draw","year":2019,"month":"2019-06","atPly":11,"afterSan":"Bxc6"},{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03","atPly":12,"afterSan":"dxc6"}],"plies":[{"plyFromStart":10,"step":1,"side":"B","san":"Nxe4","uci":"f6e4","fenAfter":"r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 6","trauma":1.1325,"eco":{"eco":"C80","name":"Ruy Lopez: Open"},"mastersStatus":"ok","positionMasterGames":88735,"positionWDL":[24580,49458,14697],"moveMasterGames":8147,"moveMasterRank":3,"averageRating":2408,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"91pLjvXB","url":"https://lichess.org/91pLjvXB","white":"Caruana, Fabiano","whiteRating":2835,"black":"Carlsen, Magnus","blackRating":2863,"winner":"draw","year":2020,"month":"2020-04"}},{"plyFromStart":11,"step":2,"side":"W","san":"Bxc6","uci":"a4c6","fenAfter":"r1bqkb1r/1ppp1ppp/p1B5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 0 6","trauma":2.3817,"eco":null,"mastersStatus":"ok","positionMasterGames":8147,"positionWDL":[2251,4621,1275],"moveMasterGames":7,"moveMasterRank":4,"averageRating":2442,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"hFigNtet","url":"https://lichess.org/hFigNtet","white":"Caruana, F.","whiteRating":2819,"black":"Carlsen, M.","blackRating":2875,"winner":"draw","year":2019,"month":"2019-06"}},{"plyFromStart":12,"step":3,"side":"B","san":"dxc6","uci":"d7c6","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 7","trauma":0.8058,"eco":null,"mastersStatus":"ok","positionMasterGames":7,"positionWDL":[0,4,3],"moveMasterGames":6,"moveMasterRank":1,"averageRating":2501,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03"}},{"plyFromStart":13,"step":4,"side":"W","san":"Nxe5","uci":"f3e5","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/4n3/8/PPPP1PPP/RNBQ1RK1 b kq - 0 7","trauma":2.5208,"eco":null,"mastersStatus":"ok","positionMasterGames":18,"positionWDL":[1,12,5],"moveMasterGames":2,"moveMasterRank":3,"averageRating":2372,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03"}},{"plyFromStart":14,"step":5,"side":"B","san":"Nxf2","uci":"e4f2","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1nPP/RNBQ1RK1 w kq - 0 8","trauma":0.9101,"eco":null,"mastersStatus":"ok","positionMasterGames":2,"positionWDL":[0,1,1],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"aB3ykyga","url":"https://lichess.org/aB3ykyga","white":"Bures, Jiljí","whiteRating":2444,"black":"Kerr, Stephen","blackRating":2481,"winner":"draw","year":2014,"month":"2014-04"}},{"plyFromStart":15,"step":6,"side":"W","san":"Kxf2","uci":"g1f2","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1KPP/RNBQ1R2 b kq - 0 8","trauma":1.7853,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"qgd_book","label":"Queen's Gambit Declined Continuation","mode":"1ply","seedMoves":["d4","d5","c4","e6","Nc3","Nf6","Bg5"],"startFen":"rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4","startEco":{"eco":"D50","name":"Queen's Gambit Declined: Modern Variation"},"queriedPlies":4,"seenInMasterGames":1,"seenFraction":0.25,"noveltyPlyInWindow":2,"noveltyPlyFromStart":9,"spontaneousEcoOpenings":[],"citedGames":[{"id":"87iVR0xv","url":"https://lichess.org/87iVR0xv","white":"So, W.","whiteRating":2812,"black":"Kramnik, V.","blackRating":2808,"winner":"draw","year":2017,"month":"2017-07","atPly":8,"afterSan":"dxc4"},{"id":"exZKTEbF","url":"https://lichess.org/exZKTEbF","white":"Vidit, S.","whiteRating":2720,"black":"Erigaisi, Arjun","blackRating":2776,"winner":"draw","year":2025,"month":"2025-08","atPly":9,"afterSan":"Bxf6"},{"id":"9dsmkbVI","url":"https://lichess.org/9dsmkbVI","white":"Song, Guannan Terry","whiteRating":2145,"black":"Duran Vega, S..","blackRating":2340,"winner":"white","year":2021,"month":"2021-05","atPly":11,"afterSan":"Kd2"}],"plies":[{"plyFromStart":8,"step":1,"side":"B","san":"dxc4","uci":"d5c4","fenAfter":"rnbqkb1r/ppp2ppp/4pn2/6B1/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5","trauma":1.5156,"eco":null,"mastersStatus":"ok","positionMasterGames":8408,"positionWDL":[2630,4359,1419],"moveMasterGames":314,"moveMasterRank":4,"averageRating":2388,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"87iVR0xv","url":"https://lichess.org/87iVR0xv","white":"So, W.","whiteRating":2812,"black":"Kramnik, V.","blackRating":2808,"winner":"draw","year":2017,"month":"2017-07"}},{"plyFromStart":9,"step":2,"side":"W","san":"Bxf6","uci":"g5f6","fenAfter":"rnbqkb1r/ppp2ppp/4pB2/8/2pP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 5","trauma":2.0764,"eco":null,"mastersStatus":"ok","positionMasterGames":314,"positionWDL":[103,151,60],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"exZKTEbF","url":"https://lichess.org/exZKTEbF","white":"Vidit, S.","whiteRating":2720,"black":"Erigaisi, Arjun","blackRating":2776,"winner":"draw","year":2025,"month":"2025-08"}},{"plyFromStart":10,"step":3,"side":"B","san":"gxf6","uci":"g7f6","fenAfter":"rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6","trauma":1.0771,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":11,"step":4,"side":"W","san":"Kd2","uci":"e1d2","fenAfter":"rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP1KPPPP/R2Q1BNR b kq - 1 6","trauma":2.444,"eco":null,"mastersStatus":"ok","positionMasterGames":1,"positionWDL":[1,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"9dsmkbVI","url":"https://lichess.org/9dsmkbVI","white":"Song, Guannan Terry","whiteRating":2145,"black":"Duran Vega, S..","blackRating":2340,"winner":"white","year":2021,"month":"2021-05"}}]},{"id":"french_book","label":"French Defense Continuation","mode":"1ply","seedMoves":["e4","e6","d4","d5","Nc3"],"startFen":"rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3","startEco":{"eco":"C10","name":"French Defense: Paulsen Variation"},"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":8,"spontaneousEcoOpenings":["C10: French Defense: Rubinstein Variation"],"citedGames":[{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12","atPly":6,"afterSan":"dxe4"},{"id":"hVPOX7F4","url":"https://lichess.org/hVPOX7F4","white":"So, W.","whiteRating":2815,"black":"Carlsen, M.","blackRating":2832,"winner":"draw","year":2017,"month":"2017-11","atPly":7,"afterSan":"Nxe4"}],"plies":[{"plyFromStart":6,"step":1,"side":"B","san":"dxe4","uci":"d5e4","fenAfter":"rnbqkbnr/ppp2ppp/4p3/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4","trauma":1.5914,"eco":{"eco":"C10","name":"French Defense: Rubinstein Variation"},"mastersStatus":"ok","positionMasterGames":73664,"positionWDL":[26114,31440,16110],"moveMasterGames":6077,"moveMasterRank":3,"averageRating":2388,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12"}},{"plyFromStart":7,"step":2,"side":"W","san":"Nxe4","uci":"c3e4","fenAfter":"rnbqkbnr/ppp2ppp/4p3/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4","trauma":1.9591,"eco":null,"mastersStatus":"ok","positionMasterGames":6078,"positionWDL":[2181,3046,851],"moveMasterGames":6075,"moveMasterRank":1,"averageRating":2428,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"hVPOX7F4","url":"https://lichess.org/hVPOX7F4","white":"So, W.","whiteRating":2815,"black":"Carlsen, M.","blackRating":2832,"winner":"draw","year":2017,"month":"2017-11"}},{"plyFromStart":8,"step":3,"side":"B","san":"Qxd4","uci":"d8d4","fenAfter":"rnb1kbnr/ppp2ppp/4p3/8/3qN3/8/PPP2PPP/R1BQKBNR w KQkq - 0 5","trauma":1.7058,"eco":null,"mastersStatus":"ok","positionMasterGames":9799,"positionWDL":[3586,4812,1401],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"hVPOX7F4","url":"https://lichess.org/hVPOX7F4","white":"So, W.","whiteRating":2815,"black":"Carlsen, M.","blackRating":2832,"winner":"draw","year":2017,"month":"2017-11"}},{"plyFromStart":9,"step":4,"side":"W","san":"Qxd4","uci":"d1d4","fenAfter":"rnb1kbnr/ppp2ppp/4p3/8/3QN3/8/PPP2PPP/R1B1KBNR b KQkq - 0 5","trauma":0.8806,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":10,"step":5,"side":"B","san":"Nd7","uci":"b8d7","fenAfter":"r1b1kbnr/pppn1ppp/4p3/8/3QN3/8/PPP2PPP/R1B1KBNR w KQkq - 1 6","trauma":2.9452,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]}],"2ply":[{"id":"startpos_white","label":"White from Startpos","mode":"2ply","seedMoves":[],"startFen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","startEco":null,"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":3,"spontaneousEcoOpenings":["A00: Van't Kruijs Opening"],"citedGames":[{"id":"dfYKaW8J","url":"https://lichess.org/dfYKaW8J","white":"Carlsen, M.","whiteRating":2839,"black":"Nakamura, Hi","blackRating":2816,"winner":"draw","year":2025,"month":"2025-10","atPly":1,"afterSan":"e3"},{"id":"cq4RO60z","url":"https://lichess.org/cq4RO60z","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2799,"winner":"draw","year":2022,"month":"2022-03","atPly":2,"afterSan":"e6"},{"id":"vzSCJMvp","url":"https://lichess.org/vzSCJMvp","white":"Vachier Lagrave, M.","whiteRating":2763,"black":"Nakamura, Hi","blackRating":2736,"winner":"draw","year":2021,"month":"2021-10","atPly":3,"afterSan":"Nc3"}],"plies":[{"plyFromStart":1,"step":1,"side":"W","san":"e3","uci":"e2e3","fenAfter":"rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq - 0 1","trauma":2.3042,"eco":{"eco":"A00","name":"Van't Kruijs Opening"},"mastersStatus":"ok","positionMasterGames":2997412,"positionWDL":[958331,1346565,692516],"moveMasterGames":937,"moveMasterRank":10,"averageRating":2364,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"dfYKaW8J","url":"https://lichess.org/dfYKaW8J","white":"Carlsen, M.","whiteRating":2839,"black":"Nakamura, Hi","blackRating":2816,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":2,"step":2,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2","trauma":2.5766,"eco":null,"mastersStatus":"ok","positionMasterGames":937,"positionWDL":[289,329,319],"moveMasterGames":15,"moveMasterRank":8,"averageRating":2396,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"cq4RO60z","url":"https://lichess.org/cq4RO60z","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2799,"winner":"draw","year":2022,"month":"2022-03"}},{"plyFromStart":3,"step":3,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/2N1P3/PPPP1PPP/R1BQKBNR b KQkq - 1 2","trauma":2.3085,"eco":null,"mastersStatus":"ok","positionMasterGames":15,"positionWDL":[5,8,2],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"vzSCJMvp","url":"https://lichess.org/vzSCJMvp","white":"Vachier Lagrave, M.","whiteRating":2763,"black":"Nakamura, Hi","blackRating":2736,"winner":"draw","year":2021,"month":"2021-10"}},{"plyFromStart":4,"step":4,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1P3/PPPP1PPP/R1BQKBNR w KQkq - 2 3","trauma":2.4153,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":5,"step":5,"side":"W","san":"Rb1","uci":"a1b1","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1P3/PPPP1PPP/1RBQKBNR b Kkq - 3 3","trauma":2.3148,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_e4","label":"Black vs 1.e4","mode":"2ply","seedMoves":["e4"],"startFen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1","startEco":{"eco":"B00","name":"King's Pawn Game"},"queriedPlies":6,"seenInMasterGames":3,"seenFraction":0.5,"noveltyPlyInWindow":4,"noveltyPlyFromStart":5,"spontaneousEcoOpenings":["C20: King's Pawn Game","C25: Vienna Game","C25: Vienna Game: Max Lange Defense"],"citedGames":[{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10","atPly":2,"afterSan":"e5"},{"id":"coR471p1","url":"https://lichess.org/coR471p1","white":"Mamedyarov, S.","whiteRating":2764,"black":"Carlsen, M.","blackRating":2882,"winner":"black","year":2019,"month":"2019-08","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e5","uci":"e7e5","fenAfter":"rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2","trauma":2.496,"eco":{"eco":"C20","name":"King's Pawn Game"},"mastersStatus":"ok","positionMasterGames":1368125,"positionWDL":[431551,610338,326236],"moveMasterGames":332635,"moveMasterRank":2,"averageRating":2405,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2","trauma":2.238,"eco":{"eco":"C25","name":"Vienna Game"},"mastersStatus":"ok","positionMasterGames":332635,"positionWDL":[94478,172904,65253],"moveMasterGames":8496,"moveMasterRank":3,"averageRating":2367,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"bjSF8DMw","url":"https://lichess.org/bjSF8DMw","white":"Nakamura, Hi","whiteRating":2816,"black":"Carlsen, M.","blackRating":2839,"winner":"draw","year":2025,"month":"2025-10"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3","trauma":2.3111,"eco":{"eco":"C25","name":"Vienna Game: Max Lange Defense"},"mastersStatus":"ok","positionMasterGames":8538,"positionWDL":[2578,3738,2222],"moveMasterGames":1880,"moveMasterRank":2,"averageRating":2374,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"coR471p1","url":"https://lichess.org/coR471p1","white":"Mamedyarov, S.","whiteRating":2764,"black":"Carlsen, M.","blackRating":2882,"winner":"black","year":2019,"month":"2019-08"}},{"plyFromStart":5,"step":4,"side":"W","san":"Rb1","uci":"a1b1","fenAfter":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/1RBQKBNR b Kkq - 3 3","trauma":2.2057,"eco":null,"mastersStatus":"ok","positionMasterGames":2054,"positionWDL":[668,818,568],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"coR471p1","url":"https://lichess.org/coR471p1","white":"Mamedyarov, S.","whiteRating":2764,"black":"Carlsen, M.","blackRating":2882,"winner":"black","year":2019,"month":"2019-08"}},{"plyFromStart":6,"step":5,"side":"B","san":"Rb8","uci":"a8b8","fenAfter":"1rbqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/1RBQKBNR w Kk - 4 4","trauma":2.2154,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":7,"step":6,"side":"W","san":"b3","uci":"b2b3","fenAfter":"1rbqkbnr/pppp1ppp/2n5/4p3/4P3/1PN5/P1PP1PPP/1RBQKBNR b Kk - 0 4","trauma":2.1303,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_d4","label":"Black vs 1.d4","mode":"2ply","seedMoves":["d4"],"startFen":"rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1","startEco":{"eco":"A40","name":"Queen's Pawn Game"},"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":4,"spontaneousEcoOpenings":["A40: Horwitz Defense"],"citedGames":[{"id":"cJsGI6A4","url":"https://lichess.org/cJsGI6A4","white":"Carlsen, M.","whiteRating":2859,"black":"Ding Liren","blackRating":2811,"winner":"draw","year":2023,"month":"2023-01","atPly":2,"afterSan":"e6"},{"id":"7nbTX8Jv","url":"https://lichess.org/7nbTX8Jv","white":"Carlsen, M.","whiteRating":2881,"black":"Caruana, F.","blackRating":2791,"winner":"white","year":2014,"month":"2014-06","atPly":3,"afterSan":"e3"},{"id":"wraeKNbi","url":"https://lichess.org/wraeKNbi","white":"Kempinski, Robert","whiteRating":2498,"black":"Nikolic, Predrag","blackRating":2657,"winner":"white","year":2001,"month":"2001-02","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2","trauma":2.4843,"eco":{"eco":"A40","name":"Horwitz Defense"},"mastersStatus":"ok","positionMasterGames":1070515,"positionWDL":[342556,488326,239633],"moveMasterGames":42784,"moveMasterRank":3,"averageRating":2401,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"cJsGI6A4","url":"https://lichess.org/cJsGI6A4","white":"Carlsen, M.","whiteRating":2859,"black":"Ding Liren","blackRating":2811,"winner":"draw","year":2023,"month":"2023-01"}},{"plyFromStart":3,"step":2,"side":"W","san":"e3","uci":"e2e3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq - 0 2","trauma":2.5466,"eco":null,"mastersStatus":"ok","positionMasterGames":42784,"positionWDL":[14651,17630,10503],"moveMasterGames":47,"moveMasterRank":8,"averageRating":2298,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"7nbTX8Jv","url":"https://lichess.org/7nbTX8Jv","white":"Carlsen, M.","whiteRating":2881,"black":"Caruana, F.","blackRating":2791,"winner":"white","year":2014,"month":"2014-06"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/3P4/4P3/PPP2PPP/RNBQKBNR w KQkq - 1 3","trauma":2.2162,"eco":null,"mastersStatus":"ok","positionMasterGames":50,"positionWDL":[16,10,24],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"wraeKNbi","url":"https://lichess.org/wraeKNbi","white":"Kempinski, Robert","whiteRating":2498,"black":"Nikolic, Predrag","blackRating":2657,"winner":"white","year":2001,"month":"2001-02"}},{"plyFromStart":5,"step":4,"side":"W","san":"Kd2","uci":"e1d2","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/3P4/4P3/PPPK1PPP/RNBQ1BNR b kq - 2 3","trauma":2.804,"eco":null,"mastersStatus":"ok","positionMasterGames":1,"positionWDL":[1,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"Ju5F3ddo","url":"https://lichess.org/Ju5F3ddo","white":"Hernandez Gallardo, Francisco Javier","whiteRating":2255,"black":"Sanchez Almeyra, Jorge","blackRating":2440,"winner":"white","year":1998,"month":null}},{"plyFromStart":6,"step":5,"side":"B","san":"Bb4+","uci":"f8b4","fenAfter":"r1bqk1nr/pppp1ppp/2n1p3/8/1b1P4/4P3/PPPK1PPP/RNBQ1BNR w kq - 3 4","trauma":2.1508,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_c4","label":"Black vs 1.c4","mode":"2ply","seedMoves":["c4"],"startFen":"rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq c3 0 1","startEco":{"eco":"A10","name":"English Opening"},"queriedPlies":5,"seenInMasterGames":2,"seenFraction":0.4,"noveltyPlyInWindow":3,"noveltyPlyFromStart":4,"spontaneousEcoOpenings":["A13: English Opening: Agincourt Defense"],"citedGames":[{"id":"hhaSI6SI","url":"https://lichess.org/hhaSI6SI","white":"Carlsen, Magnus","whiteRating":2863,"black":"Caruana, Fabiano","blackRating":2835,"winner":"white","year":2020,"month":"2020-06","atPly":2,"afterSan":"e6"},{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04","atPly":3,"afterSan":"Nc3"},{"id":"Z0HzvHCK","url":"https://lichess.org/Z0HzvHCK","white":"Romanov, E.","whiteRating":2621,"black":"Fedoseev, Vl3","blackRating":2724,"winner":"white","year":2018,"month":"2018-02","atPly":5,"afterSan":"e3"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2","trauma":2.4335,"eco":{"eco":"A13","name":"English Opening: Agincourt Defense"},"mastersStatus":"ok","positionMasterGames":206316,"positionWDL":[68689,91659,45968],"moveMasterGames":32039,"moveMasterRank":3,"averageRating":2404,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"hhaSI6SI","url":"https://lichess.org/hhaSI6SI","white":"Carlsen, Magnus","whiteRating":2863,"black":"Caruana, Fabiano","blackRating":2835,"winner":"white","year":2020,"month":"2020-06"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 1 2","trauma":2.5419,"eco":null,"mastersStatus":"ok","positionMasterGames":32039,"positionWDL":[11407,13697,6935],"moveMasterGames":9979,"moveMasterRank":2,"averageRating":2456,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3","trauma":2.1343,"eco":null,"mastersStatus":"ok","positionMasterGames":9979,"positionWDL":[3640,4298,2041],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"ctr3HYrh","url":"https://lichess.org/ctr3HYrh","white":"Carlsen, M.","whiteRating":2851,"black":"Kramnik, Vladimir","blackRating":2801,"winner":"white","year":2016,"month":"2016-04"}},{"plyFromStart":5,"step":4,"side":"W","san":"e3","uci":"e2e3","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 0 3","trauma":2.3771,"eco":null,"mastersStatus":"ok","positionMasterGames":4,"positionWDL":[4,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"Z0HzvHCK","url":"https://lichess.org/Z0HzvHCK","white":"Romanov, E.","whiteRating":2621,"black":"Fedoseev, Vl3","blackRating":2724,"winner":"white","year":2018,"month":"2018-02"}},{"plyFromStart":6,"step":5,"side":"B","san":"Rb8","uci":"a8b8","fenAfter":"1rbqkbnr/pppp1ppp/2n1p3/8/2P5/2N1P3/PP1P1PPP/R1BQKBNR w KQk - 1 4","trauma":2.2155,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"black_vs_nf3","label":"Black vs 1.Nf3","mode":"2ply","seedMoves":["Nf3"],"startFen":"rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1","startEco":{"eco":"A04","name":"Zukertort Opening"},"queriedPlies":4,"seenInMasterGames":1,"seenFraction":0.25,"noveltyPlyInWindow":2,"noveltyPlyFromStart":3,"spontaneousEcoOpenings":["A04: Zukertort Opening: Queen's Gambit Invitation"],"citedGames":[{"id":"CchXqKRa","url":"https://lichess.org/CchXqKRa","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2806,"winner":"draw","year":2022,"month":"2022-05","atPly":2,"afterSan":"e6"},{"id":"UItHQndh","url":"https://lichess.org/UItHQndh","white":"Kramnik, Vladimir","whiteRating":2812,"black":"Carlsen, M.","blackRating":2855,"winner":"black","year":2016,"month":"2016-06","atPly":3,"afterSan":"Nc3"},{"id":"sRPn36QB","url":"https://lichess.org/sRPn36QB","white":"Brito, L.","whiteRating":2259,"black":"Hernandez Guerrero, G.","blackRating":2547,"winner":"draw","year":2019,"month":"2019-08","atPly":4,"afterSan":"Nc6"}],"plies":[{"plyFromStart":2,"step":1,"side":"B","san":"e6","uci":"e7e6","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2","trauma":2.4395,"eco":{"eco":"A04","name":"Zukertort Opening: Queen's Gambit Invitation"},"mastersStatus":"ok","positionMasterGames":303300,"positionWDL":[99692,137008,66600],"moveMasterGames":4434,"moveMasterRank":7,"averageRating":2368,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"CchXqKRa","url":"https://lichess.org/CchXqKRa","white":"Carlsen, M.","whiteRating":2864,"black":"Ding Liren","blackRating":2806,"winner":"draw","year":2022,"month":"2022-05"}},{"plyFromStart":3,"step":2,"side":"W","san":"Nc3","uci":"b1c3","fenAfter":"rnbqkbnr/pppp1ppp/4p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R b KQkq - 1 2","trauma":2.4837,"eco":null,"mastersStatus":"ok","positionMasterGames":4434,"positionWDL":[1731,1795,908],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"UItHQndh","url":"https://lichess.org/UItHQndh","white":"Kramnik, Vladimir","whiteRating":2812,"black":"Carlsen, M.","blackRating":2855,"winner":"black","year":2016,"month":"2016-06"}},{"plyFromStart":4,"step":3,"side":"B","san":"Nc6","uci":"b8c6","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3","trauma":2.2711,"eco":null,"mastersStatus":"ok","positionMasterGames":11,"positionWDL":[4,5,2],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"sRPn36QB","url":"https://lichess.org/sRPn36QB","white":"Brito, L.","whiteRating":2259,"black":"Hernandez Guerrero, G.","blackRating":2547,"winner":"draw","year":2019,"month":"2019-08"}},{"plyFromStart":5,"step":4,"side":"W","san":"e3","uci":"e2e3","fenAfter":"r1bqkbnr/pppp1ppp/2n1p3/8/8/2N1PN2/PPPP1PPP/R1BQKB1R b KQkq - 0 3","trauma":2.3296,"eco":null,"mastersStatus":"ok","positionMasterGames":1,"positionWDL":[0,0,1],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"rM4zId5h","url":"https://lichess.org/rM4zId5h","white":"Gao, Rui","whiteRating":2475,"black":"Wang, Yue","blackRating":2706,"winner":"black","year":2013,"month":"2013-10"}}]},{"id":"sicilian_book","label":"Sicilian Defense Continuation","mode":"2ply","seedMoves":["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3"],"startFen":"rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5","startEco":{"eco":"B54","name":"Sicilian Defense: Modern Variations, Main Line"},"queriedPlies":3,"seenInMasterGames":0,"seenFraction":0,"noveltyPlyInWindow":1,"noveltyPlyFromStart":10,"spontaneousEcoOpenings":[],"citedGames":[{"id":"vDq0pmw3","url":"https://lichess.org/vDq0pmw3","white":"Ding, Liren","whiteRating":2791,"black":"Carlsen, Magnus","blackRating":2863,"winner":"white","year":2020,"month":"2020-08","atPly":10,"afterSan":"Qd7"}],"plies":[{"plyFromStart":10,"step":1,"side":"B","san":"Qd7","uci":"d8d7","fenAfter":"rnb1kb1r/pp1qpppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 3 6","trauma":2.4821,"eco":null,"mastersStatus":"ok","positionMasterGames":186090,"positionWDL":[54006,90093,41991],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"vDq0pmw3","url":"https://lichess.org/vDq0pmw3","white":"Ding, Liren","whiteRating":2791,"black":"Carlsen, Magnus","blackRating":2863,"winner":"white","year":2020,"month":"2020-08"}},{"plyFromStart":11,"step":2,"side":"W","san":"Bd2","uci":"c1d2","fenAfter":"rnb1kb1r/pp1qpppp/3p1n2/8/3NP3/2N5/PPPB1PPP/R2QKB1R b KQkq - 4 6","trauma":2.5399,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":12,"step":3,"side":"B","san":"g6","uci":"g7g6","fenAfter":"rnb1kb1r/pp1qpp1p/3p1np1/8/3NP3/2N5/PPPB1PPP/R2QKB1R w KQkq - 0 7","trauma":2.3778,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"ruy_lopez_book","label":"Ruy Lopez Continuation","mode":"2ply","seedMoves":["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O"],"startFen":"r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 3 5","startEco":{"eco":"C78","name":"Ruy Lopez: Morphy Defense"},"queriedPlies":6,"seenInMasterGames":4,"seenFraction":0.6667,"noveltyPlyInWindow":5,"noveltyPlyFromStart":14,"spontaneousEcoOpenings":["C80: Ruy Lopez: Open"],"citedGames":[{"id":"91pLjvXB","url":"https://lichess.org/91pLjvXB","white":"Caruana, Fabiano","whiteRating":2835,"black":"Carlsen, Magnus","blackRating":2863,"winner":"draw","year":2020,"month":"2020-04","atPly":10,"afterSan":"Nxe4"},{"id":"hFigNtet","url":"https://lichess.org/hFigNtet","white":"Caruana, F.","whiteRating":2819,"black":"Carlsen, M.","blackRating":2875,"winner":"draw","year":2019,"month":"2019-06","atPly":11,"afterSan":"Bxc6"},{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03","atPly":12,"afterSan":"dxc6"}],"plies":[{"plyFromStart":10,"step":1,"side":"B","san":"Nxe4","uci":"f6e4","fenAfter":"r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 6","trauma":2.2612,"eco":{"eco":"C80","name":"Ruy Lopez: Open"},"mastersStatus":"ok","positionMasterGames":88735,"positionWDL":[24580,49458,14697],"moveMasterGames":8147,"moveMasterRank":3,"averageRating":2408,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"91pLjvXB","url":"https://lichess.org/91pLjvXB","white":"Caruana, Fabiano","whiteRating":2835,"black":"Carlsen, Magnus","blackRating":2863,"winner":"draw","year":2020,"month":"2020-04"}},{"plyFromStart":11,"step":2,"side":"W","san":"Bxc6","uci":"a4c6","fenAfter":"r1bqkb1r/1ppp1ppp/p1B5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 0 6","trauma":3.33,"eco":null,"mastersStatus":"ok","positionMasterGames":8147,"positionWDL":[2251,4621,1275],"moveMasterGames":7,"moveMasterRank":4,"averageRating":2442,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"hFigNtet","url":"https://lichess.org/hFigNtet","white":"Caruana, F.","whiteRating":2819,"black":"Carlsen, M.","blackRating":2875,"winner":"draw","year":2019,"month":"2019-06"}},{"plyFromStart":12,"step":3,"side":"B","san":"dxc6","uci":"d7c6","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 7","trauma":1.6182,"eco":null,"mastersStatus":"ok","positionMasterGames":7,"positionWDL":[0,4,3],"moveMasterGames":6,"moveMasterRank":1,"averageRating":2501,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03"}},{"plyFromStart":13,"step":4,"side":"W","san":"Nxe5","uci":"f3e5","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/4n3/8/PPPP1PPP/RNBQ1RK1 b kq - 0 7","trauma":3.5792,"eco":null,"mastersStatus":"ok","positionMasterGames":18,"positionWDL":[1,12,5],"moveMasterGames":2,"moveMasterRank":3,"averageRating":2372,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"rbhzia6u","url":"https://lichess.org/rbhzia6u","white":"Martirosyan, Haik M.","whiteRating":2622,"black":"Petrosyan, M..","blackRating":2628,"winner":"black","year":2021,"month":"2021-03"}},{"plyFromStart":14,"step":5,"side":"B","san":"Nxf2","uci":"e4f2","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1nPP/RNBQ1RK1 w kq - 0 8","trauma":1.8434,"eco":null,"mastersStatus":"ok","positionMasterGames":2,"positionWDL":[0,1,1],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"aB3ykyga","url":"https://lichess.org/aB3ykyga","white":"Bures, Jiljí","whiteRating":2444,"black":"Kerr, Stephen","blackRating":2481,"winner":"draw","year":2014,"month":"2014-04"}},{"plyFromStart":15,"step":6,"side":"W","san":"Kxf2","uci":"g1f2","fenAfter":"r1bqkb1r/1pp2ppp/p1p5/4N3/8/8/PPPP1KPP/RNBQ1R2 b kq - 0 8","trauma":2.9619,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]},{"id":"qgd_book","label":"Queen's Gambit Declined Continuation","mode":"2ply","seedMoves":["d4","d5","c4","e6","Nc3","Nf6","Bg5"],"startFen":"rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4","startEco":{"eco":"D50","name":"Queen's Gambit Declined: Modern Variation"},"queriedPlies":4,"seenInMasterGames":1,"seenFraction":0.25,"noveltyPlyInWindow":2,"noveltyPlyFromStart":9,"spontaneousEcoOpenings":[],"citedGames":[{"id":"87iVR0xv","url":"https://lichess.org/87iVR0xv","white":"So, W.","whiteRating":2812,"black":"Kramnik, V.","blackRating":2808,"winner":"draw","year":2017,"month":"2017-07","atPly":8,"afterSan":"dxc4"},{"id":"exZKTEbF","url":"https://lichess.org/exZKTEbF","white":"Vidit, S.","whiteRating":2720,"black":"Erigaisi, Arjun","blackRating":2776,"winner":"draw","year":2025,"month":"2025-08","atPly":9,"afterSan":"Bxf6"},{"id":"9dsmkbVI","url":"https://lichess.org/9dsmkbVI","white":"Song, Guannan Terry","whiteRating":2145,"black":"Duran Vega, S..","blackRating":2340,"winner":"white","year":2021,"month":"2021-05","atPly":11,"afterSan":"Qa4+"}],"plies":[{"plyFromStart":8,"step":1,"side":"B","san":"dxc4","uci":"d5c4","fenAfter":"rnbqkb1r/ppp2ppp/4pn2/6B1/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5","trauma":2.5116,"eco":null,"mastersStatus":"ok","positionMasterGames":8408,"positionWDL":[2630,4359,1419],"moveMasterGames":314,"moveMasterRank":4,"averageRating":2388,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"87iVR0xv","url":"https://lichess.org/87iVR0xv","white":"So, W.","whiteRating":2812,"black":"Kramnik, V.","blackRating":2808,"winner":"draw","year":2017,"month":"2017-07"}},{"plyFromStart":9,"step":2,"side":"W","san":"Bxf6","uci":"g5f6","fenAfter":"rnbqkb1r/ppp2ppp/4pB2/8/2pP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 5","trauma":3.1955,"eco":null,"mastersStatus":"ok","positionMasterGames":314,"positionWDL":[103,151,60],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"exZKTEbF","url":"https://lichess.org/exZKTEbF","white":"Vidit, S.","whiteRating":2720,"black":"Erigaisi, Arjun","blackRating":2776,"winner":"draw","year":2025,"month":"2025-08"}},{"plyFromStart":10,"step":3,"side":"B","san":"gxf6","uci":"g7f6","fenAfter":"rnbqkb1r/ppp2p1p/4pp2/8/2pP4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6","trauma":1.2933,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":11,"step":4,"side":"W","san":"Qa4+","uci":"d1a4","fenAfter":"rnbqkb1r/ppp2p1p/4pp2/8/Q1pP4/2N5/PP2PPPP/R3KBNR b KQkq - 1 6","trauma":3.0812,"eco":null,"mastersStatus":"ok","positionMasterGames":1,"positionWDL":[1,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"9dsmkbVI","url":"https://lichess.org/9dsmkbVI","white":"Song, Guannan Terry","whiteRating":2145,"black":"Duran Vega, S..","blackRating":2340,"winner":"white","year":2021,"month":"2021-05"}}]},{"id":"french_book","label":"French Defense Continuation","mode":"2ply","seedMoves":["e4","e6","d4","d5","Nc3"],"startFen":"rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3","startEco":{"eco":"C10","name":"French Defense: Paulsen Variation"},"queriedPlies":4,"seenInMasterGames":1,"seenFraction":0.25,"noveltyPlyInWindow":2,"noveltyPlyFromStart":7,"spontaneousEcoOpenings":["C10: French Defense: Rubinstein Variation"],"citedGames":[{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12","atPly":6,"afterSan":"dxe4"},{"id":"hVPOX7F4","url":"https://lichess.org/hVPOX7F4","white":"So, W.","whiteRating":2815,"black":"Carlsen, M.","blackRating":2832,"winner":"draw","year":2017,"month":"2017-11","atPly":7,"afterSan":"Bb5+"}],"plies":[{"plyFromStart":6,"step":1,"side":"B","san":"dxe4","uci":"d5e4","fenAfter":"rnbqkbnr/ppp2ppp/4p3/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4","trauma":2.2846,"eco":{"eco":"C10","name":"French Defense: Rubinstein Variation"},"mastersStatus":"ok","positionMasterGames":73664,"positionWDL":[26114,31440,16110],"moveMasterGames":6077,"moveMasterRank":3,"averageRating":2388,"isNovelty":false,"noveltyFlag":null,"topCitedGame":{"id":"WMxFBmkB","url":"https://lichess.org/WMxFBmkB","white":"Aronian, L.","whiteRating":2775,"black":"Carlsen, M.","blackRating":2872,"winner":"draw","year":2019,"month":"2019-12"}},{"plyFromStart":7,"step":2,"side":"W","san":"Bb5+","uci":"f1b5","fenAfter":"rnbqkbnr/ppp2ppp/4p3/1B6/3Pp3/2N5/PPP2PPP/R1BQK1NR b KQkq - 1 4","trauma":2.9652,"eco":null,"mastersStatus":"ok","positionMasterGames":6078,"positionWDL":[2181,3046,851],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":{"id":"hVPOX7F4","url":"https://lichess.org/hVPOX7F4","white":"So, W.","whiteRating":2815,"black":"Carlsen, M.","blackRating":2832,"winner":"draw","year":2017,"month":"2017-11"}},{"plyFromStart":8,"step":3,"side":"B","san":"Ke7","uci":"e8e7","fenAfter":"rnbq1bnr/ppp1kppp/4p3/1B6/3Pp3/2N5/PPP2PPP/R1BQK1NR w KQ - 2 5","trauma":2.3391,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null},{"plyFromStart":9,"step":4,"side":"W","san":"Bg5+","uci":"c1g5","fenAfter":"rnbq1bnr/ppp1kppp/4p3/1B4B1/3Pp3/2N5/PPP2PPP/R2QK1NR b KQ - 3 5","trauma":2.8233,"eco":null,"mastersStatus":"ok","positionMasterGames":0,"positionWDL":[0,0,0],"moveMasterGames":0,"moveMasterRank":null,"averageRating":null,"isNovelty":true,"noveltyFlag":"MASTER THEORETICAL NOVELTY (TN)","topCitedGame":null}]}]}};
+
+// ============================================================================
+// CORE CHESS + 684-PARAM INVARIANT VECTOR NCA (exact match to v1 core)
+// ============================================================================
+const GLYPHS = { 1:"\u2659", 2:"\u2658", 3:"\u2657", 4:"\u2656", 5:"\u2655", 6:"\u2654", "-1":"\u265F", "-2":"\u265E", "-3":"\u265D", "-4":"\u265C", "-5":"\u265B", "-6":"\u265A" };
+const PIECE_NAMES = ["Empty", "P", "N", "B", "R", "Q", "K"];
+const PIECE_SYM = { 1:"P",2:"N",3:"B",4:"R",5:"Q",6:"K","-1":"p","-2":"n","-3":"b","-4":"r","-5":"q","-6":"k" };
+const FILES = "abcdefgh";
+const SAN_PIECE_MAP = { N:2, B:3, R:4, Q:5, K:6 };
+const PROMO_MAP = { Q:5, R:4, B:3, N:2, q:5, r:4, b:3, n:2 };
+const PROMO_CHAR = ["", "", "n", "b", "r", "q"];
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_D   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const ROOK_D   = [[-1,0],[1,0],[0,-1],[0,1]];
+const BISH_D   = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const ALL_RAY_D = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+const POLYGLOT_PIECE_CODE = { "-1":0,"1":1,"-2":2,"2":3,"-3":4,"3":5,"-4":6,"4":7,"-5":8,"5":9,"-6":10,"6":11 };
+
+function sigmoid(x) { return 1.0 / (1.0 + Math.exp(-Math.max(-30, Math.min(30, x)))); }
+function softplus(x) { return x > 20 ? x : Math.log1p(Math.exp(x)); }
+function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+function decodeGenomeB64(b64) {
+  const raw = atob(b64.trim());
+  const out = new Float32Array(W_COUNT);
+  const scale = 1.5 / 127.0;
+  for (let i = 0; i < Math.min(raw.length, W_COUNT); i++) {
+    let v = raw.charCodeAt(i);
+    if (v > 127) v -= 256;
+    out[i] = v * scale;
+  }
+  return out;
+}
+function makeFlatPriorGenome() { return new Float32Array(W_COUNT); }
+function makeHodgePhysicsPrior() {
+  const g = new Float32Array(W_COUNT);
+  const w1 = (i, h, v) => { g[i * 16 + h] = v; };
+  const w2 = (h, o, v) => { g[528 + h * 8 + o] = v; };
+  for (const s of [0, 8, 16, 24]) {
+    w1(s + 2, 0, 0.55); w2(0, 2, 0.45); w1(s + 3, 1, 0.55); w2(1, 3, 0.45);
+    w1(s + 0, 2, 0.40); w2(2, 4, 0.40); w1(s + 1, 3, 0.50); w2(3, 5, 0.40);
+  }
+  w1(24 + 2, 4, 0.7); w1(24 + 3, 5, 0.7); w2(4, 6, 0.35); w2(5, 7, 0.35);
+  g[672] = -0.35; g[673] = 0.35; g[682] = 0.15; g[683] = -0.20;
+  return g;
+}
+function unpackGenomeMeta(g) {
+  const charges = new Float32Array(7);
+  for (let t = 1; t <= 6; t++) charges[t] = 0.15 + 1.35 * sigmoid(2.0 * g[663 + t]);
+  return { charges, leak: 0.08 + 0.35 * sigmoid(2.0 * g[682]), xray: 0.10 + 0.40 * sigmoid(2.0 * g[683]) };
+}
+
+function initState() {
+  const back = [4,2,3,5,6,3,2,4], b = new Int8Array(64);
+  for (let x = 0; x < 8; x++) { b[x] = -back[x]; b[8+x] = -1; b[48+x] = 1; b[56+x] = back[x]; }
+  return { b, turn: 1, castle: 15, ep: -1, halfmove: 0, fullmove: 1 };
+}
+function parseFEN(fen) {
+  const parts = fen.trim().split(/\s+/), rows = parts[0].split("/");
+  if (rows.length !== 8) throw new Error("Invalid FEN ranks");
+  const map = { P:1,N:2,B:3,R:4,Q:5,K:6,p:-1,n:-2,b:-3,r:-4,q:-5,k:-6 };
+  const b = new Int8Array(64);
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (ch >= "1" && ch <= "8") c += parseInt(ch, 10);
+      else if (map[ch] !== undefined) b[r * 8 + c++] = map[ch];
+    }
+  }
+  const turn = parts[1] === "b" ? -1 : 1;
+  let castle = 0; const cs = parts[2] || "-";
+  if (cs.includes("K")) castle |= 1; if (cs.includes("Q")) castle |= 2;
+  if (cs.includes("k")) castle |= 4; if (cs.includes("q")) castle |= 8;
+  let ep = -1;
+  if (parts[3] && parts[3] !== "-") {
+    const f = FILES.indexOf(parts[3][0]), rk = 8 - parseInt(parts[3][1], 10);
+    if (f >= 0 && rk >= 0 && rk < 8) ep = rk * 8 + f;
+  }
+  return { b, turn, castle, ep, halfmove: parseInt(parts[4] || "0", 10) || 0, fullmove: parseInt(parts[5] || "1", 10) || 1 };
+}
+function toEPD(st) {
+  let out = "";
+  for (let r = 0; r < 8; r++) {
+    let empty = 0;
+    for (let c = 0; c < 8; c++) {
+      const p = st.b[r * 8 + c];
+      if (!p) empty++; else { if (empty) { out += empty; empty = 0; } out += PIECE_SYM[p]; }
+    }
+    if (empty) out += empty; if (r < 7) out += "/";
+  }
+  let cs = "";
+  if (st.castle & 1) cs += "K"; if (st.castle & 2) cs += "Q";
+  if (st.castle & 4) cs += "k"; if (st.castle & 8) cs += "q";
+  if (!cs) cs = "-";
+  const epStr = st.ep >= 0 ? (FILES[st.ep & 7] + (8 - (st.ep >> 3))) : "-";
+  return out + " " + (st.turn === 1 ? "w" : "b") + " " + cs + " " + epStr;
+}
+function toFEN(st) { return toEPD(st) + " " + st.halfmove + " " + st.fullmove; }
+function countPieces(st) { let n = 0; for (let i = 0; i < 64; i++) if (st.b[i]) n++; return n; }
+
+function isSquareAttacked(b, sq, bySide) {
+  const r = sq >> 3, c = sq & 7, pr = r + bySide;
+  if (inB(pr, c - 1) && b[pr * 8 + c - 1] === bySide) return true;
+  if (inB(pr, c + 1) && b[pr * 8 + c + 1] === bySide) return true;
+  for (let i = 0; i < 8; i++) {
+    const nr = r + KNIGHT_D[i][0], nc = c + KNIGHT_D[i][1];
+    if (inB(nr, nc) && b[nr * 8 + nc] === 2 * bySide) return true;
+  }
+  for (let i = 0; i < 8; i++) {
+    const nr = r + KING_D[i][0], nc = c + KING_D[i][1];
+    if (inB(nr, nc) && b[nr * 8 + nc] === 6 * bySide) return true;
+  }
+  for (let d = 0; d < 4; d++) {
+    const dr = ROOK_D[d][0], dc = ROOK_D[d][1];
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc]; if (p) { if (p === 4 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  for (let d = 0; d < 4; d++) {
+    const dr = BISH_D[d][0], dc = BISH_D[d][1];
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k; if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc]; if (p) { if (p === 3 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  return false;
+}
+
+function applyMove(st, m) {
+  const b = new Int8Array(st.b), p = b[m.f], ap = Math.abs(p), s = st.turn;
+  const captured = b[m.t] !== 0 || !!m.epCap;
+  let castle = st.castle, ep = -1;
+  b[m.t] = m.promo ? m.promo * s : p; b[m.f] = 0;
+  if (m.epCap) b[m.t + s * 8] = 0;
+  if (ap === 1 && Math.abs(m.t - m.f) === 16) ep = (m.f + m.t) >> 1;
+  if (m.castle === 1) { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if (m.castle === 2) { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = 0; }
+  if (m.f === 60 || m.t === 60) castle &= ~3; if (m.f === 63 || m.t === 63) castle &= ~1;
+  if (m.f === 56 || m.t === 56) castle &= ~2; if (m.f === 4  || m.t === 4)  castle &= ~12;
+  if (m.f === 7  || m.t === 7)  castle &= ~4; if (m.f === 0  || m.t === 0)  castle &= ~8;
+  return { b, turn: -s, castle, ep, halfmove: (ap === 1 || captured) ? 0 : st.halfmove + 1, fullmove: st.fullmove + (s === -1 ? 1 : 0) };
+}
+
+function legalMoves(st) {
+  const pseudo = [], b = st.b, s = st.turn;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq]; if (p * s <= 0) continue;
+    const ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      const dir = -s, nr = r + dir, prk = s === 1 ? 0 : 7, srk = s === 1 ? 6 : 1;
+      if (inB(nr, c) && !b[nr * 8 + c]) {
+        if (nr === prk) for (const pr of [5,4,3,2]) pseudo.push({ f: sq, t: nr*8+c, promo: pr });
+        else { pseudo.push({ f: sq, t: nr*8+c }); if (r === srk && !b[(r+2*dir)*8+c]) pseudo.push({ f: sq, t: (r+2*dir)*8+c }); }
+      }
+      for (const dc of [-1, 1]) {
+        if (!inB(nr, c + dc)) continue;
+        const tsq = nr * 8 + c + dc;
+        if (b[tsq] * s < 0) { if (nr === prk) for (const pr of [5,4,3,2]) pseudo.push({ f: sq, t: tsq, promo: pr }); else pseudo.push({ f: sq, t: tsq }); }
+        else if (tsq === st.ep) pseudo.push({ f: sq, t: tsq, epCap: true });
+      }
+    } else if (ap === 2 || ap === 6) {
+      const dirs = ap === 2 ? KNIGHT_D : KING_D;
+      for (let i = 0; i < 8; i++) {
+        const nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (inB(nr, nc) && b[nr * 8 + nc] * s <= 0) pseudo.push({ f: sq, t: nr * 8 + nc });
+      }
+      if (ap === 6) {
+        if (s === 1 && sq === 60 && !isSquareAttacked(b, 60, -1)) {
+          if ((st.castle & 1) && !b[61] && !b[62] && !isSquareAttacked(b, 61, -1) && !isSquareAttacked(b, 62, -1)) pseudo.push({ f: 60, t: 62, castle: 1 });
+          if ((st.castle & 2) && !b[59] && !b[58] && !b[57] && !isSquareAttacked(b, 59, -1) && !isSquareAttacked(b, 58, -1)) pseudo.push({ f: 60, t: 58, castle: 2 });
+        }
+        if (s === -1 && sq === 4 && !isSquareAttacked(b, 4, 1)) {
+          if ((st.castle & 4) && !b[5] && !b[6] && !isSquareAttacked(b, 5, 1) && !isSquareAttacked(b, 6, 1)) pseudo.push({ f: 4, t: 6, castle: 1 });
+          if ((st.castle & 8) && !b[3] && !b[2] && !b[1] && !isSquareAttacked(b, 3, 1) && !isSquareAttacked(b, 2, 1)) pseudo.push({ f: 4, t: 2, castle: 2 });
+        }
+      }
+    } else {
+      const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : ALL_RAY_D);
+      for (let d = 0; d < dirs.length; d++) {
+        for (let k = 1; k < 8; k++) {
+          const nr = r + dirs[d][0]*k, nc = c + dirs[d][1]*k; if (!inB(nr, nc)) break;
+          const tsq = nr * 8 + nc, tp = b[tsq];
+          if (!tp) pseudo.push({ f: sq, t: tsq });
+          else { if (tp * s < 0) pseudo.push({ f: sq, t: tsq }); break; }
+        }
+      }
+    }
+  }
+  const leg = [];
+  for (let i = 0; i < pseudo.length; i++) {
+    const m = pseudo[i], nxt = applyMove(st, m), ksq = nxt.b.indexOf(6 * s);
+    if (ksq !== -1 && !isSquareAttacked(nxt.b, ksq, -s)) leg.push({ f: m.f, t: m.t, promo: m.promo || 0, epCap: !!m.epCap, castle: m.castle || 0, nxt });
+  }
+  return leg;
+}
+
+function moveUCI(m) { return FILES[m.f & 7] + (8 - (m.f >> 3)) + FILES[m.t & 7] + (8 - (m.t >> 3)) + (m.promo ? PROMO_CHAR[m.promo] : ""); }
+function moveToSAN(st, m, allLegal) {
+  const moves = allLegal || legalMoves(st); let san = "";
+  if (m.castle === 1) san = "O-O"; else if (m.castle === 2) san = "O-O-O";
+  else {
+    const ap = Math.abs(st.b[m.f]), cap = st.b[m.t] !== 0 || !!m.epCap, ts = FILES[m.t & 7] + (8 - (m.t >> 3));
+    if (ap === 1) { san = cap ? (FILES[m.f & 7] + "x" + ts) : ts; if (m.promo) san += "=" + PIECE_NAMES[m.promo]; }
+    else {
+      san = PIECE_NAMES[ap];
+      const peers = moves.filter((x) => x.t === m.t && x.f !== m.f && Math.abs(st.b[x.f]) === ap);
+      if (peers.length) {
+        if (!peers.some((x) => (x.f & 7) === (m.f & 7))) san += FILES[m.f & 7];
+        else if (!peers.some((x) => (x.f >> 3) === (m.f >> 3))) san += String(8 - (m.f >> 3));
+        else san += FILES[m.f & 7] + (8 - (m.f >> 3));
+      }
+      if (cap) san += "x"; san += ts;
+    }
+  }
+  const nxt = m.nxt || applyMove(st, m), oppK = nxt.b.indexOf(6 * nxt.turn);
+  if (oppK !== -1 && isSquareAttacked(nxt.b, oppK, -nxt.turn)) san += legalMoves(nxt).length === 0 ? "#" : "+";
+  return san;
+}
+const SAN_RE = /^(?:(O-O-O|O-O|0-0-0|0-0)|([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=([NBRQ]))?)[+#!?]*$/;
+const UCI_RE = /^([a-h])([1-8])([a-h])([1-8])([nbrq])?$/i;
+function parseMove(st, token, cached) {
+  const tok = token.trim(), moves = cached || legalMoves(st), sm = SAN_RE.exec(tok);
+  if (sm) {
+    if (sm[1]) return moves.find((m) => m.castle === (sm[1].length === 5 ? 2 : 1)) || null;
+    const ap = sm[2] ? SAN_PIECE_MAP[sm[2]] : 1, ff = sm[3] ? FILES.indexOf(sm[3]) : -1, fr = sm[4] ? (8 - parseInt(sm[4], 10)) : -1;
+    const tsq = (8 - parseInt(sm[7], 10)) * 8 + FILES.indexOf(sm[6]), pr = sm[8] ? PROMO_MAP[sm[8]] : 0;
+    const ms = moves.filter((m) => m.t === tsq && Math.abs(st.b[m.f]) === ap && m.promo === pr && (ff === -1 || (m.f & 7) === ff) && (fr === -1 || (m.f >> 3) === fr));
+    return ms.length === 1 ? ms[0] : null;
+  }
+  const um = UCI_RE.exec(tok);
+  if (um) {
+    const fsq = (8 - parseInt(um[2], 10)) * 8 + FILES.indexOf(um[1]), tsq = (8 - parseInt(um[4], 10)) * 8 + FILES.indexOf(um[3]);
+    const pr = um[5] ? PROMO_MAP[um[5]] : 0;
+    return moves.find((m) => m.f === fsq && m.t === tsq && m.promo === pr) || null;
+  }
+  return null;
+}
+
+function canonicalizeBoard(b, persp) {
+  const cb = new Int8Array(64);
+  if (persp === 1) cb.set(b);
+  else for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) cb[r * 8 + c] = -b[(7 - r) * 8 + c];
+  return cb;
+}
+function localDeg(cb, sq) {
+  const p = cb[sq]; if (!p) return 0; const sig = p > 0 ? 1 : -1, ap = Math.abs(p), r = sq >> 3, c = sq & 7; let deg = 0;
+  if (ap === 1) {
+    const dir = -sig, nr = r + dir;
+    if (inB(nr, c) && !cb[nr*8+c]) { deg++; if (r === (sig === 1 ? 6 : 1) && !cb[(r+2*dir)*8+c]) deg++; }
+    if (inB(nr, c-1) && cb[nr*8+c-1]*sig < 0) deg++;
+    if (inB(nr, c+1) && cb[nr*8+c+1]*sig < 0) deg++;
+  } else if (ap === 2 || ap === 6) {
+    const dirs = ap === 2 ? KNIGHT_D : KING_D;
+    for (let i = 0; i < 8; i++) { const nr = r + dirs[i][0], nc = c + dirs[i][1]; if (inB(nr, nc) && cb[nr*8+nc]*sig <= 0) deg++; }
+  } else {
+    const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : ALL_RAY_D);
+    for (let d = 0; d < dirs.length; d++) for (let k = 1; k < 8; k++) {
+      const nr = r + dirs[d][0]*k, nc = c + dirs[d][1]*k; if (!inB(nr, nc)) break;
+      const tp = cb[nr*8+nc]; if (!tp) deg++; else { if (tp*sig < 0) deg++; break; }
+    }
+  }
+  return deg / 8.0;
+}
+function runNCACPU(board, persp, genome, captureFields = false) {
+  const cb = canonicalizeBoard(board, persp), { charges, leak, xray } = unpackGenomeMeta(genome);
+  let v = new Float32Array(512), vNext = new Float32Array(512);
+  const inVec = new Float32Array(32), hid = new Float32Array(16);
+  for (let sq = 0; sq < 64; sq++) {
+    const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), off = sq * 8;
+    v[off] = sig * (ap ? charges[ap] : 0) * 0.5;
+    v[off + 1] = ap === 6 ? (sig > 0 ? -1 : 1) : 0;
+    v[off + 2] = sig > 0 ? localDeg(cb, sq) * 0.35 : 0;
+    v[off + 3] = sig < 0 ? localDeg(cb, sq) * 0.35 : 0;
+  }
+  let cohResidual = 0;
+  const perSqResid = captureFields ? new Float32Array(64) : null;
+  const perSqCurl = captureFields ? new Float32Array(64) : null;
+  const perSqPerm = captureFields ? new Float32Array(64) : null;
+  for (let t = 0; t < NCA_TICKS; t++) {
+    let stepDiffSq = 0;
+    for (let sq = 0; sq < 64; sq++) {
+      const r = sq >> 3, c = sq & 7, off = sq * 8;
+      for (let ch = 0; ch < 8; ch++) inVec[ch] = v[off + ch];
+      let a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0;
+      if (r + 1 < 8) {
+        if (c - 1 >= 0 && cb[(r+1)*8+c-1] === 1) { const o=((r+1)*8+c-1)*8; a0+=v[o]*1.1;a1+=v[o+1]*1.1;a2+=v[o+2]*1.1;a3+=v[o+3]*1.1;a4+=v[o+4]*1.1;a5+=v[o+5]*1.1;a6+=v[o+6]*1.1;a7+=v[o+7]*1.1; }
+        if (c + 1 < 8 && cb[(r+1)*8+c+1] === 1)  { const o=((r+1)*8+c+1)*8; a0+=v[o]*1.1;a1+=v[o+1]*1.1;a2+=v[o+2]*1.1;a3+=v[o+3]*1.1;a4+=v[o+4]*1.1;a5+=v[o+5]*1.1;a6+=v[o+6]*1.1;a7+=v[o+7]*1.1; }
+      }
+      if (r - 1 >= 0) {
+        if (c - 1 >= 0 && cb[(r-1)*8+c-1] === -1) { const o=((r-1)*8+c-1)*8; a0+=v[o]*1.1;a1+=v[o+1]*1.1;a2+=v[o+2]*1.1;a3+=v[o+3]*1.1;a4+=v[o+4]*1.1;a5+=v[o+5]*1.1;a6+=v[o+6]*1.1;a7+=v[o+7]*1.1; }
+        if (c + 1 < 8 && cb[(r-1)*8+c+1] === -1)  { const o=((r-1)*8+c+1)*8; a0+=v[o]*1.1;a1+=v[o+1]*1.1;a2+=v[o+2]*1.1;a3+=v[o+3]*1.1;a4+=v[o+4]*1.1;a5+=v[o+5]*1.1;a6+=v[o+6]*1.1;a7+=v[o+7]*1.1; }
+      }
+      for (let i = 0; i < 8; i++) {
+        const nr = r + KNIGHT_D[i][0], nc = c + KNIGHT_D[i][1];
+        if (inB(nr, nc)) { const nsq=nr*8+nc, wt=Math.abs(cb[nsq])===2?1:0.1, o=nsq*8; a0+=v[o]*wt;a1+=v[o+1]*wt;a2+=v[o+2]*wt;a3+=v[o+3]*wt;a4+=v[o+4]*wt;a5+=v[o+5]*wt;a6+=v[o+6]*wt;a7+=v[o+7]*wt; }
+      }
+      for (let i = 0; i < 8; i++) {
+        const nr = r + KING_D[i][0], nc = c + KING_D[i][1];
+        if (inB(nr, nc)) { const nsq=nr*8+nc, wt=Math.abs(cb[nsq])===6?0.9:0.14, o=nsq*8; a0+=v[o]*wt;a1+=v[o+1]*wt;a2+=v[o+2]*wt;a3+=v[o+3]*wt;a4+=v[o+4]*wt;a5+=v[o+5]*wt;a6+=v[o+6]*wt;a7+=v[o+7]*wt; }
+      }
+      inVec[8]=a0*0.22;inVec[9]=a1*0.22;inVec[10]=a2*0.22;inVec[11]=a3*0.22;inVec[12]=a4*0.22;inVec[13]=a5*0.22;inVec[14]=a6*0.22;inVec[15]=a7*0.22;
+      let r0=0,r1=0,r2=0,r3=0,r4=0,r5=0,r6=0,r7=0, permAcc=0;
+      for (let d = 0; d < 8; d++) {
+        const dr=ALL_RAY_D[d][0], dc=ALL_RAY_D[d][1], isO=d<4; let att=1;
+        for (let k = 1; k < 8; k++) {
+          const nr=r+dr*k, nc=c+dc*k; if (!inB(nr, nc)) break;
+          const nsq=nr*8+nc, np=Math.abs(cb[nsq]), boost=((isO&&(np===4||np===5))||(!isO&&(np===3||np===5)))?1:0.22, wt=att*boost, o=nsq*8;
+          permAcc+=att; r0+=v[o]*wt;r1+=v[o+1]*wt;r2+=v[o+2]*wt;r3+=v[o+3]*wt;r4+=v[o+4]*wt;r5+=v[o+5]*wt;r6+=v[o+6]*wt;r7+=v[o+7]*wt;
+          if (np) { att*=xray; if (att<0.06) break; }
+        }
+      }
+      inVec[16]=r0*0.18;inVec[17]=r1*0.18;inVec[18]=r2*0.18;inVec[19]=r3*0.18;inVec[20]=r4*0.18;inVec[21]=r5*0.18;inVec[22]=r6*0.18;inVec[23]=r7*0.18;
+      const upOff = r > 0 ? (r - 1)*64 + c*8 : -1, dnOff = r < 7 ? (r + 1)*64 + c*8 : -1;
+      let curlE = 0;
+      for (let ch = 0; ch < 8; ch++) {
+        const cv = 0.5*(inVec[8+ch]+inVec[16+ch]-inVec[ch]) + 0.35*((upOff>=0?v[upOff+ch]:0)-(dnOff>=0?v[dnOff+ch]:0));
+        inVec[24+ch] = cv; curlE += cv * cv;
+      }
+      if (captureFields && t === NCA_TICKS - 1) { perSqCurl[sq] = Math.sqrt(curlE); perSqPerm[sq] = permAcc / 28; }
+      for (let h = 0; h < 16; h++) { let acc = genome[512+h]; for (let i = 0; i < 32; i++) acc += inVec[i]*genome[i*16+h]; hid[h] = acc > 0 ? acc : 0; }
+      const p=cb[sq], sig=p>0?1:(p<0?-1:0), ap=Math.abs(p), g=ap?charges[ap]:0; let sqDiff=0;
+      for (let o = 0; o < 8; o++) {
+        let acc = genome[656+o]; for (let h = 0; h < 16; h++) acc += hid[h]*genome[528+h*8+o];
+        let nv = Math.max(-2.5, Math.min(2.5, (1-leak)*v[off+o] + 0.35*Math.tanh(acc)));
+        if (o===1 && ap===6) nv = sig>0?-1:1;
+        if (o===0 && ap) nv = 0.5*nv + 0.5*sig*g*0.5;
+        vNext[off+o] = nv; const d = nv - v[off+o]; sqDiff += d * d;
+      }
+      stepDiffSq += sqDiff;
+      if (captureFields && t === NCA_TICKS - 1) perSqResid[sq] = Math.sqrt(sqDiff);
+    }
+    const tmp = v; v = vNext; vNext = tmp;
+    if (t === NCA_TICKS - 1) cohResidual = stepDiffSq / 64.0;
+  }
+  const u8=0.5+softplus(genome[678]), u9=0.3+softplus(genome[679]), u10=0.3+softplus(genome[680]), u11=0.5+softplus(genome[681]);
+  let trauma = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const off=sq*8, p=cb[sq], sig=p>0?1:(p<0?-1:0), ap=Math.abs(p), g=ap?charges[ap]:0;
+    let err = 0; for (let j = 0; j < 8; j++) err += 0.25*genome[670+j]*v[off+j];
+    const f8 = v[off+1]<-0.15 ? Math.abs(v[off+1])*Math.max(0, v[off+3]-0.8*v[off+2]) : 0;
+    const f9 = v[off+1]>0.15 ? v[off+1]*v[off+2] : 0;
+    const f10 = (sig>0 && ap!==6) ? g*Math.max(0, v[off+3]-0.85*v[off+2]) : 0;
+    trauma += err + u8*f8 - u9*f9 + u10*f10 + u11*(-sig*g);
+  }
+  if (!captureFields) return { trauma, cohResidual };
+  const fields = new Float32Array(512), curl = new Float32Array(64), perm = new Float32Array(64), resid = new Float32Array(64);
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const csq = r*8+c, wsq = persp===1 ? csq : (7-r)*8+c;
+    for (let ch = 0; ch < 8; ch++) fields[wsq*8+ch] = v[csq*8+ch];
+    curl[wsq] = perSqCurl[csq]; perm[wsq] = perSqPerm[csq]; resid[wsq] = perSqResid[csq];
+  }
+  return { trauma, cohResidual, fields, curl, perm, resid };
+}
+
+function polyglotHash(st) {
+  let h = 0n; const b = st.b;
+  for (let r = 0; r < 8; r++) {
+    const pRow = 7 - r;
+    for (let c = 0; c < 8; c++) {
+      const p = b[r * 8 + c];
+      if (p) h ^= POLYGLOT_RANDOM[64 * POLYGLOT_PIECE_CODE[p] + 8 * pRow + c];
+    }
+  }
+  if (st.castle & 1) h ^= POLYGLOT_RANDOM[768];
+  if (st.castle & 2) h ^= POLYGLOT_RANDOM[769];
+  if (st.castle & 4) h ^= POLYGLOT_RANDOM[770];
+  if (st.castle & 8) h ^= POLYGLOT_RANDOM[771];
+  if (st.ep >= 0) {
+    const ef = st.ep & 7, pr = st.turn === 1 ? 3 : 4;
+    if ((ef > 0 && b[pr*8+ef-1] === st.turn) || (ef < 7 && b[pr*8+ef+1] === st.turn)) h ^= POLYGLOT_RANDOM[772 + ef];
+  }
+  if (st.turn === 1) h ^= POLYGLOT_RANDOM[780];
+  return h;
+}
+function decodePolyglotMove(rawMove, st) {
+  const tf=rawMove&7, tr=(rawMove>>3)&7, ff=(rawMove>>6)&7, fr=(rawMove>>9)&7, pc=(rawMove>>12)&7;
+  let fStr = FILES[ff] + (fr + 1), tStr = FILES[tf] + (tr + 1);
+  if (st) {
+    const fsq=(7-fr)*8+ff, tsq=(7-tr)*8+tf, p=st.b[fsq];
+    if (p===6 && fStr==="e1" && tStr==="h1" && st.b[tsq]===4) tStr="g1";
+    else if (p===6 && fStr==="e1" && tStr==="a1" && st.b[tsq]===4) tStr="c1";
+    else if (p===-6 && fStr==="e8" && tStr==="h8" && st.b[tsq]===-4) tStr="g8";
+    else if (p===-6 && fStr==="e8" && tStr==="a8" && st.b[tsq]===-4) tStr="c8";
+  }
+  return fStr + tStr + (["", "n", "b", "r", "q"][pc] || "");
+}
+
+// ============================================================================
+// APP STATE, LOCAL INDEXES, LIVE API CACHE
+// ============================================================================
+let activeGenome = decodeGenomeB64(CHAMPION_B64);
+let state = initState();
+let historyStack = []; // [{ state, epd, lastMoveUci, lastMoveSan }]
+let epdHistory = [toEPD(state)];
+let lastMoveInfo = null; // { uci, san, prevState, prevFen }
+let flipped = false, selectedSq = -1, hoverSq = -1, validTargets = [], overlayMode = 0, liveEval = null;
+let onlineMode = true;
+const apiCache = new Map();
+let querySeq = 0;
+
+const ecoMap = new Map(Object.entries(EMBEDDED_ECO)); // epd -> [eco, name]
+let ecoLabel = "EMBEDDED (" + ecoMap.size + ")";
+const pgnByEpd = new Map();
+let pgnGameCount = 0;
+let polyglotMap = new Map();
+let polyglotEntryCount = 0;
+
+let activeTrace = null;
+let activeTraceIdx = -1;
+
+function indexPgnText(text, label) {
+  const chunks = text.replace(/\r\n/g, "\n").split(/\n\s*\n(?=\[Event\s)/);
+  let added = 0;
+  for (const chunk of chunks) {
+    const tr = chunk.trim(); if (!tr) continue;
+    const tags = {}; let tm; const tre = /\[(\w+)\s+"([^"]*)"\]/g;
+    while ((tm = tre.exec(tr)) !== null) tags[tm[1]] = tm[2];
+    let body = tr.replace(/\[[^\]]*\]/g, " ").replace(/\{[^}]*\}/g, " ").replace(/;[^\n]*/g, " ");
+    while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, " ");
+    body = body.replace(/\$\d+/g, " ").replace(/\d+\.+/g, " ");
+    const toks = body.split(/\s+/).filter((t) => t && !["*","1-0","0-1","1/2-1/2"].includes(t));
+    if (!toks.length) continue;
+    let st = tags.FEN ? parseFEN(tags.FEN) : initState();
+    const yr = ((tags.Date || "").match(/^(\d{4})/) || [])[1] || "?";
+    const meta = { white: tags.White || "?", black: tags.Black || "?", year: yr, event: tags.Event || label, result: tags.Result || "*" };
+    const pend = []; let ok = true;
+    for (let i = 0; i < toks.length; i++) {
+      const leg = legalMoves(st), mv = parseMove(st, toks[i], leg);
+      if (!mv) { ok = false; break; }
+      pend.push([toEPD(st), { ...meta, nextMove: moveToSAN(st, mv, leg), nextUci: moveUCI(mv) }]);
+      st = mv.nxt;
+    }
+    if (ok) {
+      for (const [e, r] of pend) { if (!pgnByEpd.has(e)) pgnByEpd.set(e, []); pgnByEpd.get(e).push(r); }
+      added++; pgnGameCount++;
+    }
+  }
+  return added;
+}
+
+function loadPolyglotBuffer(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8.byteLength % 16 !== 0) throw new Error("Polyglot file size must be multiple of 16 bytes");
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  polyglotMap = new Map(); polyglotEntryCount = u8.byteLength / 16;
+  for (let i = 0; i < u8.byteLength; i += 16) {
+    const key = dv.getBigUint64(i, false);
+    const rawMove = dv.getUint16(i + 8, false);
+    const weight = dv.getUint16(i + 10, false);
+    const learn = dv.getUint32(i + 12, false);
+    if (!polyglotMap.has(key)) polyglotMap.set(key, []);
+    polyglotMap.get(key).push({ rawMove, weight, learn });
+  }
+  for (const arr of polyglotMap.values()) arr.sort((a, b) => b.weight - a.weight);
+  return polyglotEntryCount;
+}
+
+// ============================================================================
+// RENDERING
+// ============================================================================
+function drawChargeStrip() {
+  const { charges } = unpackGenomeMeta(activeGenome), pBase = charges[1] || 1;
+  document.getElementById("chargeStrip").innerHTML = [1,2,3,4,5,6].map((t) =>
+    '<div class="charge-pill"><div class="muted">' + PIECE_NAMES[t] + '</div><strong>' + charges[t].toFixed(3) + '</strong><div style="color:var(--accent)">' + (charges[t]/pBase).toFixed(2) + '&times;</div></div>'
+  ).join("");
+}
+function updateInspector() {
+  if (hoverSq < 0 || !liveEval) return;
+  const p = state.b[hoverSq], sqName = FILES[hoverSq & 7] + (8 - (hoverSq >> 3)), ap = Math.abs(p), off = hoverSq * 8;
+  const { charges } = unpackGenomeMeta(activeGenome);
+  const cells = []; for (let ch = 0; ch < 8; ch++) cells.push('<div class="vec-cell">v' + ch + ': ' + liveEval.fields[off+ch].toFixed(2) + '</div>');
+  document.getElementById("inspector").innerHTML = '<strong>' + sqName + '</strong> &middot; ' + (p ? ((p>0?"White ":"Black ")+PIECE_NAMES[ap]) : "Empty") +
+    ' (g=' + (ap ? charges[ap].toFixed(3) : "0.000") + ') &middot; Curl=' + liveEval.curl[hoverSq].toFixed(3) + ' &middot; Resid=' + liveEval.resid[hoverSq].toFixed(4) +
+    '<div class="vec-grid">' + cells.join("") + '</div>';
+}
+function renderBoard() {
+  const cv = document.getElementById("board"), ctx = cv.getContext("2d"), S = cv.width / 8;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let vr = 0; vr < 8; vr++) for (let vc = 0; vc < 8; vc++) {
+    const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc, sq = r * 8 + c;
+    const base = ((r + c) & 1) === 0 ? 36 : 24;
+    let R = base, G = base + 3, B = base + 9;
+    if (liveEval) {
+      const off = sq * 8;
+      if (overlayMode === 0) {
+        R = Math.min(235, base + Math.max(0, liveEval.fields[off+3]) * 185);
+        G = Math.min(225, base + Math.max(0, liveEval.fields[off+2]) * 155);
+        B = Math.min(240, base + 10 + Math.abs(liveEval.fields[off]) * 145);
+      } else if (overlayMode === 1) {
+        const pot = liveEval.fields[off+1], mob = liveEval.fields[off+2] - liveEval.fields[off+3];
+        R = Math.min(240, base + Math.max(0, pot)*170 + Math.max(0, -mob)*90);
+        G = Math.min(220, base + Math.max(0, mob)*110);
+        B = Math.min(245, base + Math.max(0, -pot)*185 + 15);
+      } else if (overlayMode === 2) {
+        const cvv = liveEval.curl[sq]; R=Math.min(245,base+cvv*190); G=Math.min(210,base+cvv*95); B=Math.min(245,base+24+cvv*210);
+      } else if (overlayMode === 3) {
+        const pm = liveEval.perm[sq]; R=Math.min(220,base+(1-Math.min(1,pm))*130); G=Math.min(235,base+pm*165); B=Math.min(240,base+pm*140);
+      } else {
+        const rs = liveEval.resid[sq]; R=Math.min(250,base+rs*520); G=Math.min(220,base+Math.max(0,0.08-rs)*1400); B=Math.min(235,base+20+rs*260);
+      }
+    }
+    if (selectedSq === sq) { R = Math.min(255, R + 55); G = Math.min(255, G + 45); }
+    if (hoverSq === sq) { R = Math.min(255, R + 22); G = Math.min(255, G + 22); B = Math.min(255, B + 28); }
+    ctx.fillStyle = "rgb(" + (R|0) + "," + (G|0) + "," + (B|0) + ")";
+    ctx.fillRect(vc * S, vr * S, S, S);
+    if (validTargets.some((m) => m.t === sq)) {
+      ctx.fillStyle = "rgba(251,191,36,0.65)"; ctx.beginPath(); ctx.arc(vc*S+S*0.5, vr*S+S*0.5, S*0.16, 0, Math.PI*2); ctx.fill();
+    }
+    const p = state.b[sq];
+    if (p) {
+      ctx.font = Math.round(S * 0.68) + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = p > 0 ? "#f8fafc" : "#0b0f17"; ctx.strokeStyle = p > 0 ? "#0b0f17" : "#e2e8f0"; ctx.lineWidth = 1.5;
+      ctx.fillText(GLYPHS[p], vc*S+S*0.5, vr*S+S*0.54); ctx.strokeText(GLYPHS[p], vc*S+S*0.5, vr*S+S*0.54);
+    }
+    if (vr === 7) { ctx.font="10px monospace"; ctx.fillStyle="rgba(226,232,240,0.65)"; ctx.textAlign="right"; ctx.fillText(FILES[c], (vc+1)*S-3, (vr+1)*S-3); }
+    if (vc === 0) { ctx.font="10px monospace"; ctx.fillStyle="rgba(226,232,240,0.65)"; ctx.textAlign="left"; ctx.fillText(String(8-r), vc*S+3, vr*S+11); }
+  }
+}
+
+// ============================================================================
+// PRECEDENT QUERYING (5 SOURCES)
+// ============================================================================
+async function fetchCachedJson(url, headers = {}) {
+  const key = url + (headers.Authorization ? "#auth" : "");
+  if (apiCache.has(key)) return { ok: true, cached: true, data: apiCache.get(key) };
+  const resp = await fetch(url, { headers: { Accept: "application/json", ...headers } });
+  if (!resp.ok) return { ok: false, status: resp.status, error: "HTTP " + resp.status };
+  const data = await resp.json();
+  apiCache.set(key, data);
+  return { ok: true, cached: false, data };
+}
+
+function renderWDLBar(w, d, b) {
+  const t = w + d + b; if (!t) return "";
+  return '<div class="wdl-bar">' +
+    '<div class="wdl-w" style="width:' + (100*w/t).toFixed(1) + '%"></div>' +
+    '<div class="wdl-d" style="width:' + (100*d/t).toFixed(1) + '%"></div>' +
+    '<div class="wdl-b" style="width:' + (100*b/t).toFixed(1) + '%"></div></div>' +
+    '<div class="mini muted">' + t.toLocaleString() + ' games &middot; W ' + (100*w/t).toFixed(1) + '% / D ' + (100*d/t).toFixed(1) + '% / B ' + (100*b/t).toFixed(1) + '%</div>';
+}
+
+function playUciMove(uci) {
+  const leg = legalMoves(state), mv = parseMove(state, uci, leg);
+  if (!mv) return;
+  const san = moveToSAN(state, mv, leg);
+  pushState(mv.nxt, uci, san);
+  document.getElementById("log").textContent = "Played " + san + " (" + uci + ").";
+}
+
+function updatePrecedentPanel() {
+  const seq = ++querySeq;
+  const epd = toEPD(state);
+  const fen = toFEN(state);
+  const pieces = countPieces(state);
+
+  // Source 1: CC0 ECO Opening Index
+  document.getElementById("ecoBadge").textContent = ecoLabel;
+  const ecoExact = ecoMap.get(epd);
+  let ecoAnc = null;
+  if (!ecoExact) {
+    for (let i = epdHistory.length - 1; i >= 0; i--) {
+      const h = ecoMap.get(epdHistory[i]);
+      if (h) { ecoAnc = { eco: h[0], name: h[1], ply: i }; break; }
+    }
+  }
+  const ecoEl = document.getElementById("ecoBody");
+  if (ecoExact) {
+    ecoEl.innerHTML = '<strong>' + esc(ecoExact[0]) + '</strong> &mdash; ' + esc(ecoExact[1]) + ' <span class="badge ok">EXACT EPD</span>';
+  } else if (ecoAnc) {
+    ecoEl.innerHTML = 'Last known (ply ' + ecoAnc.ply + '): <strong>' + esc(ecoAnc.eco) + '</strong> &mdash; ' + esc(ecoAnc.name);
+  } else {
+    ecoEl.innerHTML = '<span class="muted">Not in current ECO subset. Drop full <code>eco_openings_cc0.json</code> (3,865 openings) for complete coverage.</span>';
+  }
+
+  // Source 2: Local PGN & Polyglot (.bin)
+  const pgnHits = pgnByEpd.get(epd) || [];
+  const pk = polyglotHash(state);
+  const polyEntries = polyglotMap.get(pk) || [];
+  const localBadge = document.getElementById("localBadge");
+  localBadge.textContent = pgnGameCount + " PGN / " + polyglotEntryCount + " BIN";
+  localBadge.className = "badge" + ((pgnHits.length || polyEntries.length) ? " ok" : "");
+  let localHtml = '<div class="mini muted">Polyglot key: <code>0x' + pk.toString(16).padStart(16, "0") + '</code></div>';
+  if (polyEntries.length) {
+    const tw = polyEntries.reduce((s, e) => s + e.weight, 0);
+    localHtml += '<div style="margin-top:4px;"><strong>Polyglot Book (' + polyEntries.length + '):</strong> ' +
+      polyEntries.slice(0, 6).map((e) => {
+        const uci = decodePolyglotMove(e.rawMove, state);
+        return '<span class="ply-chip" data-uci="' + uci + '" onclick="playUciMove(this.dataset.uci)">' + uci + ' (' + (tw ? (100*e.weight/tw).toFixed(0) : 0) + '%)</span>';
+      }).join(" ") + '</div>';
+  }
+  if (pgnHits.length) {
+    localHtml += '<ul class="gm-list">' + pgnHits.slice(0, 6).map((g) =>
+      '<li>' + esc(g.white) + ' vs ' + esc(g.black) + ' (' + esc(g.year) + ') [' + esc(g.result) + '] &rarr; <strong>' + esc(g.nextMove) + '</strong></li>'
+    ).join("") + '</ul>';
+  } else if (!polyEntries.length) {
+    localHtml += '<div class="muted" style="margin-top:3px;">No local PGN/Polyglot hits at this position.</div>';
+  }
+  document.getElementById("localBody").innerHTML = localHtml;
+
+  // Source 3: Lichess Masters (Live CORS * or offline)
+  const overallBadge = document.getElementById("overallBadge");
+  const mBadge = document.getElementById("mastersBadge");
+  const mBody = document.getElementById("mastersBody");
+  const tbBadge = document.getElementById("tbBadge");
+  const tbBody = document.getElementById("tbBody");
+  const hBadge = document.getElementById("humanBadge");
+  const hBody = document.getElementById("humanBody");
+
+  if (!onlineMode) {
+    mBadge.textContent = "OFFLINE"; mBadge.className = "badge warn";
+    mBody.innerHTML = '<span class="muted">Live queries paused (Offline mode). Click <em>Online (CORS *)</em> or inspect recorded Champion study traces.</span>';
+    tbBadge.textContent = pieces <= 7 ? "OFFLINE" : "> 7 PIECES";
+    tbBody.innerHTML = '<span class="muted">' + (pieces <= 7 ? 'Enable Online mode for live 7-piece Syzygy.' : 'Position has ' + pieces + ' pieces.') + '</span>';
+    overallBadge.textContent = "OFFLINE"; overallBadge.className = "badge warn";
+    return;
+  }
+
+  mBadge.textContent = "QUERYING..."; mBadge.className = "badge";
+  const mUrl = "https://explorer.lichess.ovh/masters?fen=" + encodeURIComponent(fen) + "&moves=40&topGames=5";
+  fetchCachedJson(mUrl).then((res) => {
+    if (seq !== querySeq) return;
+    if (!res.ok) {
+      mBadge.textContent = "ERROR"; mBadge.className = "badge warn";
+      mBody.innerHTML = '<span class="muted">Could not reach explorer.lichess.ovh/masters (' + esc(res.error) + ').</span>';
+      overallBadge.textContent = "API ERR"; overallBadge.className = "badge warn";
+      return;
+    }
+    const d = res.data, total = (d.white || 0) + (d.draws || 0) + (d.black || 0);
+    if (total === 0) {
+      mBadge.textContent = "NOVELTY (TN)"; mBadge.className = "badge tn";
+      overallBadge.textContent = "NOVELTY (TN)"; overallBadge.className = "badge tn";
+      mBody.innerHTML = '<div><span class="badge tn">MASTER THEORETICAL NOVELTY (TN)</span> <strong>0</strong> OTB Master games reached this position.</div>';
+      return;
+    }
+    mBadge.textContent = total.toLocaleString() + (res.cached ? " [CACHED]" : " GAMES");
+    mBadge.className = "badge ok";
+    overallBadge.textContent = "IN MASTER BOOK"; overallBadge.className = "badge ok";
+    let html = renderWDLBar(d.white || 0, d.draws || 0, d.black || 0);
+    if (d.opening) html += '<div class="mini">API ECO: <strong>' + esc(d.opening.eco) + '</strong> ' + esc(d.opening.name) + '</div>';
+    if (d.moves && d.moves.length) {
+      html += '<table class="moves"><tr><th>#</th><th>Move</th><th>Games</th><th>Avg</th><th>W/D/B%</th></tr>' +
+        d.moves.slice(0, 8).map((m, i) => {
+          const mt = m.white + m.draws + m.black;
+          return '<tr class="clickable" data-uci="' + m.uci + '" onclick="playUciMove(this.dataset.uci)">' +
+            '<td>' + (i + 1) + '</td><td><strong>' + esc(m.san) + '</strong></td>' +
+            '<td>' + mt.toLocaleString() + '</td><td>' + (m.averageRating || "-") + '</td>' +
+            '<td>' + Math.round(100*m.white/mt) + '/' + Math.round(100*m.draws/mt) + '/' + Math.round(100*m.black/mt) + '</td></tr>';
+        }).join("") + '</table>';
+    }
+    if (d.topGames && d.topGames.length) {
+      html += '<ul class="gm-list">' + d.topGames.slice(0, 5).map((g) =>
+        '<li><a href="https://lichess.org/' + esc(g.id) + '" target="_blank" rel="noopener">' +
+        esc(g.white?.name || "?") + ' vs ' + esc(g.black?.name || "?") + ' (' + esc(g.year || "?") + ')</a> ' +
+        '<span class="muted">[' + esc(g.winner || "draw") + ']</span></li>'
+      ).join("") + '</ul>';
+    }
+    mBody.innerHTML = html;
+  }).catch((err) => {
+    if (seq !== querySeq) return;
+    mBadge.textContent = "UNREACHABLE"; mBadge.className = "badge warn";
+    mBody.innerHTML = '<span class="muted">Network error: ' + esc(err.message) + '</span>';
+  });
+
+  // Source 4: Live 7-piece Syzygy Tablebase
+  if (pieces <= 7) {
+    tbBadge.textContent = "QUERYING..."; tbBadge.className = "badge";
+    const tbUrl = "https://tablebase.lichess.ovh/standard?fen=" + encodeURIComponent(fen);
+    fetchCachedJson(tbUrl).then((res) => {
+      if (seq !== querySeq) return;
+      if (!res.ok) { tbBadge.textContent = "ERR"; tbBody.innerHTML = esc(res.error); return; }
+      const d = res.data;
+      tbBadge.textContent = String(d.category || "OK").toUpperCase();
+      tbBadge.className = "badge " + (d.category === "win" ? "ok" : (d.category === "loss" ? "tn" : "warn"));
+      const best = d.moves && d.moves[0];
+      tbBody.innerHTML = '<div>Side to move: <strong>' + esc(d.category) + '</strong> &middot; DTZ=' + esc(d.dtz) + ' &middot; DTM=' + esc(d.dtm) + '</div>' +
+        (best ? '<div style="margin-top:4px;">Best move: <span class="ply-chip" data-uci="' + best.uci + '" onclick="playUciMove(this.dataset.uci)"><strong>' + esc(best.san) + '</strong> (' + best.uci + ')</span> <span class="mini muted">(opponent ' + esc(best.category) + ')</span></div>' : '');
+    }).catch((err) => {
+      if (seq !== querySeq) return;
+      tbBadge.textContent = "ERR"; tbBody.textContent = err.message;
+    });
+  } else {
+    tbBadge.textContent = "> 7 PIECES"; tbBadge.className = "badge";
+    tbBody.innerHTML = '<span class="muted">Position has ' + pieces + ' pieces. Syzygy activates automatically at &le; 7 pieces.</span>';
+  }
+
+  // Source 5: Optional Authenticated Lichess Billions Human Pool
+  const tok = document.getElementById("tokenIn").value.trim();
+  if (!tok) {
+    hBadge.textContent = "NO TOKEN"; hBadge.className = "badge";
+    hBody.innerHTML = '<span class="muted">Skipped cleanly (HTTP 401 without Bearer token). Enter optional token above to unlock billions of human games.</span>';
+  } else {
+    hBadge.textContent = "QUERYING..."; hBadge.className = "badge";
+    const hUrl = "https://explorer.lichess.ovh/lichess?fen=" + encodeURIComponent(fen) + "&moves=8&topGames=3";
+    fetchCachedJson(hUrl, { Authorization: "Bearer " + tok }).then((res) => {
+      if (seq !== querySeq) return;
+      if (!res.ok) { hBadge.textContent = "HTTP " + res.status; hBadge.className = "badge warn"; hBody.textContent = res.error; return; }
+      const d = res.data;
+      hBadge.textContent = ((d.white||0)+(d.draws||0)+(d.black||0)).toLocaleString() + " GAMES";
+      hBadge.className = "badge ok";
+      hBody.innerHTML = renderWDLBar(d.white || 0, d.draws || 0, d.black || 0);
+    }).catch((err) => { if (seq === querySeq) { hBadge.textContent = "ERR"; hBody.textContent = err.message; } });
+  }
+}
+
+function pushState(nxtState, uci, san) {
+  historyStack.push({ state, epdHistory: epdHistory.slice(), lastMoveInfo });
+  state = nxtState;
+  epdHistory.push(toEPD(state));
+  lastMoveInfo = uci ? { uci, san } : null;
+  selectedSq = -1; validTargets = [];
+  refreshAll();
+}
+
+function refreshAll() {
+  liveEval = runNCACPU(state.b, state.turn, activeGenome, true);
+  document.getElementById("stTrauma").textContent = liveEval.trauma.toFixed(2) + " / " + liveEval.cohResidual.toFixed(4);
+  document.getElementById("stMeta").textContent = countPieces(state) + " / " + (state.turn === 1 ? "White" : "Black");
+  document.getElementById("fenIn").value = toFEN(state);
+  drawChargeStrip(); updateInspector(); renderBoard(); updatePrecedentPanel();
+}
+
+function runEngineMove() {
+  const moves = legalMoves(state);
+  if (!moves.length) { document.getElementById("log").textContent = "Game over."; return; }
+  const preset = document.getElementById("presetSel").value;
+  const twoPly = preset === "champ2";
+  const persp = state.turn;
+  let chosen = moves[0], best = Infinity;
+  const t0 = performance.now();
+  if (!twoPly) {
+    for (const m of moves) { const s = runNCACPU(m.nxt.b, persp, activeGenome, false).trauma; if (s < best) { best = s; chosen = m; } }
+  } else {
+    for (const m of moves) {
+      const reps = legalMoves(m.nxt);
+      let worst;
+      if (!reps.length) {
+        const oppK = m.nxt.b.indexOf(-6 * persp);
+        if (isSquareAttacked(m.nxt.b, oppK, persp)) { chosen = m; best = -999; break; }
+        worst = 0;
+      } else {
+        worst = -Infinity;
+        for (const r of reps) { const s = runNCACPU(r.nxt.b, persp, activeGenome, false).trauma; if (s > worst) worst = s; }
+      }
+      if (worst < best) { best = worst; chosen = m; }
+    }
+  }
+  const san = moveToSAN(state, chosen, moves), uci = moveUCI(chosen), dt = performance.now() - t0;
+  pushState(chosen.nxt, uci, san);
+  document.getElementById("log").textContent = "Engine (" + preset + ") played " + san + " (" + uci + ") · trauma " + best.toFixed(3) + " · " + dt.toFixed(1) + " ms";
+}
+
+// ============================================================================
+// RECORDED STUDY TRACE REPLAYER
+// ============================================================================
+function getTraceList() {
+  const out = [];
+  for (const mode of ["1ply", "2ply"]) {
+    for (const sc of EMBEDDED_STUDY.scenarios[mode] || []) {
+      out.push({ mode, ...sc });
+    }
+  }
+  return out;
+}
+const ALL_TRACES = getTraceList();
+
+function loadTraceAt(traceIdx, stepIdx) {
+  activeTrace = ALL_TRACES[traceIdx];
+  activeTraceIdx = stepIdx; // -1 = seed start position, 0..N-1 = after ply i
+  let st = initState();
+  const hist = [toEPD(st)];
+  for (const sm of activeTrace.seedMoves) {
+    const mv = parseMove(st, sm); if (mv) { st = mv.nxt; hist.push(toEPD(st)); }
+  }
+  for (let i = 0; i <= stepIdx && i < activeTrace.plies.length; i++) {
+    const mv = parseMove(st, activeTrace.plies[i].uci);
+    if (mv) { st = mv.nxt; hist.push(toEPD(st)); }
+  }
+  state = st; epdHistory = hist; historyStack = [];
+  selectedSq = -1; validTargets = [];
+  renderTraceStrip();
+  refreshAll();
+  const p = stepIdx >= 0 ? activeTrace.plies[stepIdx] : null;
+  document.getElementById("traceNote").innerHTML = p
+    ? ('Recorded ' + esc(activeTrace.mode) + ' ply ' + p.plyFromStart + ': <strong>' + esc(p.san) + '</strong> &middot; ' +
+       (p.isNovelty ? '<span class="badge tn">NOVELTY (TN)</span> 0 Master games' : (p.moveMasterGames + ' / ' + p.positionMasterGames + ' Master games (rank #' + p.moveMasterRank + ')')) +
+       (p.topCitedGame ? ' &middot; <a style="color:#7dd3fc" href="' + esc(p.topCitedGame.url) + '" target="_blank" rel="noopener">' + esc(p.topCitedGame.white) + ' vs ' + esc(p.topCitedGame.black) + ' (' + esc(p.topCitedGame.year) + ')</a>' : ''))
+    : ('Seed start: ' + (activeTrace.seedMoves.length ? esc(activeTrace.seedMoves.join(" ")) : "Startpos") + (activeTrace.startEco ? ' &middot; ' + esc(activeTrace.startEco.eco + " " + activeTrace.startEco.name) : ""));
+}
+
+function renderTraceStrip() {
+  if (!activeTrace) return;
+  document.getElementById("traceStrip").innerHTML = activeTrace.plies.map((p, i) =>
+    '<span class="ply-chip' + (p.isNovelty ? " tn" : "") + (i === activeTraceIdx ? " active" : "") +
+    '" onclick="loadTraceAt(' + document.getElementById("traceSel").value + ',' + i + ')">' +
+    esc(p.san) + (p.isNovelty ? " [TN]" : "") + '</span>'
+  ).join("");
+}
+
+function setupUI() {
+  const s1 = EMBEDDED_STUDY.summary["1ply"], s2 = EMBEDDED_STUDY.summary["2ply"];
+  document.getElementById("studySummaryLine").innerHTML =
+    '1-ply: ' + (100*s1.openingMovesFractionInMasters).toFixed(1) + '% opening moves in Masters, mean TN ply ' + s1.meanOpeningPlyAtTN +
+    ' · 2-ply: ' + (100*s2.openingMovesFractionInMasters).toFixed(1) + '% in Masters, mean TN ply ' + s2.meanOpeningPlyAtTN;
+
+  const sel = document.getElementById("traceSel");
+  sel.innerHTML = ALL_TRACES.map((t, i) =>
+    '<option value="' + i + '">[' + t.mode + '] ' + esc(t.label) + ' (TN@' + (t.noveltyPlyFromStart ?? "—") + ')</option>'
+  ).join("");
+  sel.addEventListener("change", () => loadTraceAt(parseInt(sel.value, 10), -1));
+  document.getElementById("tracePrevBtn").addEventListener("click", () => { if (activeTrace) loadTraceAt(parseInt(sel.value, 10), Math.max(-1, activeTraceIdx - 1)); });
+  document.getElementById("traceNextBtn").addEventListener("click", () => { if (activeTrace) loadTraceAt(parseInt(sel.value, 10), Math.min(activeTrace.plies.length - 1, activeTraceIdx + 1)); });
+  document.getElementById("traceResetBtn").addEventListener("click", () => loadTraceAt(parseInt(sel.value, 10), -1));
+
+  const cv = document.getElementById("board");
+  const getSq = (e) => {
+    const rect = cv.getBoundingClientRect();
+    const vc = Math.max(0, Math.min(7, Math.floor(((e.clientX - rect.left) / rect.width) * 8)));
+    const vr = Math.max(0, Math.min(7, Math.floor(((e.clientY - rect.top) / rect.height) * 8)));
+    return (flipped ? 7 - vr : vr) * 8 + (flipped ? 7 - vc : vc);
+  };
+  cv.addEventListener("mousemove", (e) => { const sq = getSq(e); if (sq !== hoverSq) { hoverSq = sq; updateInspector(); renderBoard(); } });
+  cv.addEventListener("click", (e) => {
+    const sq = getSq(e), hs = parseInt(document.getElementById("sideSel").value, 10);
+    if (hs === 0 || state.turn === hs) {
+      const hit = validTargets.find((m) => m.t === sq && (!m.promo || m.promo === 5));
+      if (hit) {
+        const san = moveToSAN(state, hit); pushState(hit.nxt, moveUCI(hit), san);
+        document.getElementById("log").textContent = "Played " + san + ".";
+        if (hs !== 0) setTimeout(runEngineMove, 80);
+        return;
+      }
+      if (state.b[sq] * state.turn > 0) {
+        selectedSq = sq; validTargets = legalMoves(state).filter((m) => m.f === sq); renderBoard(); return;
+      }
+    }
+    if (state.b[sq] && liveEval) {
+      const mod = new Int8Array(state.b); mod[sq] = 0;
+      const dE = runNCACPU(mod, state.turn, activeGenome, false).trauma - liveEval.trauma;
+      document.getElementById("log").textContent = "Lesion on " + FILES[sq&7] + (8-(sq>>3)) + ": ΔE = " + (dE>=0?"+":"") + dE.toFixed(4) + " trauma.";
+    }
+    selectedSq = -1; validTargets = []; renderBoard();
+  });
+
+  document.querySelectorAll(".overlay-btn").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".overlay-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active"); overlayMode = parseInt(btn.dataset.ov, 10); renderBoard();
+  }));
+  document.getElementById("presetSel").addEventListener("change", (e) => {
+    const v = e.target.value;
+    activeGenome = (v === "gen0") ? makeFlatPriorGenome() : (v === "hodge" ? makeHodgePhysicsPrior() : decodeGenomeB64(CHAMPION_B64));
+    refreshAll();
+  });
+  document.getElementById("newBtn").addEventListener("click", () => {
+    state = initState(); epdHistory = [toEPD(state)]; historyStack = []; lastMoveInfo = null; selectedSq = -1; validTargets = []; refreshAll();
+    document.getElementById("log").textContent = "Started new game.";
+  });
+  document.getElementById("stepBtn").addEventListener("click", runEngineMove);
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    const prev = historyStack.pop(); if (!prev) return;
+    state = prev.state; epdHistory = prev.epdHistory; lastMoveInfo = prev.lastMoveInfo; selectedSq = -1; validTargets = []; refreshAll();
+  });
+  document.getElementById("flipBtn").addEventListener("click", () => { flipped = !flipped; renderBoard(); });
+  document.getElementById("netModeBtn").addEventListener("click", (e) => {
+    onlineMode = !onlineMode; e.target.textContent = onlineMode ? "Online (CORS *)" : "Offline Only";
+    e.target.classList.toggle("active-pill", onlineMode); updatePrecedentPanel();
+  });
+  document.getElementById("loadFenBtn").addEventListener("click", () => {
+    try { state = parseFEN(document.getElementById("fenIn").value); epdHistory = [toEPD(state)]; historyStack = []; refreshAll(); }
+    catch (err) { document.getElementById("log").textContent = "FEN Error: " + err.message; }
+  });
+  document.getElementById("tokenIn").addEventListener("change", updatePrecedentPanel);
+
+  // Drag & drop / file picker for .pgn, .bin, eco_openings_cc0.json
+  const dz = document.getElementById("dropZone"), fi = document.getElementById("fileIn");
+  const handleFiles = async (files) => {
+    const msgs = [];
+    for (const f of files) {
+      const name = f.name.toLowerCase();
+      try {
+        if (name.endsWith(".bin")) {
+          const n = loadPolyglotBuffer(await f.arrayBuffer());
+          msgs.push(f.name + ": " + n + " Polyglot entries");
+        } else if (name.endsWith(".json")) {
+          const obj = JSON.parse(await f.text());
+          const src = obj.openings || obj;
+          ecoMap.clear();
+          for (const [k, v] of Object.entries(src)) ecoMap.set(k, Array.isArray(v) ? v : [v.eco, v.name]);
+          ecoLabel = "FULL (" + ecoMap.size + ")";
+          msgs.push(f.name + ": " + ecoMap.size + " ECO openings");
+        } else {
+          const n = indexPgnText(await f.text(), f.name);
+          msgs.push(f.name + ": " + n + " PGN games");
+        }
+      } catch (err) { msgs.push(f.name + " ERR: " + err.message); }
+    }
+    document.getElementById("libStatus").textContent = msgs.join(" · ");
+    updatePrecedentPanel();
+  };
+  dz.addEventListener("click", () => fi.click());
+  fi.addEventListener("change", () => { if (fi.files.length) handleFiles(fi.files); });
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+  loadTraceAt(0, -1); // Initialize on White from Startpos recorded study line
+}
+
+setupUI();
+</script>
+</body>
+</html>
