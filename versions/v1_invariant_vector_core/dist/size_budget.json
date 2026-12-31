@@ -1,0 +1,14 @@
+{
+  "js13k_limit_bytes": 13312,
+  "full_html_raw_bytes": 64459,
+  "full_html_gzip_bytes": 18562,
+  "js13k_html_raw_bytes": 18975,
+  "js13k_html_gzip_bytes": 8133,
+  "js13k_zip_bytes": 8233,
+  "js13k_headroom_bytes": 5079,
+  "js13k_used_pct": 61.85,
+  "genome_b64_raw_bytes": 912,
+  "genome_int8_raw_bytes": 684,
+  "genome_b64_gzip_bytes": 711,
+  "passes_js13k": true
+}

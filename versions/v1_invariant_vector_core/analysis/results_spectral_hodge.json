@@ -1,0 +1,826 @@
+{
+  "metadata": {
+    "python_version": "3.12 stdlib only",
+    "seed": 20261230,
+    "sparse_control_seed": 20261231,
+    "runtime_seconds": 11.65,
+    "edge_flow_definition": {
+      "orientation": "canonical undirected edge e=(u,v) with u<v; signed flow from u to v",
+      "polarity": "White=+1, Black=-1",
+      "direct_attack_or_defense_weight": 1.0,
+      "quiet_pawn_push_weight": 0.5,
+      "xray_ray_1blocker_weight": 0.25,
+      "max_blockers_traversed": 2
+    },
+    "perft_verification": {
+      "perft_1": 20,
+      "perft_2": 400,
+      "perft_3": 8902,
+      "verified": true
+    }
+  },
+  "experiment_a_piece_value_emergence": {
+    "n_boards": 300,
+    "walk_depth_range_plies": [
+      6,
+      60
+    ],
+    "classical_reference": {
+      "P": 1.0,
+      "N": 3.0,
+      "B": 3.25,
+      "R": 5.0,
+      "Q": 9.0
+    },
+    "doc_reference": {
+      "P": 1.0,
+      "N": 3.1,
+      "B": 3.25,
+      "R": 5.0,
+      "Q": 9.2
+    },
+    "raw_metrics": {
+      "P": {
+        "count": 4206,
+        "legal_move_deg": 1.1938872970391594,
+        "attack_reach": 1.7379933428435568,
+        "pagerank_influence": 0.043159811533148955,
+        "king_zone_constriction": 0.006188249590532033,
+        "pin_holonomy_restriction": 0.25674034491134323,
+        "opp_mobility_unlock": 0.33228078698081126
+      },
+      "N": {
+        "count": 1082,
+        "legal_move_deg": 2.9775280898876404,
+        "attack_reach": 4.410351201478743,
+        "pagerank_influence": 0.08362079490898319,
+        "king_zone_constriction": 0.01920312179092214,
+        "pin_holonomy_restriction": 0.25733207190160834,
+        "opp_mobility_unlock": 0.2847682119205298
+      },
+      "B": {
+        "count": 1093,
+        "legal_move_deg": 2.78348623853211,
+        "attack_reach": 4.527904849039341,
+        "pagerank_influence": 0.07670451915340197,
+        "king_zone_constriction": 0.017942462132764042,
+        "pin_holonomy_restriction": 0.3058933582787652,
+        "opp_mobility_unlock": 0.3255378858746492
+      },
+      "R": {
+        "count": 1169,
+        "legal_move_deg": 2.3510273972602738,
+        "attack_reach": 4.2985457656116335,
+        "pagerank_influence": 0.06583745783102879,
+        "king_zone_constriction": 0.0035167759718657925,
+        "pin_holonomy_restriction": 0.06375545851528384,
+        "opp_mobility_unlock": 0.06550218340611354
+      },
+      "Q": {
+        "count": 508,
+        "legal_move_deg": 6.694444444444445,
+        "attack_reach": 10.98228346456693,
+        "pagerank_influence": 0.1786687094562253,
+        "king_zone_constriction": 0.050579615048118975,
+        "pin_holonomy_restriction": 0.7891566265060241,
+        "opp_mobility_unlock": 0.8313253012048193
+      },
+      "K": {
+        "count": 600,
+        "legal_move_deg": 2.5966666666666667,
+        "attack_reach": 5.918333333333333,
+        "pagerank_influence": 0.0905583621100774,
+        "king_zone_constriction": 0.0,
+        "pin_holonomy_restriction": 0.0,
+        "opp_mobility_unlock": 0.0
+      }
+    },
+    "normalized_to_pawn": {
+      "P": {
+        "legal_move_deg": 1.0,
+        "attack_reach": 1.0,
+        "pagerank_influence": 1.0,
+        "king_zone_constriction": 1.0,
+        "pin_holonomy_restriction": 1.0
+      },
+      "N": {
+        "legal_move_deg": 2.493977528089888,
+        "attack_reach": 2.537611101698987,
+        "pagerank_influence": 1.9374689540698786,
+        "king_zone_constriction": 3.10315889978044,
+        "pin_holonomy_restriction": 1.0023047682298216
+      },
+      "B": {
+        "legal_move_deg": 2.3314480733944953,
+        "attack_reach": 2.6052486723747568,
+        "pagerank_influence": 1.777220901312068,
+        "king_zone_constriction": 2.8994406043699095,
+        "pin_holonomy_restriction": 1.191450289530441
+      },
+      "R": {
+        "legal_move_deg": 1.9692205479452054,
+        "attack_reach": 2.4732809152069124,
+        "pagerank_influence": 1.5254343217060213,
+        "king_zone_constriction": 0.5682989867193509,
+        "pin_holonomy_restriction": 0.2483266061565029
+      },
+      "Q": {
+        "legal_move_deg": 5.607266666666667,
+        "attack_reach": 6.318944494113339,
+        "pagerank_influence": 4.139700872396038,
+        "king_zone_constriction": 8.173493054563497,
+        "pin_holonomy_restriction": 3.0737538612349113
+      },
+      "K": {
+        "legal_move_deg": 2.1749680000000002,
+        "attack_reach": 3.405268125854993,
+        "pagerank_influence": 2.098210323289385,
+        "king_zone_constriction": 0.0,
+        "pin_holonomy_restriction": 0.0
+      }
+    },
+    "composite_geometric_index_4_pagerank": {
+      "P": 1.0,
+      "N": 1.968941327395902,
+      "B": 1.9450883190633164,
+      "R": 0.8069042479423975,
+      "Q": 4.914159395666057
+    },
+    "composite_geometric_index_4_reach": {
+      "P": 1.0,
+      "N": 2.1063491080299133,
+      "B": 2.140258687348358,
+      "R": 0.9105252314704576,
+      "Q": 5.462206743194789
+    },
+    "composite_geometric_index_3_kinematic": {
+      "P": 1.0,
+      "N": 2.465909313371009,
+      "B": 2.2903074826996423,
+      "R": 1.1951477128452774,
+      "Q": 5.746136737423043
+    },
+    "correlations": {
+      "legal_move_deg": {
+        "pearson_vs_classical": 0.9287258819494508,
+        "spearman_vs_classical": 0.5999999999999999,
+        "pearson_vs_doc_vals": 0.9344070159204584,
+        "spearman_vs_doc_vals": 0.5999999999999999
+      },
+      "attack_reach": {
+        "pearson_vs_classical": 0.9586826453822896,
+        "spearman_vs_classical": 0.6999999999999998,
+        "pearson_vs_doc_vals": 0.9626830022868518,
+        "spearman_vs_doc_vals": 0.6999999999999998
+      },
+      "pagerank_influence": {
+        "pearson_vs_classical": 0.9190495212304237,
+        "spearman_vs_classical": 0.5999999999999999,
+        "pearson_vs_doc_vals": 0.9252701433426757,
+        "spearman_vs_doc_vals": 0.5999999999999999
+      },
+      "king_zone_constriction": {
+        "pearson_vs_classical": 0.802388576799588,
+        "spearman_vs_classical": 0.29999999999999993,
+        "pearson_vs_doc_vals": 0.8112490784536308,
+        "spearman_vs_doc_vals": 0.29999999999999993
+      },
+      "pin_holonomy_restriction": {
+        "pearson_vs_classical": 0.7164728157733032,
+        "spearman_vs_classical": 0.3999999999999999,
+        "pearson_vs_doc_vals": 0.7253688604691841,
+        "spearman_vs_doc_vals": 0.3999999999999999
+      },
+      "composite_geom_4_pagerank": {
+        "pearson_vs_classical": 0.8218667170730094,
+        "spearman_vs_classical": 0.29999999999999993,
+        "pearson_vs_doc_vals": 0.830149609495374,
+        "spearman_vs_doc_vals": 0.29999999999999993
+      },
+      "composite_geom_4_reach": {
+        "pearson_vs_classical": 0.835470480110522,
+        "spearman_vs_classical": 0.3999999999999999,
+        "pearson_vs_doc_vals": 0.8433357415605147,
+        "spearman_vs_doc_vals": 0.3999999999999999
+      },
+      "composite_geom_3_kinematic": {
+        "pearson_vs_classical": 0.8526970896147769,
+        "spearman_vs_classical": 0.5999999999999999,
+        "pearson_vs_doc_vals": 0.8605840383595793,
+        "spearman_vs_doc_vals": 0.5999999999999999
+      }
+    },
+    "entombment_diagnostic": {
+      "mean_pawns_per_board": 14.02,
+      "rooks_on_home_corner": 751,
+      "rooks_total": 1169,
+      "rooks_home_corner_frac": 0.6424294268605646
+    }
+  },
+  "experiment_a_controls": {
+    "exact_empty_board_operator": {
+      "raw_mean_attack_reach": {
+        "P": 1.75,
+        "N": 5.25,
+        "B": 8.75,
+        "R": 14.0,
+        "Q": 22.75,
+        "K": 6.5625
+      },
+      "normalized_attack_reach": {
+        "P": 1.0,
+        "N": 3.0,
+        "B": 5.0,
+        "R": 8.0,
+        "Q": 13.0,
+        "K": 3.75
+      },
+      "raw_mean_king_zone_coverage": {
+        "P": 0.025132275132275134,
+        "N": 0.0853174603174603,
+        "B": 0.134727733686067,
+        "R": 0.21478174603174593,
+        "Q": 0.34950947971781304,
+        "K": 0.09419091710758376
+      },
+      "normalized_king_zone_coverage": {
+        "P": 1.0,
+        "N": 3.3947368421052624,
+        "B": 5.360745614035086,
+        "R": 8.546052631578943,
+        "Q": 13.906798245614034,
+        "K": 3.7478070175438587
+      }
+    },
+    "sparse_open_legal_boards_300": {
+      "n_boards": 300,
+      "walk_depth_range_plies": [
+        6,
+        60
+      ],
+      "classical_reference": {
+        "P": 1.0,
+        "N": 3.0,
+        "B": 3.25,
+        "R": 5.0,
+        "Q": 9.0
+      },
+      "doc_reference": {
+        "P": 1.0,
+        "N": 3.1,
+        "B": 3.25,
+        "R": 5.0,
+        "Q": 9.2
+      },
+      "raw_metrics": {
+        "P": {
+          "count": 724,
+          "legal_move_deg": 0.7423822714681441,
+          "attack_reach": 1.7693370165745856,
+          "pagerank_influence": 0.040602444858116385,
+          "king_zone_constriction": 0.021332105586249192,
+          "pin_holonomy_restriction": 0.7360594795539034,
+          "opp_mobility_unlock": 0.7211895910780669
+        },
+        "N": {
+          "count": 681,
+          "legal_move_deg": 2.195876288659794,
+          "attack_reach": 5.105726872246696,
+          "pagerank_influence": 0.09380041488722256,
+          "king_zone_constriction": 0.07917278511992164,
+          "pin_holonomy_restriction": 1.9005736137667304,
+          "opp_mobility_unlock": 1.8680688336520077
+        },
+        "B": {
+          "count": 676,
+          "legal_move_deg": 2.621019108280255,
+          "attack_reach": 6.599112426035503,
+          "pagerank_influence": 0.11428783571695751,
+          "king_zone_constriction": 0.08760683760683757,
+          "pin_holonomy_restriction": 2.056,
+          "opp_mobility_unlock": 2.024
+        },
+        "R": {
+          "count": 671,
+          "legal_move_deg": 4.060702875399361,
+          "attack_reach": 9.405365126676601,
+          "pagerank_influence": 0.1573481012458507,
+          "king_zone_constriction": 0.12286802450736875,
+          "pin_holonomy_restriction": 3.4220907297830374,
+          "opp_mobility_unlock": 3.4220907297830374
+        },
+        "Q": {
+          "count": 608,
+          "legal_move_deg": 6.659176029962547,
+          "attack_reach": 15.756578947368421,
+          "pagerank_influence": 0.2541020894619872,
+          "king_zone_constriction": 0.19439875730994194,
+          "pin_holonomy_restriction": 4.1888412017167385,
+          "opp_mobility_unlock": 4.180257510729613
+        },
+        "K": {
+          "count": 600,
+          "legal_move_deg": 2.73,
+          "attack_reach": 6.461666666666667,
+          "pagerank_influence": 0.11091295060526121,
+          "king_zone_constriction": 0.039814814814814775,
+          "pin_holonomy_restriction": 0.0,
+          "opp_mobility_unlock": 0.0
+        }
+      },
+      "normalized_to_pawn": {
+        "P": {
+          "legal_move_deg": 1.0,
+          "attack_reach": 1.0,
+          "pagerank_influence": 1.0,
+          "king_zone_constriction": 1.0,
+          "pin_holonomy_restriction": 1.0
+        },
+        "N": {
+          "legal_move_deg": 2.9578781350977077,
+          "attack_reach": 2.8856723306062513,
+          "pagerank_influence": 2.3102159294841567,
+          "king_zone_constriction": 3.7114378981396428,
+          "pin_holonomy_restriction": 2.5820924348649013
+        },
+        "B": {
+          "legal_move_deg": 3.5305518585416866,
+          "attack_reach": 3.729709130717958,
+          "pagerank_influence": 2.8148018208344787,
+          "king_zone_constriction": 4.106806862202552,
+          "pin_holonomy_restriction": 2.7932525252525253
+        },
+        "R": {
+          "legal_move_deg": 5.4698273806685425,
+          "attack_reach": 5.315756714842982,
+          "pagerank_influence": 3.875335630543858,
+          "king_zone_constriction": 5.759770127266305,
+          "pin_holonomy_restriction": 4.649204072280995
+        },
+        "Q": {
+          "legal_move_deg": 8.970009503046564,
+          "attack_reach": 8.905357656436172,
+          "pagerank_influence": 6.258295291082514,
+          "king_zone_constriction": 9.11296620598262,
+          "pin_holonomy_restriction": 5.690900420514154
+        },
+        "K": {
+          "legal_move_deg": 3.6773507462686568,
+          "attack_reach": 3.6520270621909967,
+          "pagerank_influence": 2.7316815771277336,
+          "king_zone_constriction": 1.8664268585131911,
+          "pin_holonomy_restriction": 0.0
+        }
+      },
+      "composite_geometric_index_4_pagerank": {
+        "P": 1.0,
+        "N": 2.8447015449282302,
+        "B": 3.267579963559359,
+        "R": 4.881088429130614,
+        "Q": 7.345517962380316
+      },
+      "composite_geometric_index_4_reach": {
+        "P": 1.0,
+        "N": 3.007359306848672,
+        "B": 3.505766683504958,
+        "R": 5.282391914141124,
+        "Q": 8.022712955891091
+      },
+      "composite_geometric_index_3_kinematic": {
+        "P": 1.0,
+        "N": 2.938044367131662,
+        "B": 3.4429567388487627,
+        "R": 4.960925415817925,
+        "Q": 7.997782168656103
+      },
+      "correlations": {
+        "legal_move_deg": {
+          "pearson_vs_classical": 0.997111716083423,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9955793641263179,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "attack_reach": {
+          "pearson_vs_classical": 0.9961158822624773,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9944953708244375,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "pagerank_influence": {
+          "pearson_vs_classical": 0.9965877074298802,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9951064720754386,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "king_zone_constriction": {
+          "pearson_vs_classical": 0.9911526397813185,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9899414563242313,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "pin_holonomy_restriction": {
+          "pearson_vs_classical": 0.9573174186447727,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9531817342967454,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "composite_geom_4_pagerank": {
+          "pearson_vs_classical": 0.9916288613078691,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9895874831927963,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "composite_geom_4_reach": {
+          "pearson_vs_classical": 0.9918214316265044,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.9897447713782141,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        },
+        "composite_geom_3_kinematic": {
+          "pearson_vs_classical": 0.9960111772126519,
+          "spearman_vs_classical": 0.9999999999999998,
+          "pearson_vs_doc_vals": 0.994583114618986,
+          "spearman_vs_doc_vals": 0.9999999999999998
+        }
+      },
+      "entombment_diagnostic": {
+        "mean_pawns_per_board": 2.4133333333333336,
+        "rooks_on_home_corner": 38,
+        "rooks_total": 671,
+        "rooks_home_corner_frac": 0.05663189269746647
+      }
+    }
+  },
+  "experiment_b_hodge_helmholtz": {
+    "initial_position": {
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "turn": "w",
+      "legal_moves": 20,
+      "graph": {
+        "active_vertices": 62,
+        "undirected_edges": 158,
+        "oriented_triangles": 56,
+        "beta0_active": 1,
+        "beta1_1skeleton": 97,
+        "edge_counts": {
+          "direct_attacks": 76,
+          "pawn_pushes": 16,
+          "xray_rays": 68
+        },
+        "b1_b2_max_abs": 0.0
+      },
+      "solver": {
+        "laplacian_cg_iters": 31,
+        "laplacian_cg_residual": 5.426840384598622e-14,
+        "div_f_sol_norm": 5.4350569595482094e-14,
+        "cgls_iters": 19,
+        "b2t_f_harm_norm": 2.0460829772696793e-14
+      },
+      "energies": {
+        "total_sq": 80.25,
+        "grad_sq": 53.593664130906696,
+        "solenoidal_sq": 26.656335869093294,
+        "curl_sq": 20.628630201797883,
+        "harmonic_sq": 6.027705667295421,
+        "energy_conservation_err": 0.0,
+        "grad_frac": 0.6678338209458778,
+        "solenoidal_frac": 0.33216617905412205,
+        "curl_frac": 0.2570545819538677,
+        "harmonic_frac": 0.07511159710025446
+      },
+      "orthogonality": {
+        "grad_dot_sol": 4.797377772813827e-15,
+        "grad_dot_curl": -5.312590645178972e-16,
+        "grad_dot_harm": 5.00397249678094e-15,
+        "curl_dot_harm": -5.331889443849214e-15
+      },
+      "potential_poles": {
+        "lowest_phi_sources": [
+          {
+            "sq": "c6",
+            "phi": -0.8992607128902407
+          },
+          {
+            "sq": "e1",
+            "phi": -0.8595610605811685
+          },
+          {
+            "sq": "g6",
+            "phi": -0.8560368346399886
+          }
+        ],
+        "highest_phi_sinks": [
+          {
+            "sq": "c3",
+            "phi": 0.8992607128902408
+          },
+          {
+            "sq": "e8",
+            "phi": 0.8595610605811683
+          },
+          {
+            "sq": "g3",
+            "phi": 0.8560368346399886
+          }
+        ]
+      },
+      "label": "Initial Position"
+    },
+    "open_tactical_pin_midgame": {
+      "fen": "r1bqk2r/ppp2ppp/2n2n2/1B1pp1B1/3PP3/2N2N2/PPP2PPP/R2QK2R b KQkq - 0 6",
+      "turn": "b",
+      "legal_moves": 28,
+      "graph": {
+        "active_vertices": 64,
+        "undirected_edges": 168,
+        "oriented_triangles": 66,
+        "beta0_active": 1,
+        "beta1_1skeleton": 105,
+        "edge_counts": {
+          "direct_attacks": 123,
+          "pawn_pushes": 8,
+          "xray_rays": 46
+        },
+        "b1_b2_max_abs": 0.0
+      },
+      "solver": {
+        "laplacian_cg_iters": 51,
+        "laplacian_cg_residual": 5.438404028265582e-13,
+        "div_f_sol_norm": 5.439391975556183e-13,
+        "cgls_iters": 34,
+        "b2t_f_harm_norm": 8.654690108903741e-11
+      },
+      "energies": {
+        "total_sq": 125.625,
+        "grad_sq": 89.19937000480074,
+        "solenoidal_sq": 36.42562999519929,
+        "curl_sq": 19.74134672809353,
+        "harmonic_sq": 16.684283267086403,
+        "energy_conservation_err": 1.9326762412674725e-11,
+        "grad_frac": 0.7100447363566228,
+        "solenoidal_frac": 0.2899552636433774,
+        "curl_frac": 0.15714504858183903,
+        "harmonic_frac": 0.1328102150613843
+      },
+      "orthogonality": {
+        "grad_dot_sol": -1.705818646058622e-14,
+        "grad_dot_curl": 1.091791587692903e-16,
+        "grad_dot_harm": -1.715446361350293e-14,
+        "curl_dot_harm": 9.67836002855639e-12
+      },
+      "potential_poles": {
+        "lowest_phi_sources": [
+          {
+            "sq": "b2",
+            "phi": -1.0261671105200945
+          },
+          {
+            "sq": "c3",
+            "phi": -1.0008735922794
+          },
+          {
+            "sq": "e4",
+            "phi": -0.8975976286026275
+          }
+        ],
+        "highest_phi_sinks": [
+          {
+            "sq": "c5",
+            "phi": 0.9769285246816779
+          },
+          {
+            "sq": "c6",
+            "phi": 0.8968691573391606
+          },
+          {
+            "sq": "e5",
+            "phi": 0.8641548669723896
+          }
+        ]
+      },
+      "label": "Open Tactical Pin/Fork Midgame"
+    },
+    "closed_pawn_chain_blockade": {
+      "fen": "r1bqk2r/pp3ppp/2n1pn2/2ppP3/3P4/2PB1N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+      "turn": "b",
+      "legal_moves": 35,
+      "graph": {
+        "active_vertices": 64,
+        "undirected_edges": 165,
+        "oriented_triangles": 58,
+        "beta0_active": 1,
+        "beta1_1skeleton": 102,
+        "edge_counts": {
+          "direct_attacks": 117,
+          "pawn_pushes": 10,
+          "xray_rays": 44
+        },
+        "b1_b2_max_abs": 0.0
+      },
+      "solver": {
+        "laplacian_cg_iters": 52,
+        "laplacian_cg_residual": 6.718229756158067e-13,
+        "div_f_sol_norm": 6.718267694254626e-13,
+        "cgls_iters": 30,
+        "b2t_f_harm_norm": 6.113934604921825e-11
+      },
+      "energies": {
+        "total_sq": 119.875,
+        "grad_sq": 81.83706620828009,
+        "solenoidal_sq": 38.037933791719595,
+        "curl_sq": 16.796447018257787,
+        "harmonic_sq": 21.241486773461812,
+        "energy_conservation_err": 3.126388037344441e-13,
+        "grad_frac": 0.6826866836978527,
+        "solenoidal_frac": 0.3173133163021447,
+        "curl_frac": 0.1401163463462589,
+        "harmonic_frac": 0.17719696995588582
+      },
+      "orthogonality": {
+        "grad_dot_sol": 1.5381841850583984e-13,
+        "grad_dot_curl": 2.3093506273941244e-17,
+        "grad_dot_harm": 1.5352413893117296e-13,
+        "curl_dot_harm": -4.662069341687669e-16
+      },
+      "potential_poles": {
+        "lowest_phi_sources": [
+          {
+            "sq": "d3",
+            "phi": -1.0102771096271763
+          },
+          {
+            "sq": "g2",
+            "phi": -0.8682533862551108
+          },
+          {
+            "sq": "d1",
+            "phi": -0.8032293623685218
+          }
+        ],
+        "highest_phi_sinks": [
+          {
+            "sq": "c5",
+            "phi": 1.176329659185283
+          },
+          {
+            "sq": "g7",
+            "phi": 0.9551812325587595
+          },
+          {
+            "sq": "c6",
+            "phi": 0.827306748543138
+          }
+        ]
+      },
+      "label": "Closed Pawn-Chain Blockade (French Advance)"
+    },
+    "king_rook_constriction_endgame": {
+      "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "turn": "w",
+      "legal_moves": 14,
+      "graph": {
+        "active_vertices": 34,
+        "undirected_edges": 40,
+        "oriented_triangles": 2,
+        "beta0_active": 1,
+        "beta1_1skeleton": 7,
+        "edge_counts": {
+          "direct_attacks": 40,
+          "pawn_pushes": 0,
+          "xray_rays": 0
+        },
+        "b1_b2_max_abs": 0.0
+      },
+      "solver": {
+        "laplacian_cg_iters": 14,
+        "laplacian_cg_residual": 2.8175343075257647e-13,
+        "div_f_sol_norm": 2.8050772870747034e-13,
+        "cgls_iters": 2,
+        "b2t_f_harm_norm": 0.0
+      },
+      "energies": {
+        "total_sq": 40.0,
+        "grad_sq": 39.46051032806816,
+        "solenoidal_sq": 0.5394896719319562,
+        "curl_sq": 0.4999999999999999,
+        "harmonic_sq": 0.039489671931956294,
+        "energy_conservation_err": 1.1368683772161603e-13,
+        "grad_frac": 0.986512758201704,
+        "solenoidal_frac": 0.013487241798298905,
+        "curl_frac": 0.012499999999999997,
+        "harmonic_frac": 0.0009872417982989073
+      },
+      "orthogonality": {
+        "grad_dot_sol": -5.6744539622681e-14,
+        "grad_dot_curl": 8.326672684688674e-17,
+        "grad_dot_harm": -5.678270353915249e-14,
+        "curl_dot_harm": 4.336808689942018e-19
+      },
+      "potential_poles": {
+        "lowest_phi_sources": [
+          {
+            "sq": "b8",
+            "phi": -1.1113573011221567
+          },
+          {
+            "sq": "c1",
+            "phi": -0.9752698163104728
+          },
+          {
+            "sq": "b7",
+            "phi": -0.6508469730541034
+          }
+        ],
+        "highest_phi_sinks": [
+          {
+            "sq": "d8",
+            "phi": 1.0259452505181965
+          },
+          {
+            "sq": "a2",
+            "phi": 1.0223000500321757
+          },
+          {
+            "sq": "a8",
+            "phi": 0.08669859195196923
+          }
+        ]
+      },
+      "label": "King-and-Rook Constriction Endgame (Lucena Bridge)"
+    },
+    "scholars_lesion_assault": {
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "turn": "b",
+      "legal_moves": 28,
+      "graph": {
+        "active_vertices": 64,
+        "undirected_edges": 164,
+        "oriented_triangles": 51,
+        "beta0_active": 1,
+        "beta1_1skeleton": 101,
+        "edge_counts": {
+          "direct_attacks": 106,
+          "pawn_pushes": 13,
+          "xray_rays": 49
+        },
+        "b1_b2_max_abs": 0.0
+      },
+      "solver": {
+        "laplacian_cg_iters": 48,
+        "laplacian_cg_residual": 4.309287622446382e-13,
+        "div_f_sol_norm": 4.308685321610047e-13,
+        "cgls_iters": 28,
+        "b2t_f_harm_norm": 5.6615638693569724e-11
+      },
+      "energies": {
+        "total_sq": 110.1875,
+        "grad_sq": 78.91157265870918,
+        "solenoidal_sq": 31.27592734129076,
+        "curl_sq": 22.428574464520143,
+        "harmonic_sq": 8.84735287677058,
+        "energy_conservation_err": 9.947598300641403e-14,
+        "grad_frac": 0.7161572107426811,
+        "solenoidal_frac": 0.2838427892573183,
+        "curl_frac": 0.20354917267857192,
+        "harmonic_frac": 0.08029361657874605
+      },
+      "orthogonality": {
+        "grad_dot_sol": 3.459895130814017e-14,
+        "grad_dot_curl": 1.6479873021779667e-17,
+        "grad_dot_harm": 3.4698806328226084e-14,
+        "curl_dot_harm": 1.8672346654979854e-14
+      },
+      "potential_poles": {
+        "lowest_phi_sources": [
+          {
+            "sq": "e4",
+            "phi": -0.8889806580385698
+          },
+          {
+            "sq": "c4",
+            "phi": -0.8089368221743716
+          },
+          {
+            "sq": "e1",
+            "phi": -0.7995793792295149
+          }
+        ],
+        "highest_phi_sinks": [
+          {
+            "sq": "e8",
+            "phi": 0.756728772846682
+          },
+          {
+            "sq": "c3",
+            "phi": 0.7377194267194089
+          },
+          {
+            "sq": "g3",
+            "phi": 0.6995511478797739
+          }
+        ]
+      },
+      "label": "Scholar's Lesion Assault (Acute f7 Breach)"
+    }
+  }
+}

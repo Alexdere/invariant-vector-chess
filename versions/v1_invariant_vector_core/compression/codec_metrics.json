@@ -1,0 +1,556 @@
+{
+  "benchmark": "invariant_chess_quotient_codec_and_trajectory_entropy",
+  "python_version": "3.12 stdlib only",
+  "elapsed_seconds": 53.88,
+  "verification": {
+    "perft_startpos": {
+      "1": 20,
+      "2": 400,
+      "3": 8902,
+      "expected": [
+        20,
+        400,
+        8902
+      ],
+      "passed": true
+    },
+    "perft_kiwipete": {
+      "1": 48,
+      "2": 2039,
+      "expected": [
+        48,
+        2039
+      ],
+      "passed": true
+    },
+    "roundtrip_exact_lossless": "200/200",
+    "roundtrip_z2_involution": "200/200",
+    "roundtrip_concatenated_stream": "200/200 (23020 bits total)",
+    "state_scope_note": "Exact lossless round-trip on structural state (board, turn, castling, ep); halfmove/fullmove history clocks excluded."
+  },
+  "part1_state_compression": {
+    "overall": {
+      "count": 200,
+      "fen4_ascii_bits": {
+        "n": 200,
+        "mean": 421.72,
+        "std": 72.356,
+        "min": 296,
+        "p50": 456.0,
+        "p95": 504,
+        "max": 536
+      },
+      "fen6_ascii_bits": {
+        "n": 200,
+        "mean": 459.08,
+        "std": 70.207,
+        "min": 336,
+        "p50": 496.0,
+        "p95": 536,
+        "max": 568
+      },
+      "fen4_zlib_individual_bits": {
+        "n": 200,
+        "mean": 464.8,
+        "std": 63.276,
+        "min": 344,
+        "p50": 488.0,
+        "p95": 536,
+        "max": 552
+      },
+      "fen4_zlib_batch_bits_per_pos": 165.96,
+      "fen6_zlib_batch_bits_per_pos": 180.32,
+      "naive_mailbox_bits": 265,
+      "quotient_codec_exact_bits": {
+        "n": 200,
+        "mean": 115.1,
+        "std": 22.715,
+        "min": 69,
+        "p50": 125.0,
+        "p95": 145,
+        "max": 157
+      },
+      "quotient_codec_theoretical_bits": {
+        "n": 200,
+        "mean": 114.167,
+        "std": 22.571,
+        "min": 67.891,
+        "p50": 124.367,
+        "p95": 143.068,
+        "max": 156.409
+      },
+      "quotient_codec_z2_orbit_exact_bits": {
+        "n": 200,
+        "mean": 114.69,
+        "std": 23.027,
+        "min": 69.0,
+        "p50": 125.0,
+        "p95": 145.0,
+        "max": 156.0
+      },
+      "quotient_codec_z2_orbit_theo_bits": {
+        "n": 200,
+        "mean": 113.757,
+        "std": 22.882,
+        "min": 67.891,
+        "p50": 124.036,
+        "p95": 143.068,
+        "max": 155.409
+      },
+      "compression_ratio_vs_fen4_ascii": 3.664,
+      "compression_ratio_vs_fen4_batch_zlib": 1.442,
+      "compression_ratio_vs_mailbox265": 2.302
+    },
+    "by_stratum": {
+      "opening": {
+        "count": 67,
+        "ply_stats": {
+          "n": 67,
+          "mean": 7.776,
+          "std": 2.585,
+          "min": 4,
+          "p50": 7,
+          "p95": 12,
+          "max": 12
+        },
+        "piece_count_stats": {
+          "n": 67,
+          "mean": 31.657,
+          "std": 0.659,
+          "min": 29,
+          "p50": 32,
+          "p95": 32,
+          "max": 32
+        },
+        "fen4_ascii_bits": {
+          "n": 67,
+          "mean": 480.716,
+          "std": 17.026,
+          "min": 440,
+          "p50": 480,
+          "p95": 504,
+          "max": 536
+        },
+        "fen4_zlib_individual_bits": {
+          "n": 67,
+          "mean": 506.388,
+          "std": 24.842,
+          "min": 432,
+          "p50": 512,
+          "p95": 544,
+          "max": 552
+        },
+        "naive_mailbox_bits": 265,
+        "quotient_codec_exact_bits": {
+          "n": 67,
+          "mean": 128.821,
+          "std": 6.418,
+          "min": 113,
+          "p50": 126,
+          "p95": 144,
+          "max": 145
+        },
+        "quotient_codec_theoretical_bits": {
+          "n": 67,
+          "mean": 127.951,
+          "std": 6.111,
+          "min": 112.259,
+          "p50": 125.52,
+          "p95": 142.483,
+          "max": 143.068
+        },
+        "quotient_codec_z2_orbit_exact_bits": {
+          "n": 67,
+          "mean": 128.821,
+          "std": 6.418,
+          "min": 113.0,
+          "p50": 126.0,
+          "p95": 144.0,
+          "max": 145.0
+        },
+        "quotient_codec_z2_orbit_theo_bits": {
+          "n": 67,
+          "mean": 127.951,
+          "std": 6.111,
+          "min": 112.259,
+          "p50": 125.52,
+          "p95": 142.483,
+          "max": 143.068
+        },
+        "bit_budget_breakdown_mean": {
+          "turn_bits": 1.0,
+          "castling_bits": 4.907,
+          "header_bits": 16.095,
+          "placement_bits": 105.214,
+          "ep_bits": 0.734
+        },
+        "structural_fractions": {
+          "ep_zero_bits_structural_pct": 38.8,
+          "ep_zero_bits_capture_capable_pct": 100.0,
+          "z2_reflection_eligible_pct": 0.0,
+          "no_promotion_stratum_pct": 100.0
+        },
+        "compression_ratio_vs_fen4_ascii": 3.732,
+        "compression_ratio_vs_mailbox265": 2.057
+      },
+      "midgame": {
+        "count": 67,
+        "ply_stats": {
+          "n": 67,
+          "mean": 29.104,
+          "std": 7.494,
+          "min": 18,
+          "p50": 28,
+          "p95": 41,
+          "max": 42
+        },
+        "piece_count_stats": {
+          "n": 67,
+          "mean": 26.403,
+          "std": 3.158,
+          "min": 19,
+          "p50": 27,
+          "p95": 31,
+          "max": 32
+        },
+        "fen4_ascii_bits": {
+          "n": 67,
+          "mean": 458.746,
+          "std": 30.8,
+          "min": 360,
+          "p50": 464,
+          "p95": 504,
+          "max": 528
+        },
+        "fen4_zlib_individual_bits": {
+          "n": 67,
+          "mean": 506.507,
+          "std": 23.708,
+          "min": 424,
+          "p50": 504,
+          "p95": 536,
+          "max": 552
+        },
+        "naive_mailbox_bits": 265,
+        "quotient_codec_exact_bits": {
+          "n": 67,
+          "mean": 130.985,
+          "std": 12.3,
+          "min": 103,
+          "p50": 132,
+          "p95": 150,
+          "max": 157
+        },
+        "quotient_codec_theoretical_bits": {
+          "n": 67,
+          "mean": 129.811,
+          "std": 12.331,
+          "min": 102.063,
+          "p50": 130.462,
+          "p95": 148.057,
+          "max": 156.409
+        },
+        "quotient_codec_z2_orbit_exact_bits": {
+          "n": 67,
+          "mean": 130.687,
+          "std": 12.176,
+          "min": 103.0,
+          "p50": 131.0,
+          "p95": 150.0,
+          "max": 156.0
+        },
+        "quotient_codec_z2_orbit_theo_bits": {
+          "n": 67,
+          "mean": 129.513,
+          "std": 12.197,
+          "min": 102.063,
+          "p50": 130.462,
+          "p95": 148.057,
+          "max": 155.409
+        },
+        "bit_budget_breakdown_mean": {
+          "turn_bits": 1.0,
+          "castling_bits": 3.682,
+          "header_bits": 17.848,
+          "placement_bits": 106.273,
+          "ep_bits": 1.008
+        },
+        "structural_fractions": {
+          "ep_zero_bits_structural_pct": 22.4,
+          "ep_zero_bits_capture_capable_pct": 86.6,
+          "z2_reflection_eligible_pct": 29.9,
+          "no_promotion_stratum_pct": 100.0
+        },
+        "compression_ratio_vs_fen4_ascii": 3.502,
+        "compression_ratio_vs_mailbox265": 2.023
+      },
+      "endgame": {
+        "count": 66,
+        "ply_stats": {
+          "n": 66,
+          "mean": 57.561,
+          "std": 6.955,
+          "min": 39,
+          "p50": 57.0,
+          "p95": 68,
+          "max": 72
+        },
+        "piece_count_stats": {
+          "n": 66,
+          "mean": 12.121,
+          "std": 0.591,
+          "min": 11,
+          "p50": 12.0,
+          "p95": 13,
+          "max": 16
+        },
+        "fen4_ascii_bits": {
+          "n": 66,
+          "mean": 324.242,
+          "std": 13.446,
+          "min": 296,
+          "p50": 320.0,
+          "p95": 344,
+          "max": 360
+        },
+        "fen4_zlib_individual_bits": {
+          "n": 66,
+          "mean": 380.242,
+          "std": 16.254,
+          "min": 344,
+          "p50": 384.0,
+          "p95": 408,
+          "max": 416
+        },
+        "naive_mailbox_bits": 265,
+        "quotient_codec_exact_bits": {
+          "n": 66,
+          "mean": 85.045,
+          "std": 4.187,
+          "min": 69,
+          "p50": 85.0,
+          "p95": 90,
+          "max": 103
+        },
+        "quotient_codec_theoretical_bits": {
+          "n": 66,
+          "mean": 84.294,
+          "std": 4.221,
+          "min": 67.891,
+          "p50": 84.483,
+          "p95": 89.183,
+          "max": 102.649
+        },
+        "quotient_codec_z2_orbit_exact_bits": {
+          "n": 66,
+          "mean": 84.106,
+          "std": 4.076,
+          "min": 69.0,
+          "p50": 84.0,
+          "p95": 89.0,
+          "max": 102.0
+        },
+        "quotient_codec_z2_orbit_theo_bits": {
+          "n": 66,
+          "mean": 83.355,
+          "std": 4.104,
+          "min": 67.891,
+          "p50": 83.483,
+          "p95": 88.183,
+          "max": 101.649
+        },
+        "bit_budget_breakdown_mean": {
+          "turn_bits": 1.0,
+          "castling_bits": 1.237,
+          "header_bits": 18.799,
+          "placement_bits": 62.726,
+          "ep_bits": 0.532
+        },
+        "structural_fractions": {
+          "ep_zero_bits_structural_pct": 53.0,
+          "ep_zero_bits_capture_capable_pct": 93.9,
+          "z2_reflection_eligible_pct": 93.9,
+          "no_promotion_stratum_pct": 100.0
+        },
+        "compression_ratio_vs_fen4_ascii": 3.813,
+        "compression_ratio_vs_mailbox265": 3.116
+      }
+    },
+    "worst_case_bounds": {
+      "side_vectors_no_promo_minR0": 486,
+      "side_vectors_all_valid_minR0": 8694,
+      "side_vectors_no_promo_minR1": 324,
+      "side_vectors_no_promo_minR2": 162,
+      "header_bits_no_promo_exact": 19,
+      "header_bits_no_promo_theo": 18.8496,
+      "header_bits_promo_exact": 28,
+      "header_bits_promo_theo": 27.1716,
+      "standard_material_placement_log2": 133.9742,
+      "worst_case_material_pair": {
+        "white_PNBRQ": [
+          2,
+          3,
+          3,
+          3,
+          4
+        ],
+        "black_PNBRQ": [
+          2,
+          3,
+          3,
+          3,
+          4
+        ]
+      },
+      "worst_case_placement_log2": 149.9449,
+      "worst_case_placement_exact_bits": 150,
+      "worst_case_ep_bits": 4,
+      "worst_case_codec_total_bits": 184,
+      "naive_4bit_mailbox_bits": 265,
+      "literature_shannon_tromp_reference": {
+        "shannon_1950_estimate_bits": 142.84,
+        "tromp_2010_upper_bound_approx_bits": 148.4,
+        "note": "log2(10^43) ~ 142.8 bits; modern upper bounds (~4.8e44 legal positions) ~ 148.4 bits"
+      }
+    },
+    "z2_symmetry_note": "On an 8x8 board, horizontal file reflection f -> 7-f is a fixed-point-free involution (no center file exists, so board != mirror(board) for 100% of legal positions). When castling=0 and ep=none, the Z2 quotient orbit strictly halves the state space (saving exactly 1.000 bit). For exact un-quotiented round-trip, Shannon/pigeonhole parity requires retaining the 1-bit chirality flag."
+  },
+  "part2_trajectory_entropy": {
+    "methodology_note": "Evaluated on 100 simulated game trajectories (up to 40 plies each) generated by a SEPARATE 1-ply material+safety softmax playout policy (temperatures in {0.35, 0.55, 0.85, 1.2}). The pure topological scorer uses ZERO material piece-value tables and ZERO neural networks \u2014 only local rule-graph incidence changes. Weights are evaluated strictly out-of-fold via 5-fold game-level cross-validation. NOTE: Simulated trajectories are distinct from human GM PGN corpora, which achieve ~4.6 bits/ply with strong trained neural priors (vs ~5.0\u20135.2 bits/ply uniform).",
+    "corpus": {
+      "num_games": 100,
+      "max_plies_per_game": 40,
+      "total_plies": 3786,
+      "mean_plies_per_game": 37.86,
+      "mean_legal_moves": 26.28,
+      "max_legal_moves": 56,
+      "generator_policy": "separate_1ply_material_safety_softmax",
+      "temperatures": [
+        0.35,
+        0.55,
+        0.85,
+        1.2
+      ]
+    },
+    "bits_per_ply": {
+      "uniform_legal_log2_L": {
+        "n": 3786,
+        "mean": 4.617,
+        "std": 0.643,
+        "min": 0.0,
+        "p50": 4.7,
+        "p95": 5.285,
+        "max": 5.807
+      },
+      "capture_check_zero_fit": {
+        "n": 3786,
+        "mean": 4.37,
+        "std": 0.885,
+        "min": -0.0,
+        "p50": 4.461,
+        "p95": 5.455,
+        "max": 6.343
+      },
+      "capture_check_5fold_cv": {
+        "n": 3786,
+        "mean": 4.249,
+        "std": 1.343,
+        "min": -0.0,
+        "p50": 4.524,
+        "p95": 5.909,
+        "max": 6.926
+      },
+      "topological_zero_fit_prior": {
+        "n": 3786,
+        "mean": 4.428,
+        "std": 1.108,
+        "min": -0.0,
+        "p50": 4.551,
+        "p95": 6.105,
+        "max": 8.008
+      },
+      "topological_5fold_cv_boltzmann": {
+        "n": 3786,
+        "mean": 4.092,
+        "std": 1.566,
+        "min": -0.0,
+        "p50": 4.491,
+        "p95": 6.016,
+        "max": 8.163
+      },
+      "rank_index_huffman_5fold_cv": {
+        "mean_bits_per_ply": 4.522,
+        "total_bits": 17119,
+        "savings_vs_uniform_pct": 2.08
+      },
+      "rank_index_range_coder_5fold_cv_exact_roundtrip": {
+        "mean_bits_per_ply": 4.528,
+        "total_bits": 17144,
+        "roundtrip_verified_all_folds": true,
+        "savings_vs_uniform_pct": 1.93
+      }
+    },
+    "savings_summary": {
+      "cv_topo_vs_uniform_bits": 0.526,
+      "cv_topo_vs_uniform_pct": 11.39,
+      "cv_topo_vs_cap_check_bits": 0.157,
+      "cv_topo_vs_cap_check_pct": 3.7
+    },
+    "ranking_accuracy_5fold_cv": {
+      "top1_accuracy": 0.2142,
+      "top3_accuracy": 0.3502,
+      "top5_accuracy": 0.4321,
+      "median_rank_0based": 6.0,
+      "top10_rank_counts": {
+        "0": 811,
+        "1": 326,
+        "2": 189,
+        "3": 188,
+        "4": 122,
+        "5": 126,
+        "6": 132,
+        "7": 114,
+        "8": 123,
+        "9": 111
+      }
+    },
+    "fitted_mean_weights_5fold_cv": {
+      "capture_check_baseline": {
+        "is_capture": 2.144,
+        "is_check": -0.1568
+      },
+      "topological_boltzmann": {
+        "is_capture": 1.877,
+        "is_check": 0.1774,
+        "is_promo": 4.3448,
+        "delta_own_mobility": 0.0847,
+        "delta_opp_mobility": -2.8671,
+        "delta_center_control": 0.1144,
+        "delta_opp_king_deg": -0.1595,
+        "dest_is_attacked_undefended": -0.5017
+      },
+      "zero_fit_prior_topological": {
+        "is_capture": 1.0,
+        "is_check": 0.8,
+        "is_promo": 1.2,
+        "delta_own_mobility": 0.3,
+        "delta_opp_mobility": -0.3,
+        "delta_center_control": 0.2,
+        "delta_opp_king_deg": 0.3,
+        "dest_is_attacked_undefended": -1.5
+      }
+    },
+    "uniform_random_sanity_check": {
+      "num_games": 20,
+      "total_plies": 800,
+      "uniform_log2_L_mean": 4.801,
+      "zero_fit_topo_ce_mean": 5.084,
+      "interpretation": "On purely uniform-random walks, any non-uniform topological prior incurs strictly higher cross-entropy than log2(|L|), confirming Shannon's source coding theorem."
+    },
+    "gm_pgn_reference_context": {
+      "typical_uniform_legal_bits_per_ply": 5.0,
+      "strong_neural_prior_gm_pgn_bits_per_ply": 4.6,
+      "note": "External literature reference for human GM corpora; NOT measured directly in this stdlib-only run."
+    }
+  }
+}
