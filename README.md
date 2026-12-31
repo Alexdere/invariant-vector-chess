@@ -1,5 +1,7 @@
 # Invariant Vector Chess — Bounded Coherence Without Tree Search
 
+> **Big-picture synthesis & zero-deletion vault:** Start with **[`WHERE_WE_ARE.md`](./WHERE_WE_ARE.md)** (surface map, *"strange thing in a stranger hat"* deep anatomy, candid novelty audit, and Wins vs. Scoped Walls) and **[`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md)** (`PIN-01..08` next steps + `PARK-01..09` scoped walls with *"look here when stuck"* triggers).
+
 > **New here? Read [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md)** — a warm, jargon-free essay anyone can read straight through (zero calculus or chess programming needed), with optional collapsible Math & Code Boxes tucked neatly aside.
 
 > **Core Focus — Strict No-Tree Models (`0-Search / Pure Field Flow`):**
@@ -12,6 +14,8 @@
 
 | Path | Git Ref | Tree Policy | Headline Verified Result |
 |---|---|---|---|
+| [`WHERE_WE_ARE.md`](./WHERE_WE_ARE.md) | `v3.1-where-we-are-and-parked-atlas` | **Atlas** | Surface + deep synthesis, nested strangeness critique, candid novelty audit, and complete verified Wins vs. Scoped Walls scoreboard |
+| [`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md) · [`parked_and_pinned_ledger.json`](./parked_and_pinned_ledger.json) | `v3.1-where-we-are-and-parked-atlas` | **Vault** | `PIN-01..08` roadmap + `PARK-01..09` zero-deletion scoped walls with exact provenance & *"when stuck"* unpark triggers |
 | [`app/invariant_eidola_workstation.html`](./app/invariant_eidola_workstation.html) | `v3.0-native-eidola-workstation` | **Flagship Native Eidola App** | Runs **all 8 variants** (`NoTree-v2`, `v1`, Hermione Introns, Dream-Forge K+P, Hodge `2→4`, Stockfish 16 NNUE) in **1–4 tiled / overlapping / superposed windows**, live `t=0..12` thinking scrubber, Lichess APIs & ladder, Hub menu, Notepad (`◇ still`), SVG/PNG export |
 | [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md) | `main` | Guide | Plain-English essay covering the whole paradigm with separate collapsible Math Boxes |
 | [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) | `main` | **Ledger** | 6 explicit regime stamps, anti-smuggling audit across `v0`→`v1`→`branches/01..10`, and Compression-Frontier Principle |

@@ -5,7 +5,9 @@
 
 > **Core Focus (Important):** The heart of this entire repository is **No-Tree Models** — systems that **do not calculate branching trees of future moves**. They decide what to do right now purely by keeping their present shape coherent inside a sealed, bounded box.
 >
-> A few folders also include multi-step lookahead engines (`2-ply`, `3-ply`, `4-ply`, classical alpha-beta, or trajectory rollouts). Whenever you see one of those, it is **outside the core focus** — kept strictly as an honest measuring stick so we never fool ourselves about how strong our pure no-tree models really are.
+> **A few folders also include multi-step lookahead engines (`2-ply`, `3-ply`, `4-ply`, classical alpha-beta, or trajectory rollouts).** Whenever you see one of those, it is **outside the core focus** — kept strictly as an honest measuring stick so we never fool ourselves about how strong our pure no-tree models really are.
+>
+> **Big-picture map & honest scorecard:** Once you finish this guide, see **[`WHERE_WE_ARE.md`](./WHERE_WE_ARE.md)** (*"a strange thing in a stranger hat"* anatomy + every verified win and scoped wall) and **[`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md)** (pinned next steps + every parked idea kept alive with provenance).
 
 ---
 

@@ -21,9 +21,13 @@ versions/v1_invariant_vector_core/          [tag: v1.0-invariant-core]
    ├── branches/07_viability_kernel_and_dream_forge/        [branch/07-viability-dream-forge]   (CORE: C_inf + AUX: AB)
    ├── branches/08_downhill_water_wind_shear_control/       [branch/08-downhill-water-control] (CORE: 0-Tree drone)
    ├── branches/09_go_topological_eye_immortality/          [branch/09-go-eye-immortality]      (CORE: 0-Tree 7x7 Go)
-   └── branches/10_eidola_bridge_and_bazaar_chips/          [branch/11-eidola-and-hidden-algebra] (HOST: Eidola + CORE+MEM: 0-Tree)
+   ├── branches/10_eidola_bridge_and_bazaar_chips/          [branch/11-eidola-and-hidden-algebra] (HOST: Eidola + CORE+MEM: 0-Tree)
+   ├── app/invariant_eidola_workstation.html                [v3.0-native-eidola-workstation]    (HOST: Native Eidola Workstation)
+   └── WHERE_WE_ARE.md · PARKED_AND_PINNED.md               [v3.1-where-we-are-and-parked-atlas] (ATLAS + VAULT: PIN-01..08, PARK-01..09)
 ```
 
+Pause & synthesis atlas (surface map, *"strange thing in a stranger hat"*, Wins vs. Scoped Walls): **[`WHERE_WE_ARE.md`](./WHERE_WE_ARE.md)**.
+Zero-deletion pinned roadmap & scoped-wall vault: **[`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md)** · **[`parked_and_pinned_ledger.json`](./parked_and_pinned_ledger.json)**.
 Human-readable overview (zero math required, optional collapsible math boxes): **[`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md)**.
 Repo-wide regime stamps & anti-smuggling audit: **[`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md)**.
 Formal conjectures, current math, open gaps, literature attribution, emergence analysis, and hidden-algebra lattice/rotation probes: **[`exploring_related_math/`](./exploring_related_math/README.md)** · **[`exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md`](./exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md)** · **[`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md)**.
@@ -35,3 +39,4 @@ Formal conjectures, current math, open gaps, literature attribution, emergence a
 - `v2.1-math-and-generalizations` — `exploring_related_math/` (5 formal conjecture families, 3 pure-Python probes, Tug-of-War $\infty$-Laplacian & open gaps, 6 new spaces, 8-paradigm matrix, 10-brick literature audit, and 4-pillar emergence analysis).
 - `v2.2-eidola-and-hidden-algebra` — `REGIME_AND_PROVENANCE_LEDGER.md`, `branches/10_eidola_bridge_and_bazaar_chips/` (`25/25` `CVE/1` exact, Bazaar `.eidola-recipe.html` chips, `eidola-explain/1`, `/mcp` bridge, Hermione `0-Tree` structural introns), and `exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md` (`H1–H3` probes).
 - `v3.0-native-eidola-workstation` — Flagship Native Eidola App (`app/invariant_eidola_workstation.html`, `index.html`, `app/eidola_chess_server.mjs` with live Stockfish 16 UCI + `/mcp`, `app/dist/invariant_workstation.eidola-workspace.json`, 8 variants, 1–4 tiled / overlapping / superposed windows, live `t=0..12` tick thinking, real play/arena, Lichess APIs & ladder, Hub menu, Law-8 Notepad, and SVG/PNG export).
+- `v3.1-where-we-are-and-parked-atlas` — Dual-layer synthesis (`WHERE_WE_ARE.md`), zero-deletion pinned/parked provenance vault (`PARKED_AND_PINNED.md` + `parked_and_pinned_ledger.json`: `PIN-01..08`, `PARK-01..09`), updated Hub menu, and verified `livePaths` checks in `verify_monorepo.mjs`.

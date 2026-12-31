@@ -1,0 +1,282 @@
+{
+  "schema": "ivc-parked-pinned/1",
+  "generatedFrom": "v3.0-native-eidola-workstation",
+  "targetRelease": "v3.1-where-we-are-and-parked-atlas",
+  "policy": "Zero deletion. Parking is not removal. Every wall is strictly scoped to its observed boundary conditions and carries an explicit unpark trigger.",
+  "referenceConvention": "https://github.com/Alexdere/eidola-unified_ag/blob/main/docs/PARKED.md",
+  "pinned": [
+    {
+      "id": "PIN-01",
+      "category": "Workstation",
+      "regime": "[HOST / BRIDGE · EIDOLA INTEROP]",
+      "title": "Batch PGN / Lichess Game Importer & Auto-Blunder-Shadow (T-5) Scanner",
+      "targets": [
+        "app/src/apis_and_ladder.mjs",
+        "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json"
+      ],
+      "livePaths": [
+        "app/src/apis_and_ladder.mjs",
+        "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json"
+      ],
+      "criterion": "Paste a PGN or Lichess game ID; scrub every ply; auto-flag plies where ch3 threat / tissue_tear spikes 1-5 plies before collapse (d=+0.49..+0.73) or diverges from Stockfish 16.",
+      "unparks": []
+    },
+    {
+      "id": "PIN-02",
+      "category": "Workstation",
+      "regime": "[HOST / BRIDGE · EIDOLA INTEROP]",
+      "title": "Saved Multi-Window Eidola Workspace Presets (.eidola-workspace.json)",
+      "targets": [
+        "app/dist/invariant_workstation.eidola-workspace.json",
+        "app/invariant_eidola_workstation.html"
+      ],
+      "livePaths": [
+        "app/dist/invariant_workstation.eidola-workspace.json",
+        "app/invariant_eidola_workstation.html"
+      ],
+      "criterion": "1-click room presets (4-Way No-Tree vs SF16, Hermione Flank-Shift, K+P Dream-Forge, Hodge Curl Overlay) plus drag-drop .eidola-workspace.json restore preserving Law 8.",
+      "unparks": []
+    },
+    {
+      "id": "PIN-03",
+      "category": "Workstation",
+      "regime": "[HOST / BRIDGE · EIDOLA INTEROP]",
+      "title": "Full Offline 3,865-ECO Bundle + Promotion Picker + Drag/Keyboard Controls",
+      "targets": [
+        "app/build_workstation.mjs",
+        "branches/01_precedent_and_novelty_explorer/data/eco_openings_cc0.json"
+      ],
+      "livePaths": [
+        "app/build_workstation.mjs",
+        "branches/01_precedent_and_novelty_explorer/data/eco_openings_cc0.json"
+      ],
+      "criterion": "Upgrade 11-entry OFFLINE_ECO stub to all 3,865 CC0 ECO entries offline; add Q/R/B/N promotion modal, drag-and-drop pieces, and arrow/Space/F shortcuts.",
+      "unparks": []
+    },
+    {
+      "id": "PIN-04",
+      "category": "Workstation / Yardstick",
+      "regime": "[AUXILIARY YARDSTICK · CLASSICAL / ROLLOUT]",
+      "title": "Local UCI / Bradley-Terry Elo Gauntlet Runner Panel",
+      "targets": [
+        "app/eidola_chess_server.mjs",
+        "branches/02_uci_and_lichess_bot_bridge/README.md"
+      ],
+      "livePaths": [
+        "app/eidola_chess_server.mjs",
+        "branches/02_uci_and_lichess_bot_bridge/README.md"
+      ],
+      "criterion": "Expose run_uci_gauntlet on companion server for automated N-game matches between any two registered variants or capped Stockfish levels, exporting Bradley-Terry Elo + PGN.",
+      "unparks": []
+    },
+    {
+      "id": "PIN-05",
+      "category": "Core Research",
+      "regime": "[CORE · 0-TREE]",
+      "title": "Zero-Tree Decaying Hysteresis + Quotient-Rank Funnel on K+R vs K",
+      "targets": [
+        "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
+        "exploring_related_math/experiments/test_conjectures.py"
+      ],
+      "livePaths": [
+        "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
+        "exploring_related_math/experiments/test_conjectures.py"
+      ],
+      "criterion": "Test whether Exp 2's 0-Tree temporal hysteresis (0% -> 100% cyclic-DAG cure) + NoTree-v2 carry breaks K+R vs K 100% safe / 0% mate stall with 0 tree plies.",
+      "unparks": ["PARK-03"]
+    },
+    {
+      "id": "PIN-06",
+      "category": "Core + Memory",
+      "regime": "[CORE + ASSOCIATIVE MEMORY · 0-TREE]",
+      "title": "Ray-Attenuation / Hodge-Curl Gated Hermione Introns",
+      "targets": [
+        "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
+        "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
+      ],
+      "livePaths": [
+        "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
+        "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
+      ],
+      "criterion": "Couple local motif Bloom hashes with v1 X-ray ray-transmission / line-of-sight bit to cut Test C phantom scars from 18/18 toward 0/18 while preserving 18/18 flank-shift transfer and 0 tree plies.",
+      "unparks": ["PARK-04"]
+    },
+    {
+      "id": "PIN-07",
+      "category": "Core Research",
+      "regime": "[CORE · 0-TREE]",
+      "title": "Compute-Matched 140-Gen NoTree-v2 + 20x20 (k=2) Dual-Leak Wire Percolation",
+      "targets": [
+        "branches/06_temporal_continuity_and_wall_backpressure/notree_v2_metrics.json",
+        "exploring_related_math/experiments/test_hidden_algebra_lattice.py"
+      ],
+      "livePaths": [
+        "branches/06_temporal_continuity_and_wall_backpressure/notree_v2_metrics.json",
+        "exploring_related_math/experiments/test_hidden_algebra_lattice.py"
+      ],
+      "criterion": "Match 140-gen budget with two-stage curriculum for NoTree-v2 AND test whether ch2=0.0859 fast wires bridge the 20x20 int8 horizon wall at fixed K=6.",
+      "unparks": ["PARK-05", "PARK-06"]
+    },
+    {
+      "id": "PIN-08",
+      "category": "Compression",
+      "regime": "[HYBRID / COMPRESSION CANDIDATE · EXPLICIT NON-0-TREE]",
+      "title": "<= 13,312 B Kolmogorov Compression-Frontier Tri-Layer",
+      "targets": [
+        "branches/04_hodge_laplacian_and_pn_hybrid_lab/tactical_suite_bench.json",
+        "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs"
+      ],
+      "livePaths": [
+        "branches/04_hodge_laplacian_and_pn_hybrid_lab/tactical_suite_bench.json",
+        "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs"
+      ],
+      "criterion": "Measure Elo-per-KB of 684B Field + Curl 2->4 Spike + Compact Gated Introns inside the 13,312 B js13k cap with exact marginal Elo attribution per layer.",
+      "unparks": []
+    }
+  ],
+  "parked": [
+    {
+      "id": "PARK-01",
+      "title": "wall_backpressure Early-Blunder Precursor Null",
+      "regime": "[CORE · 0-TREE]",
+      "status": "PARKED_SCOPED_NULL",
+      "symptomTag": "Wall reflections",
+      "metric": "d=-0.10..-0.18, |z|<=1.55 (T-5..T)",
+      "exactScope": "Open/semi-open 8x8 chess self-play where local ch3 threat dominates before edge reflections return at K=6, lambda=0.2633.",
+      "why": "Outer board rim sits far from central tactical clashes under diffusive attenuation.",
+      "unparkTrigger": "Closed pawn fortresses, corner-mate cages, 7x7 Go corner life-and-death, or compartmentalized 20x20 rooms.",
+      "linkedPins": [],
+      "livePaths": [
+        "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json"
+      ]
+    },
+    {
+      "id": "PARK-02",
+      "title": "Classical Continuous Critical Slowing Down (rho -> 1)",
+      "regime": "[CORE · 0-TREE]",
+      "status": "PARKED_SIGN_REVERSED",
+      "symptomTag": "Trap detection",
+      "metric": "d=-0.44..-0.63 (z=-3.77..-5.49); discrete rho_6 0.8931 -> 0.2171",
+      "exactScope": "Discrete degree-pinching graphs (legal degree 28 -> 0) where lost edges increase Dirichlet wall absorption (Faber-Krahn shrinking).",
+      "why": "Unlike smooth 1D fold bifurcations where rho->1, discrete pinching accelerates pure leaky decay toward (1-lambda)^5 while trauma rises.",
+      "unparkTrigger": "Smooth continuous control manifolds near saddle-node bifurcations (branch 08 hover boundary). Keep inverted rho-down stiffening active for discrete traps.",
+      "linkedPins": [],
+      "livePaths": [
+        "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json",
+        "exploring_related_math/experiments/test_conjectures.py",
+        "exploring_related_math/experiments/conjecture_test_results.json"
+      ]
+    },
+    {
+      "id": "PARK-03",
+      "title": "Pure Aubin Viability Barrier (C_inf) as Standalone Win Driver",
+      "regime": "[CORE · 0-TREE]",
+      "status": "PARKED_SAFETY_NOT_PROGRESS",
+      "symptomTag": "Plateau dithering",
+      "metric": "K+R vs K: 0.0% FL, 100.0% safe, 0.0% mate conversion",
+      "exactScope": "Memoryless deterministic 0-Tree fields on cyclic graphs with large equi-viable plateaus.",
+      "why": "Safety barriers exclude cliffs but supply zero progress slope when safe neighbor energies are flat.",
+      "unparkTrigger": "Agents surviving indefinitely in loops — pair directly with PIN-05 (0-Tree decaying visit hysteresis + coarse rank).",
+      "linkedPins": ["PIN-05"],
+      "livePaths": [
+        "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
+        "exploring_related_math/experiments/test_conjectures.py"
+      ]
+    },
+    {
+      "id": "PARK-04",
+      "title": "Un-Gated Local Motif Veto in Hermione Structural Introns",
+      "regime": "[CORE + ASSOCIATIVE MEMORY · 0-TREE]",
+      "status": "PARKED_NEEDS_CONTEXT_GATE",
+      "symptomTag": "False memory alarms",
+      "metric": "Test B: 18/18 transfer vs 0/18 Zobrist; Test C: 18/18 phantom scars",
+      "exactScope": "Pure local motif hashing with zero ray-occupancy bit evaluated against long-range sliding pieces (B/R/Q).",
+      "why": "Distant blockers neutralize tactical rays globally without changing the local motif fingerprint around the attacked square.",
+      "unparkTrigger": "Global context blindness in local memory — pair with PIN-06 (ray/curl gate) or deploy verbatim on short-range games (Go shapes, Hex bridges).",
+      "linkedPins": ["PIN-06"],
+      "livePaths": [
+        "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
+        "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
+      ]
+    },
+    {
+      "id": "PARK-05",
+      "title": "100-Gen Multi-Penalty NoTree-v2 Raw Match Deficit vs 140-Gen v1",
+      "regime": "[CORE · 0-TREE]",
+      "status": "PARKED_UNEQUAL_BUDGET",
+      "symptomTag": "Multi-objective evolution",
+      "metric": "NoTree-v2 vs v1-1Ply: 8-66-26 (41%, -63 Elo); Go vs Local-Contact: 55-145",
+      "exactScope": "Unequal budget (100 vs 140 gens) with simultaneous homeostasis/memory/wall penalties competing directly against win/loss selection from Gen 0.",
+      "why": "Auxiliary penalties dilute CMA-ES variance early; Queen charge fell below Knight (0.754 vs 1.177).",
+      "unparkTrigger": "Multi-objective cellular fields lagging simpler siblings — run PIN-07 (matched 140 gens + two-stage curriculum).",
+      "linkedPins": ["PIN-07"],
+      "livePaths": [
+        "branches/06_temporal_continuity_and_wall_backpressure/notree_v2_metrics.json",
+        "branches/09_go_topological_eye_immortality/go_metrics.json"
+      ]
+    },
+    {
+      "id": "PARK-06",
+      "title": "Fixed K=6 Pure Local 3x3 Diffusion on L_k=(k+3)*2^k Grids (k>=2)",
+      "regime": "[EXPLORATORY ALGEBRA]",
+      "status": "PARKED_HORIZON_WALL",
+      "symptomTag": "Large-grid horizon loss",
+      "metric": "8x8: 0.01256; 20x20 rec: 4.834e-5 < eps_q; 48x48: 0.0",
+      "exactScope": "Nearest-neighbor 3x3 stencil at fixed K=6, lambda=0.2633, int8 floor 0.01181, with slider X-rays disabled.",
+      "why": "Diffusion light-cone (2K=12 hops) and exponential attenuation fall below int8 quantization on k>=2 grids.",
+      "unparkTrigger": "Scaling 0-Tree fields to 19x19 Go or 20x20+ maps — test ch2=0.0859 fast wires (PIN-07), multi-scale rays, or K proportional to diam(G).",
+      "linkedPins": ["PIN-07"],
+      "livePaths": [
+        "exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md",
+        "exploring_related_math/experiments/hidden_algebra_results.json"
+      ]
+    },
+    {
+      "id": "PARK-07",
+      "title": "Additive Conjugate Rotation Averaging 0.5*((1+i)^n + (1-i)^n)",
+      "regime": "[EXPLORATORY ALGEBRA]",
+      "status": "PARKED_NODAL_FEATURE",
+      "symptomTag": "Wave interference",
+      "metric": "Area collapses to exact 0.0 at n=2, 6, ... (vs alt +-45 deg: 4, 16, ...)",
+      "exactScope": "Linear phase superposition when monotone norm/area expansion is desired.",
+      "why": "Opposite spiral phases cancel destructively at odd multiples of 90 degrees ((1+i)^2=2i, (1-i)^2=-2i).",
+      "unparkTrigger": "Designing periodic standing-wave nodal masks, parity filters, or concentric ring selectors where exact zeros at n=2 mod 4 are desired.",
+      "linkedPins": [],
+      "livePaths": [
+        "exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md",
+        "exploring_related_math/experiments/hidden_algebra_results.json"
+      ]
+    },
+    {
+      "id": "PARK-08",
+      "title": "Aggregate Whole-Board Trauma (board_trauma) as Local King-Safety Readout",
+      "regime": "[EXPLORATORY ALGEBRA]",
+      "status": "PARKED_READOUT_DECOMPOSITION",
+      "symptomTag": "Local vs global readout",
+      "metric": "Castling: ch3 down 6/6 & king_perturb_l2 down 5/6, board_trauma down 1/6, O-O-O f8 up 2/2",
+      "exactScope": "Uniform 64-square scalar sum evaluating a localized topology shift such as castling.",
+      "why": "Global mobility/flux changes from vacating e1/e8 swamp the localized drop in King-pocket threat.",
+      "unparkTrigger": "Move-scoring blind spots where global flux masks King exposure — decompose readout into King-pocket ch3 max-norm vs global ch0..2 flux.",
+      "linkedPins": [],
+      "livePaths": [
+        "exploring_related_math/experiments/hidden_algebra_results.json"
+      ]
+    },
+    {
+      "id": "PARK-09",
+      "title": "lambda ~ 0.25 as Unqualified Universal Physics Constant",
+      "regime": "[EXPLORATORY ALGEBRA]",
+      "status": "PARKED_SHARED_INIT_CAVEAT",
+      "symptomTag": "Parameter universality",
+      "metric": "Chess 0.2633, Hex 0.2735, Go 0.2183/0.2426 (all started at lambda_0=0.255)",
+      "exactScope": "Claiming cross-game convergence proves init-independence without uniform random lambda_0 sweeps.",
+      "why": "Shared init 0.255 confounds moderate evolutionary runs, even though Exp 1 proved a real interior repo_leaky bowl (K=10->0.12, K=16->0.20, K=32->0.26).",
+      "unparkTrigger": "Proving prior-free parameter attractors — run multi-seed CMA-ES with lambda_0 ~ Uniform[0.02, 0.48] across K in {4, 6, 12, 24}.",
+      "linkedPins": [],
+      "livePaths": [
+        "REGIME_AND_PROVENANCE_LEDGER.md",
+        "exploring_related_math/experiments/conjecture_test_results.json"
+      ]
+    }
+  ]
+}

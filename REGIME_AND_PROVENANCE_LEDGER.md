@@ -41,7 +41,8 @@ If the **best compressed intelligence per kilobyte** (`<= 13,312 B` `js13k` or S
 | `branches/10_eidola_bridge_and_bazaar_chips/` | **`[HOST / BRIDGE · EIDOLA INTEROP]`** + **`[CORE + ASSOCIATIVE MEMORY · 0-TREE]`** | `0` (both recipes & Hermione introns) | `CVE/1` + `workspace/1` host schema; structural motif extractor + explicit `Clerk` outcome ledger in benchmark | `684p` pure `js/sandbox-1` chips + `~1.3 KB`/intron | Calling Hermione `Clerk`-taught trap avoidance "zero-prior field intelligence," or hiding false-alarm phantom scars on non-local blockers. |
 | `exploring_related_math/01..02` + `generalizations/` | **`[EXPLORATORY ALGEBRA]`** | N/A | Literature provenance (`10/10` borrowed bricks) | 3 pure-Python probes | Claiming `0.255` init proves a universal physics constant, or claiming individual bricks were newly invented. |
 | `exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md` | **`[EXPLORATORY ALGEBRA]`** | N/A | Exact math vs. zero-prior `v1` flux measurements vs. analogies | 3 pure-Python probes (`H1–H3`) | Treating `(k+3)^{-2}` 2D area ratio as a proof of 3D Newtonian gravity, or treating `Hidden_Algebra_Depth.txt` analogies as theorems. |
-| `app/` + `index.html` (`v3.0`) | **`[HOST / BRIDGE · EIDOLA INTEROP]`** (hosts all 8 labeled variants) | Per-window badge (`0`, `2→4`, `2`, `tree`) | `CVE/1` + `workspace/1` + Law 8 gauge split; Lichess Bot token stays strictly in `localStorage["eidola/keys/1"]` | `185.6 KB` standalone HTML + Stockfish 16 companion daemon (`/usr/games/stockfish`) | Hiding a window's regime stamp when comparing `0-Tree` beside Stockfish 16, or committing the Stockfish/native ELF binary into git. |
+| `app/` + `index.html` (`v3.0`) | **`[HOST / BRIDGE · EIDOLA INTEROP]`** (hosts all 8 labeled variants) | Per-window badge (`0`, `2→4`, `2`, `tree`) | `CVE/1` + `workspace/1` + Law 8 gauge split; Lichess Bot token stays strictly in `localStorage["eidola/keys/1"]` | `188.6 KB` standalone HTML + Stockfish 16 companion daemon (`/usr/games/stockfish`) | Hiding a window's regime stamp when comparing `0-Tree` beside Stockfish 16, or committing the Stockfish/native ELF binary into git. |
+| `WHERE_WE_ARE.md` + `PARKED_AND_PINNED.md` + `parked_and_pinned_ledger.json` (`v3.1`) | **Atlas & Zero-Deletion Vault** | Audits all stamps | Cross-checks all cited metrics against on-disk JSONs; links every wall to exact boundary scope & live files | `PIN-01..08` + `PARK-01..09` | Deleting a parked mechanism or generalizing a scoped wall outside its tested boundary conditions. |
 
 ---
 
@@ -50,5 +51,5 @@ Every new experiment or branch added going forward must state:
 1. Its **Regime Stamp** on line 1 of its `README.md`.
 2. Its **Exact Input Priors** (what the system was allowed to know at `t=0` and during training/teaching).
 3. Its **Tree Ply Count** (`0` for strict no-tree, explicit ply/branch rule otherwise).
-4. Its **Measured Failure Mode** (at least one honest case where the mechanism fails, stalls, or triggers a false alarm).
+4. Its **Measured Failure Mode — Scoped & Parked, Never Deleted** (at least one honest case where the mechanism fails, stalls, or triggers a false alarm, logged in [`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md) with its exact boundary scope and unpark trigger).
 5. Its **Reproducible Command** wired into `verify_monorepo.mjs`.

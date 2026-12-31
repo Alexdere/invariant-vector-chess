@@ -213,6 +213,8 @@ export const ECOSYSTEM_HUB = [
   {
     cat: "Core Flagship & Guides",
     items: [
+      { title: "Where We Are & Strange Hat Atlas", path: "../WHERE_WE_ARE.md", regime: "ATLAS", desc: "Surface + deep synthesis, nested strangeness critique, and full Wins vs Scoped Walls scoreboard." },
+      { title: "Parked Walls & Pinned Next Steps", path: "../PARKED_AND_PINNED.md", regime: "VAULT", desc: "PIN-01..08 roadmap + PARK-01..09 zero-deletion provenance vault ('look here when stuck')." },
       { title: "Human-Readable Essay Guide", path: "../GUIDE_FOR_HUMANS.md", regime: "GUIDE", desc: "Zero-math-required walkthrough with optional collapsible Math Boxes." },
       { title: "Regime & Anti-Smuggling Ledger", path: "../REGIME_AND_PROVENANCE_LEDGER.md", regime: "LEDGER", desc: "6 explicit regime stamps auditing v0 → v1 → branches/01..10." },
       { title: "v1 Core Proof & js13k Web App", path: "../versions/v1_invariant_vector_core/dist/invariant_nca_chess.html", regime: "CORE · 0-TREE", desc: "684p flat-prior Z2 cellular automaton (8,233 B zip)." },

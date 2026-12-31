@@ -53,6 +53,7 @@ const requiredJson = [
   "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json",
   "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json",
   "app/dist/invariant_workstation.eidola-workspace.json",
+  "parked_and_pinned_ledger.json",
   "exploring_related_math/experiments/conjecture_test_results.json",
   "exploring_related_math/experiments/hidden_algebra_results.json"
 ];
@@ -63,8 +64,22 @@ for (const rel of requiredJson) {
   console.log(`PASS JSON: ${rel}`);
 }
 
-// 3. Verify ledger, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
+// 2b. Validate parked_and_pinned_ledger.json schema & livePaths existence
+const ppLedger = JSON.parse(fs.readFileSync(path.join(ROOT, "parked_and_pinned_ledger.json"), "utf8"));
+assert.equal(ppLedger.pinned.length, 8, `Expected 8 pinned steps, found ${ppLedger.pinned.length}`);
+assert.equal(ppLedger.parked.length, 9, `Expected 9 parked walls, found ${ppLedger.parked.length}`);
+for (const entry of [...ppLedger.pinned, ...ppLedger.parked]) {
+  assert.ok(Array.isArray(entry.livePaths) && entry.livePaths.length > 0, `Missing livePaths on ${entry.id}`);
+  for (const lp of entry.livePaths) {
+    assert.ok(fs.existsSync(path.join(ROOT, lp)), `Dead livePath in ${entry.id}: ${lp}`);
+  }
+}
+console.log("PASS VAULT: parked_and_pinned_ledger.json (PIN-01..08, PARK-01..09, all livePaths exist)");
+
+// 3. Verify ledger, atlas, vault, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
 const requiredDocs = [
+  "WHERE_WE_ARE.md",
+  "PARKED_AND_PINNED.md",
   "GUIDE_FOR_HUMANS.md",
   "REGIME_AND_PROVENANCE_LEDGER.md",
   "app/README.md",
