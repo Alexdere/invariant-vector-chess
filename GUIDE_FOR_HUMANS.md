@@ -240,3 +240,4 @@ Every lab below is a single self-contained HTML file — zero install, zero buil
 - **Plug it into CuteChess / En Croissant / Lichess:** [`branches/02_uci_and_lichess_bot_bridge/README.md`](./branches/02_uci_and_lichess_bot_bridge/README.md)
 - **Inspect the `[Out-of-Core]` Hodge-Curl `2→4` ply microscope:** [`branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html`](./branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html)
 - **Read the original unaltered starting doc & why we changed it:** [`versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md`](./versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md)
+- **Dig into the formal math, open gaps & emergence debate:** [`exploring_related_math/README.md`](./exploring_related_math/README.md) · [`exploring_related_math/generalizations/README.md`](./exploring_related_math/generalizations/README.md)

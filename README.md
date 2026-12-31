@@ -13,6 +13,8 @@
 | Path | Git Ref | Tree Policy | Headline Verified Result |
 |---|---|---|---|
 | [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md) | `main` | Guide | Plain-English essay covering the whole paradigm with separate collapsible Math Boxes |
+| [`exploring_related_math/`](./exploring_related_math/README.md) | `branch/10-exploring-related-math` | Theory & Probes | 5 formal conjecture families, 3 pure-Python probes (`test_conjectures.py`), Tug-of-War $\infty$-Laplacian & open gaps |
+| [`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md) | `branch/10-exploring-related-math` | Theory & Audit | 5 minimal axioms, 6 new spaces, 8-paradigm matrix, 10-brick literature audit, 4-pillar emergence proof |
 | [`versions/v0_original_google_doc/`](./versions/v0_original_google_doc/README.md) | `v0.0-original-doc` | Archive | Verbatim Google Doc exports + [WHY_WE_CHANGED_IT.md](./versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md) (inverted loss, 5 LaTeX JS bugs, dead CPU weights) |
 | [`versions/v1_invariant_vector_core/`](./versions/v1_invariant_vector_core/README.md) | `v1.0-invariant-core` | CORE (1p) + AUX (2p) | 684p flat `g=0.825` → **`P<N<B<R<Q`**, `leak=0.2633`, `ρ=0.1627`, **`8,233 B`** `js13k` zip |
 | [`branches/01_precedent_and_novelty_explorer/`](./branches/01_precedent_and_novelty_explorer/README.md) | `branch/01-precedent-explorer` | CORE (1p) + AUX (2p) | `3,865` CC0 ECO openings, Polyglot `.bin`, live Lichess Masters/Syzygy — **`42.2%`** 1p moves in real Master games |
@@ -23,12 +25,12 @@
 | [`branches/06_temporal_continuity_and_wall_backpressure/`](./branches/06_temporal_continuity_and_wall_backpressure/README.md) | `branch/06-temporal-wall-backpressure` | **CORE: Strict No-Tree** | 700p **NoTree-v2** (memory, reflective walls, 4.9× dual-leak): **`98–2–0`** vs Random, Blunder Shadow `T-5` `d=+0.59` |
 | [`branches/07_viability_kernel_and_dream_forge/`](./branches/07_viability_kernel_and_dream_forge/README.md) | `branch/07-viability-dream-forge` | **CORE: Strict No-Tree** *(+AB aux)* | Exact `K+P`/`K+R` Aubin $C_\infty$ + **Dream Forge** (`-17.6%..-44.6%` fake ledges, `0.0%` `K+R` cliffs); honest `MicroAB` Elo anchor (`221` vs `489–798`) |
 | [`branches/08_downhill_water_wind_shear_control/`](./branches/08_downhill_water_wind_shear_control/README.md) | `branch/08-downhill-water-control` | **CORE: Strict No-Tree** *(+MPPI aux)* | **`downhill_water`** 500 Hz drone: **`62.5%` escaped (`70%` U-traps)** vs `34.5%` MPPI; STM32H743 `1/3` PASS (`344/660 µs`, `6.5/42 KB`) |
-| [`branches/09_go_topological_eye_immortality/`](./branches/09_go_topological_eye_immortality/README.md) | `branch/09-go-eye-immortality` | **CORE: Strict No-Tree** | 509p $7\times 7$ Go: **`leak=0.2426`**, monotonic **`2-eye < 1-eye < 0-eye`** Gen 10–80, **`200–0`** vs Gen-0 |
+| [`branches/09_go_topological_eye_immortality/`](./branches/09_go_topological_eye_immortality/README.md) | `branch/09-go-eye-immortality` | **CORE: Strict No-Tree** | 509p $7\times 7$ Go: **`leak=0.2183`** (on-disk Gen-49 JSON; `0.2426` Gen-59 README), monotonic **`2-eye < 1-eye < 0-eye`** Gen 10–80, **`200–0`** vs Gen-0 |
 
 ---
 
 ## Universal Findings Across 4 Distinct Topologies
-- **Same Contractive Leak Band Emerged Independently:** Chess (`0.2633`) · Hex (`0.2735`) · Go (`0.2426`) — exact `0.000e+0` $\mathbb{Z}_2$ symmetry error in all three.
+- **Contractive Leak Band (with Honest Caveat):** Chess (`0.2633`) · Hex (`0.2735`) · Go (`0.2183` on-disk `go_metrics.json`) — exact `0.000e+0` $\mathbb{Z}_2$ symmetry error in all three. *(Note: all three arenas initialize `leak` at `0.255`; see [`exploring_related_math/experiments/test_conjectures.py`](./exploring_related_math/experiments/test_conjectures.py) for the true interior Pareto bowl at `K=10..32` and stability boundary `λ_crit ≈ 0.283–0.285`.)*
 - **No-Tree Structure Emerges Without Priors:** Piece hierarchy (`P < N < B < R < Q`) in Chess, **Two-Eye ($\beta_1 \ge 2$) immortality** in Go, **4.9× timescale wire/sink split** in NoTree-v2, and **U-trap canyon escape** in `downhill_water` (`62.5%` vs `0%` PID/MPPI on U-traps!).
 - **Honest Limits Discovered:** Viability (`100%` safe inside $C_\infty$) does not automatically produce progress (`0%` `K+R` conversion without a Lyapunov funnel); rigid contraction (`rho_csd`) *speeds up* rather than slows down before chess collapses; and `v1` 684B 0-search sits at `+221` Bradley-Terry Elo vs `Random=0` (`MicroAB-D1` = `+489`, `D2` = `+685`, `D3` = `+798`).
 

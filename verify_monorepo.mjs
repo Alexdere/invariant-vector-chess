@@ -47,7 +47,8 @@ const requiredJson = [
   "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json",
   "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
   "branches/08_downhill_water_wind_shear_control/downhill_metrics.json",
-  "branches/09_go_topological_eye_immortality/go_metrics.json"
+  "branches/09_go_topological_eye_immortality/go_metrics.json",
+  "exploring_related_math/experiments/conjecture_test_results.json"
 ];
 for (const rel of requiredJson) {
   const full = path.join(ROOT, rel);
@@ -56,9 +57,22 @@ for (const rel of requiredJson) {
   console.log(`PASS JSON: ${rel}`);
 }
 
-// 3. Verify GUIDE_FOR_HUMANS.md exists
-assert.ok(fs.existsSync(path.join(ROOT, "GUIDE_FOR_HUMANS.md")), "Missing GUIDE_FOR_HUMANS.md");
-console.log("PASS DOC: GUIDE_FOR_HUMANS.md");
+// 3. Verify GUIDE_FOR_HUMANS.md and exploring_related_math/ docs exist
+const requiredDocs = [
+  "GUIDE_FOR_HUMANS.md",
+  "exploring_related_math/README.md",
+  "exploring_related_math/01_from_intuition_to_formal_conjectures.md",
+  "exploring_related_math/02_what_current_math_says_and_open_gaps.md",
+  "exploring_related_math/generalizations/README.md",
+  "exploring_related_math/generalizations/01_generalizing_into_other_spaces.md",
+  "exploring_related_math/generalizations/02_framework_vs_current_paradigms.md",
+  "exploring_related_math/generalizations/03_what_we_borrow_verbatim.md",
+  "exploring_related_math/generalizations/04_is_there_true_emergence_and_why.md"
+];
+for (const d of requiredDocs) {
+  assert.ok(fs.existsSync(path.join(ROOT, d)), `Missing doc: ${d}`);
+  console.log(`PASS DOC: ${d}`);
+}
 
 // 4. Syntax-check every non-v0 HTML file's inline <script> blocks
 console.log("\n>>> Syntax-checking all v1 & branch HTML files (01-09)");

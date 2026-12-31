@@ -24,8 +24,10 @@ versions/v1_invariant_vector_core/          [tag: v1.0-invariant-core]
 ```
 
 Human-readable overview (zero math required, optional collapsible math boxes): **[`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md)**.
+Formal conjectures, current math, open gaps, literature attribution, and emergence analysis: **[`exploring_related_math/`](./exploring_related_math/README.md)** · **[`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md)**.
 
 ## Milestone Tags
 - `v0.0-original-doc` — Verbatim baseline & defect audit.
 - `v1.0-invariant-core` — Repaired 684p zero-assumption Invariant Vector Automaton.
 - `v2.0-notree-frontiers` — Branches `06–09` (`NoTree-v2`, exact Aubin $C_\infty$ & Dream Forge, STM32H743 `downhill_water` drone, $7\times 7$ Go eye-immortality) + `GUIDE_FOR_HUMANS.md`.
+- `v2.1-math-and-generalizations` — `exploring_related_math/` (5 formal conjecture families, 3 pure-Python probes, Tug-of-War $\infty$-Laplacian & open gaps, 6 new spaces, 8-paradigm matrix, 10-brick literature audit, and 4-pillar emergence analysis).
