@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Invariant Vector Chess · 684p 0-Tree · Eidola Bazaar Recipe</title>
+<style>
+:root{--bg:#1c1917;--card:#26221f;--well:#161311;--ink:#f5f5f4;--ink2:#d6d3d1;--ink3:#a8a29e;--ink4:#78716c;--amber:#fbbf24;--ok:#6ee7b7;--no:#fda4af;--edge:rgba(168,162,158,.24);--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 18% -10%,rgba(251,191,36,.09),transparent),var(--bg);color:var(--ink);font:14px/1.5 var(--sans);display:flex;align-items:center;justify-content:center;padding:24px}
+.shell{width:min(760px,100%);background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.55);overflow:hidden}
+.hd{padding:18px 22px 14px;border-bottom:1px solid var(--edge);background:rgba(20,17,15,.7);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font:600 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1{margin:4px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:10.5px var(--mono)}
+.pill{padding:2px 8px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--ink2)}
+.pill.seam{color:var(--ok);border-color:rgba(110,231,183,.38);background:rgba(16,185,129,.1)}
+.pill.regime{color:var(--amber);border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.1)}
+.body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.sec-h{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 11px var(--mono);color:var(--ink2);display:flex;justify-content:space-between}
+.field label span{color:var(--ink4);font-weight:400}
+.field input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--edge);background:var(--well);color:var(--ink);font:12.5px var(--mono);outline:none}
+.field input:focus{border-color:var(--amber)}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.out-card{background:var(--well);border:1px solid rgba(251,191,36,.28);border-radius:11px;padding:12px 14px}
+.out-card.wide{grid-column:1 / -1}
+.out-lbl{font:600 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.out-num{font:600 24px/1.15 var(--mono);color:var(--amber);word-break:break-word}
+.out-pre{margin:0;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.val-scene svg{width:100%;height:auto;border-radius:8px;display:block}
+.err{color:var(--no);font:12px var(--mono)}
+.ft{padding:12px 22px;border-top:1px solid var(--edge);background:rgba(20,17,15,.55);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:11px var(--mono);color:var(--ink4)}
+button{font:600 11.5px var(--mono);padding:6px 12px;border-radius:8px;border:1px solid var(--edge);background:#302b27;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button.pri{background:var(--amber);border-color:var(--amber);color:#181410}
+button.pri:hover{background:#fcd34d;color:#181410}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hd">
+    <div>
+      <div class="eyebrow">&#x2B21; Eidola Bazaar Recipe · Offline Self-Booting Chip</div>
+      <h1 id="r-title">Invariant Vector Chess · 684p 0-Tree</h1>
+      <div class="badges">
+        <span class="pill regime">[CORE · 0-TREE]</span>
+        <span class="pill seam" id="r-seam">core · pure · 0-tree</span>
+        <span class="pill" title="unit:9116c1cf40511198d2dbdbbcf94bc36f8b996adbb35cb673d37ae2022b089088">unit 9116c1cf4051</span>
+        <span class="pill" id="r-lang">loading…</span>
+      </div>
+    </div>
+    <div>
+      <button id="b-copy" class="pri">Copy eidola-chip/1 JSON</button>
+    </div>
+  </header>
+  <main class="body">
+    <div id="r-note" style="font-size:12px;color:var(--ink3)">[CORE · 0-TREE] Embedded 684-parameter Z2-invariant NCA + full legal move generator (castling, EP, promotions, king safety). 0 lookahead plies beyond relaxing each legal immediate move for K ticks.</div>
+    <section id="r-in-sec" style="display:none">
+      <div class="sec-h">Inputs</div>
+      <div class="ins" id="r-ins"></div>
+    </section>
+    <section>
+      <div class="sec-h">Live Output</div>
+      <div class="outs" id="r-outs"></div>
+    </section>
+  </main>
+  <footer class="ft">
+    <span>Runs offline anywhere · Drag this <code>.html</code> file onto any Eidola Base or Home canvas to import its exact closure.</span>
+  </footer>
+</div>
+<script type="application/vnd.eidola-chip+json" id="eidola-chip-payload">{
+  "@": "eidola-chip/1",
+  "label": "Invariant Vector Chess · 684p 0-Tree",
+  "kind": "chip",
+  "unitId": "unit:9116c1cf40511198d2dbdbbcf94bc36f8b996adbb35cb673d37ae2022b089088",
+  "seam": {
+    "cls": "pure",
+    "powers": [],
+    "doors": [],
+    "pure": true,
+    "leaves": 1,
+    "runtimes": [
+      "js/sandbox-1"
+    ],
+    "keepsAlive": [],
+    "ports": [
+      {
+        "name": "fen",
+        "dir": "in",
+        "shape": "str"
+      },
+      {
+        "name": "ticks",
+        "dir": "in",
+        "shape": "num"
+      },
+      {
+        "name": "bestMove",
+        "dir": "out",
+        "shape": "str"
+      },
+      {
+        "name": "trauma",
+        "dir": "out",
+        "shape": "num"
+      },
+      {
+        "name": "rho",
+        "dir": "out",
+        "shape": "num"
+      },
+      {
+        "name": "legalCount",
+        "dir": "out",
+        "shape": "num"
+      },
+      {
+        "name": "topCandidates",
+        "dir": "out",
+        "shape": "list"
+      },
+      {
+        "name": "fieldScene",
+        "dir": "out",
+        "shape": "map"
+      }
+    ],
+    "coreUnitIdWithGraphNull": "unit:a4f2a33e8afdc32eaf137884e91df11c9417491be518e8981c82305c39abdcea",
+    "regime": "[CORE · 0-TREE]"
+  },
+  "badge": {
+    "tone": "pure",
+    "label": "core · pure · 0-tree",
+    "detail": "[CORE · 0-TREE] Embedded 684-parameter Z2-invariant NCA + full legal move generator (castling, EP, promotions, king safety). 0 lookahead plies beyond relaxing each legal immediate move for K ticks."
+  },
+  "workspace": {
+    "@": "workspace/1",
+    "units": {
+      "unit:9116c1cf40511198d2dbdbbcf94bc36f8b996adbb35cb673d37ae2022b089088": {
+        "leaf": {
+          "cls": "pure",
+          "ports": [
+            [
+              "fen",
+              "in",
+              "str",
+              null
+            ],
+            [
+              "ticks",
+              "in",
+              "num",
+              null
+            ],
+            [
+              "bestMove",
+              "out",
+              "str",
+              null
+            ],
+            [
+              "trauma",
+              "out",
+              "num",
+              null
+            ],
+            [
+              "rho",
+              "out",
+              "num",
+              null
+            ],
+            [
+              "legalCount",
+              "out",
+              "num",
+              null
+            ],
+            [
+              "topCandidates",
+              "out",
+              "list",
+              null
+            ],
+            [
+              "fieldScene",
+              "out",
+              "map",
+              null
+            ]
+          ],
+          "powers": [],
+          "lang": "js/sandbox-1",
+          "src": "return (i) => {\n  const B64 = \"DhwOGeT3/eUPFxcHDPHt9djlCAcACAQCAQIT+wsE9PUOGfEOAt/uLRL2//rf+BwOCPYE/e4WGN4MyhQYzOgMEgv3AhoPAhUQIiXgJRfUBRvsDRQE+OwBCBXt/QLxGRUM8/f78gr/8RD2BQYMCuUPBuzn+hP/CfjeDhkHCvcUAhUO5w4R9NoM6/H3J+fy9xHyAwwZAw//CgcMBQv+zR4ACPb0Bv4AIC4MAu8XCwcAKPoJ9wACAAAZ8e4CABIBF/HzDgL+3wkY9A8O9fX5/Qb7EO0CEQ8W1xIK3hr24hP+6SINFPcH8DEeIAcH/x8a/QL15A4D9P0cAukVAN8HARLyD+/rAxQNAR8KGxIb+/rtEQgL9BTz5wgKHfv4C/X92P7jC/zy4Rbs/wYFDAQdEe8IAv7w8A3tFAkZDuUGKAAj+fH18hkKDgQK8fAN/uT18wD+Avj4BQjM7vERB/ktGCH63+YC/P8aAvbvG/saBxUbzfMLABT0BekWJRUaAgEm6+v5AvsR/+4a/fnxB/UT/AkVCAAMHgbnBhT3CBgCE+gS8tnP/P8FCyUTEwj7/DDqLQn6AQoA+vL98vMW3v4U/N4Q/+78GPzz6RHv8hcjAgwbAAUK4QP7+fHxAPXb7wMOxwEY5/zq1ffs/AwG4wgiB/H2/BLwFwoCC/n17QoV4PwB8w0KAP34AgQD+wUM/xUWLxPt+BMMEg0F9AHO9dch5grU6gvYDs0p6BPiFwgFAR3vAP3y7f0W3OYU7RME7Sj1Kg/6Bfrz1fPuAxEMGO4TAuwqAhfxCP/9Hvoi+wz2KwgR7Q8OARwSDxrx7/vq5AIE3xH9+RHxHhDt9swFEPgV/+T65u3/G/YB1/8OAAUD6vMD/goJGQcG/t8H7t3o/gok6+fy6SL9FB0cJAX5HQSt\";\n  const W_COUNT = 684;\n  const MATE_SCORE = 30000;\n  const WP = 1, WR = 4, WK = 6, BR = -4, BK = -6;\n  const CR_WK = 1, CR_WQ = 2, CR_BK = 4, CR_BQ = 8;\n  const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];\n  const KING_D = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];\n  const ALL_RAY_D = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];\n  const ORTHO_D = [[-1,0],[1,0],[0,-1],[0,1]];\n  const DIAG_D = [[-1,-1],[-1,1],[1,-1],[1,1]];\n  const PIECE_MAP = { P:1, N:2, B:3, R:4, Q:5, K:6, p:-1, n:-2, b:-3, r:-4, q:-5, k:-6 };\n  const PROMO_CHAR = { 2:\"n\", 3:\"b\", 4:\"r\", 5:\"q\" };\n  const GLYPH = {\n    1:\"\\u2659\", 2:\"\\u2658\", 3:\"\\u2657\", 4:\"\\u2656\", 5:\"\\u2655\", 6:\"\\u2654\",\n    \"-1\":\"\\u265f\", \"-2\":\"\\u265e\", \"-3\":\"\\u265d\", \"-4\":\"\\u265c\", \"-5\":\"\\u265b\", \"-6\":\"\\u265a\"\n  };\n\n  function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }\n  function sigmoid(x) { return 1.0 / (1.0 + Math.exp(-Math.max(-30, Math.min(30, x)))); }\n  function softplus(x) { return x > 20 ? x : Math.log1p(Math.exp(x)); }\n\n  function decodeB64Bytes(str) {\n    const alpha = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n    const lut = new Int16Array(128).fill(-1);\n    for (let k = 0; k < 64; k++) lut[alpha.charCodeAt(k)] = k;\n    let clean = \"\";\n    for (let k = 0; k < str.length; k++) {\n      const ch = str.charCodeAt(k);\n      if (ch > 32 && ch !== 61) clean += str[k];\n    }\n    const rem = clean.length & 3;\n    const outLen = (clean.length >> 2) * 3 + (rem === 2 ? 1 : rem === 3 ? 2 : 0);\n    const out = new Uint8Array(outLen);\n    let oi = 0;\n    for (let k = 0; k < clean.length; k += 4) {\n      const v0 = lut[clean.charCodeAt(k)];\n      const v1 = lut[clean.charCodeAt(k + 1)];\n      const v2 = k + 2 < clean.length ? lut[clean.charCodeAt(k + 2)] : 0;\n      const v3 = k + 3 < clean.length ? lut[clean.charCodeAt(k + 3)] : 0;\n      const trip = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3;\n      out[oi++] = (trip >> 16) & 255;\n      if (k + 2 < clean.length) out[oi++] = (trip >> 8) & 255;\n      if (k + 3 < clean.length) out[oi++] = trip & 255;\n    }\n    return out;\n  }\n\n  const raw = decodeB64Bytes(B64);\n  const genome = new Float32Array(W_COUNT);\n  const scale = 1.5 / 127.0;\n  for (let k = 0; k < W_COUNT; k++) {\n    let v = raw[k];\n    if (v > 127) v -= 256;\n    genome[k] = v * scale;\n  }\n  const charges = new Float32Array(7);\n  for (let t = 1; t <= 6; t++) charges[t] = 0.15 + 1.35 * sigmoid(2.0 * genome[664 + (t - 1)]);\n  const leak = 0.08 + 0.35 * sigmoid(2.0 * genome[682]);\n  const oneMinusLeak = 1.0 - leak;\n  const xray = 0.10 + 0.40 * sigmoid(2.0 * genome[683]);\n  const u8 = 0.5 + softplus(genome[678]);\n  const u9 = 0.3 + softplus(genome[679]);\n  const u10 = 0.3 + softplus(genome[680]);\n  const u11 = 0.5 + softplus(genome[681]);\n  // Flat typed neighbor tables + transposed W1 for cache-friendly inner loops\n  const KNR = new Int8Array([-2,-2,-1,-1,1,1,2,2]);\n  const KNC = new Int8Array([-1,1,-2,2,-2,2,-1,1]);\n  const KGR = new Int8Array([-1,-1,-1,0,0,1,1,1]);\n  const KGC = new Int8Array([-1,0,1,-1,1,-1,0,1]);\n  const RDR = new Int8Array([-1,1,0,0,-1,-1,1,1]);\n  const RDC = new Int8Array([0,0,-1,1,-1,1,-1,1]);\n  const W1T = new Float32Array(512);\n  for (let j = 0; j < 32; j++) {\n    for (let h = 0; h < 16; h++) W1T[h * 32 + j] = genome[j * 16 + h];\n  }\n  const B1 = genome.subarray(512, 528);\n  const W2 = genome.subarray(528, 656);\n  const B2 = genome.subarray(656, 664);\n\n  function parseFEN(fen) {\n    const parts = String(fen || \"\").trim().split(/\\s+/);\n    const b = new Int8Array(64);\n    const rows = (parts[0] || \"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR\").split(\"/\");\n    let wking = -1, bking = -1;\n    for (let r = 0; r < 8 && r < rows.length; r++) {\n      let c = 0;\n      const row = rows[r];\n      for (let j = 0; j < row.length; j++) {\n        const ch = row[j];\n        if (ch >= \"1\" && ch <= \"8\") c += ch.charCodeAt(0) - 48;\n        else {\n          const p = PIECE_MAP[ch] || 0;\n          if (c < 8) {\n            b[r * 8 + c] = p;\n            if (p === WK) wking = r * 8 + c;\n            if (p === BK) bking = r * 8 + c;\n          }\n          c++;\n        }\n      }\n    }\n    const stm = parts[1] === \"b\" ? -1 : 1;\n    const cs = parts[2] || \"-\";\n    let castle = 0;\n    if (cs.indexOf(\"K\") >= 0) castle |= CR_WK;\n    if (cs.indexOf(\"Q\") >= 0) castle |= CR_WQ;\n    if (cs.indexOf(\"k\") >= 0) castle |= CR_BK;\n    if (cs.indexOf(\"q\") >= 0) castle |= CR_BQ;\n    const es = parts[3] || \"-\";\n    const epSq = es !== \"-\" && es.length === 2 ? (8 - parseInt(es[1], 10)) * 8 + (es.charCodeAt(0) - 97) : -1;\n    const halfmove = parseInt(parts[4] || \"0\", 10) || 0;\n    return { b, stm, castle, epSq, halfmove, wking, bking };\n  }\n\n  function isAttacked(b, sq, bySide) {\n    const r = sq >> 3, c = sq & 7;\n    const pr = bySide === 1 ? r + 1 : r - 1;\n    if (pr >= 0 && pr < 8) {\n      if (c > 0 && b[pr * 8 + c - 1] === bySide) return true;\n      if (c < 7 && b[pr * 8 + c + 1] === bySide) return true;\n    }\n    const kn = 2 * bySide;\n    for (let k = 0; k < 8; k++) {\n      const nr = r + KNIGHT_D[k][0], nc = c + KNIGHT_D[k][1];\n      if (inB(nr, nc) && b[nr * 8 + nc] === kn) return true;\n    }\n    const kg = 6 * bySide;\n    for (let k = 0; k < 8; k++) {\n      const nr = r + KING_D[k][0], nc = c + KING_D[k][1];\n      if (inB(nr, nc) && b[nr * 8 + nc] === kg) return true;\n    }\n    const rk = 4 * bySide, qn = 5 * bySide;\n    for (let d = 0; d < 4; d++) {\n      let nr = r + ORTHO_D[d][0], nc = c + ORTHO_D[d][1];\n      while (inB(nr, nc)) {\n        const p = b[nr * 8 + nc];\n        if (p !== 0) { if (p === rk || p === qn) return true; break; }\n        nr += ORTHO_D[d][0]; nc += ORTHO_D[d][1];\n      }\n    }\n    const bs = 3 * bySide;\n    for (let d = 0; d < 4; d++) {\n      let nr = r + DIAG_D[d][0], nc = c + DIAG_D[d][1];\n      while (inB(nr, nc)) {\n        const p = b[nr * 8 + nc];\n        if (p !== 0) { if (p === bs || p === qn) return true; break; }\n        nr += DIAG_D[d][0]; nc += DIAG_D[d][1];\n      }\n    }\n    return false;\n  }\n\n  function inCheck(st, side) {\n    const ksq = side === 1 ? st.wking : st.bking;\n    return ksq >= 0 && isAttacked(st.b, ksq, -side);\n  }\n\n  function makeMove(st, m) {\n    const b = st.b;\n    const undo = { captured: b[m.to], castle: st.castle, epSq: st.epSq, halfmove: st.halfmove, wking: st.wking, bking: st.bking };\n    const p = b[m.from], cap = b[m.to];\n    st.epSq = -1;\n    b[m.from] = 0;\n    if (m.flags & 1) {\n      const csq = st.stm === 1 ? m.to + 8 : m.to - 8;\n      undo.captured = b[csq];\n      b[csq] = 0;\n    }\n    b[m.to] = m.promo ? m.promo * st.stm : p;\n    if (p === WK) st.wking = m.to;\n    else if (p === BK) st.bking = m.to;\n    if (m.flags & 2) {\n      if (m.to === 62) { b[63] = 0; b[61] = WR; }\n      else if (m.to === 58) { b[56] = 0; b[59] = WR; }\n      else if (m.to === 6) { b[7] = 0; b[5] = BR; }\n      else if (m.to === 2) { b[0] = 0; b[3] = BR; }\n    }\n    if (m.flags & 8) st.epSq = (m.from + m.to) >> 1;\n    if (m.from === 60 || m.to === 60) st.castle &= ~(CR_WK | CR_WQ);\n    if (m.from === 63 || m.to === 63) st.castle &= ~CR_WK;\n    if (m.from === 56 || m.to === 56) st.castle &= ~CR_WQ;\n    if (m.from === 4 || m.to === 4) st.castle &= ~(CR_BK | CR_BQ);\n    if (m.from === 7 || m.to === 7) st.castle &= ~CR_BK;\n    if (m.from === 0 || m.to === 0) st.castle &= ~CR_BQ;\n    st.halfmove = (Math.abs(p) === 1 || cap !== 0 || (m.flags & 1)) ? 0 : st.halfmove + 1;\n    st.stm = -st.stm;\n    return undo;\n  }\n\n  function unmakeMove(st, m, u) {\n    const b = st.b;\n    st.stm = -st.stm;\n    b[m.from] = m.promo ? st.stm : b[m.to];\n    if (m.flags & 1) {\n      b[m.to] = 0;\n      b[st.stm === 1 ? m.to + 8 : m.to - 8] = u.captured;\n    } else b[m.to] = u.captured;\n    if (m.flags & 2) {\n      if (m.to === 62) { b[63] = WR; b[61] = 0; }\n      else if (m.to === 58) { b[56] = WR; b[59] = 0; }\n      else if (m.to === 6) { b[7] = BR; b[5] = 0; }\n      else if (m.to === 2) { b[0] = BR; b[3] = 0; }\n    }\n    st.castle = u.castle;\n    st.epSq = u.epSq;\n    st.halfmove = u.halfmove;\n    st.wking = u.wking;\n    st.bking = u.bking;\n  }\n\n  function genPseudo(st) {\n    const b = st.b, side = st.stm, out = [];\n    for (let sq = 0; sq < 64; sq++) {\n      const p = b[sq];\n      if (p === 0 || (p > 0 ? 1 : -1) !== side) continue;\n      const ap = Math.abs(p), r = sq >> 3, c = sq & 7;\n      if (ap === 1) {\n        const dir = side === 1 ? -1 : 1;\n        const startR = side === 1 ? 6 : 1;\n        const promoR = side === 1 ? 0 : 7;\n        const nr = r + dir;\n        if (nr >= 0 && nr < 8) {\n          const to1 = nr * 8 + c;\n          if (b[to1] === 0) {\n            if (nr === promoR) {\n              out.push({ from: sq, to: to1, promo: 5, flags: 0 });\n              out.push({ from: sq, to: to1, promo: 4, flags: 0 });\n              out.push({ from: sq, to: to1, promo: 3, flags: 0 });\n              out.push({ from: sq, to: to1, promo: 2, flags: 0 });\n            } else {\n              out.push({ from: sq, to: to1, promo: 0, flags: 0 });\n              if (r === startR && b[(r + 2 * dir) * 8 + c] === 0) out.push({ from: sq, to: (r + 2 * dir) * 8 + c, promo: 0, flags: 8 });\n            }\n          }\n          for (let dc = -1; dc <= 1; dc += 2) {\n            const nc = c + dc;\n            if (nc >= 0 && nc < 8) {\n              const to = nr * 8 + nc, tp = b[to];\n              if (tp !== 0 && (tp > 0 ? 1 : -1) === -side) {\n                if (nr === promoR) {\n                  out.push({ from: sq, to, promo: 5, flags: 4 });\n                  out.push({ from: sq, to, promo: 4, flags: 4 });\n                  out.push({ from: sq, to, promo: 3, flags: 4 });\n                  out.push({ from: sq, to, promo: 2, flags: 4 });\n                } else out.push({ from: sq, to, promo: 0, flags: 4 });\n              } else if (to === st.epSq) out.push({ from: sq, to, promo: 0, flags: 5 });\n            }\n          }\n        }\n      } else if (ap === 2) {\n        for (let k = 0; k < 8; k++) {\n          const nr = r + KNIGHT_D[k][0], nc = c + KNIGHT_D[k][1];\n          if (inB(nr, nc)) {\n            const to = nr * 8 + nc, tp = b[to];\n            if (tp === 0) out.push({ from: sq, to, promo: 0, flags: 0 });\n            else if ((tp > 0 ? 1 : -1) === -side) out.push({ from: sq, to, promo: 0, flags: 4 });\n          }\n        }\n      } else if (ap === 3 || ap === 4 || ap === 5) {\n        const d0 = ap === 3 ? 4 : 0, d1 = ap === 4 ? 4 : 8;\n        for (let d = d0; d < d1; d++) {\n          let nr = r + ALL_RAY_D[d][0], nc = c + ALL_RAY_D[d][1];\n          while (inB(nr, nc)) {\n            const to = nr * 8 + nc, tp = b[to];\n            if (tp === 0) out.push({ from: sq, to, promo: 0, flags: 0 });\n            else { if ((tp > 0 ? 1 : -1) === -side) out.push({ from: sq, to, promo: 0, flags: 4 }); break; }\n            nr += ALL_RAY_D[d][0]; nc += ALL_RAY_D[d][1];\n          }\n        }\n      } else {\n        for (let k = 0; k < 8; k++) {\n          const nr = r + KING_D[k][0], nc = c + KING_D[k][1];\n          if (inB(nr, nc)) {\n            const to = nr * 8 + nc, tp = b[to];\n            if (tp === 0) out.push({ from: sq, to, promo: 0, flags: 0 });\n            else if ((tp > 0 ? 1 : -1) === -side) out.push({ from: sq, to, promo: 0, flags: 4 });\n          }\n        }\n        if (side === 1 && sq === 60 && !isAttacked(b, 60, -1)) {\n          if ((st.castle & CR_WK) && b[61] === 0 && b[62] === 0 && b[63] === WR && !isAttacked(b, 61, -1) && !isAttacked(b, 62, -1))\n            out.push({ from: 60, to: 62, promo: 0, flags: 2 });\n          if ((st.castle & CR_WQ) && b[59] === 0 && b[58] === 0 && b[57] === 0 && b[56] === WR && !isAttacked(b, 59, -1) && !isAttacked(b, 58, -1))\n            out.push({ from: 60, to: 58, promo: 0, flags: 2 });\n        } else if (side === -1 && sq === 4 && !isAttacked(b, 4, 1)) {\n          if ((st.castle & CR_BK) && b[5] === 0 && b[6] === 0 && b[7] === BR && !isAttacked(b, 5, 1) && !isAttacked(b, 6, 1))\n            out.push({ from: 4, to: 6, promo: 0, flags: 2 });\n          if ((st.castle & CR_BQ) && b[3] === 0 && b[2] === 0 && b[1] === 0 && b[0] === BR && !isAttacked(b, 3, 1) && !isAttacked(b, 2, 1))\n            out.push({ from: 4, to: 2, promo: 0, flags: 2 });\n        }\n      }\n    }\n    return out;\n  }\n\n  function genLegal(st) {\n    const pseudo = genPseudo(st), legal = [], side = st.stm;\n    for (let k = 0; k < pseudo.length; k++) {\n      const m = pseudo[k], u = makeMove(st, m);\n      if (!inCheck(st, side)) legal.push(m);\n      unmakeMove(st, m, u);\n    }\n    return legal;\n  }\n\n  function countLegal(st) {\n    const pseudo = genPseudo(st), side = st.stm;\n    let cnt = 0;\n    for (let k = 0; k < pseudo.length; k++) {\n      const m = pseudo[k], u = makeMove(st, m);\n      if (!inCheck(st, side)) cnt++;\n      unmakeMove(st, m, u);\n    }\n    return cnt;\n  }\n\n  function isInsufficient(b) {\n    let minors = 0;\n    for (let sq = 0; sq < 64; sq++) {\n      const ap = Math.abs(b[sq]);\n      if (ap === 1 || ap === 4 || ap === 5) return false;\n      if (ap === 2 || ap === 3) { if (++minors >= 2) return false; }\n    }\n    return true;\n  }\n\n  function moveToUCI(m) {\n    return String.fromCharCode(97 + (m.from & 7)) + (8 - (m.from >> 3)) + String.fromCharCode(97 + (m.to & 7)) + (8 - (m.to >> 3)) + (m.promo ? PROMO_CHAR[m.promo] : \"\");\n  }\n\n  const cb = new Int8Array(64);\n  const bufA = new Float32Array(512);\n  const bufB = new Float32Array(512);\n  const inVec = new Float32Array(32);\n  const hid = new Float32Array(16);\n\n  function localDeg(board, sq) {\n    const p = board[sq];\n    if (p === 0) return 0;\n    const sig = p > 0 ? 1 : -1, ap = Math.abs(p), r = sq >> 3, c = sq & 7;\n    let cnt = 0;\n    if (ap === 1) {\n      const dir = sig > 0 ? -1 : 1, nr = r + dir;\n      if (nr >= 0 && nr < 8) {\n        if (board[nr * 8 + c] === 0) {\n          cnt++;\n          if ((sig > 0 && r === 6) || (sig < 0 && r === 1)) {\n            const nr2 = r + 2 * dir;\n            if (nr2 >= 0 && nr2 < 8 && board[nr2 * 8 + c] === 0) cnt++;\n          }\n        }\n        if (c > 0 && board[nr * 8 + c - 1] * sig < 0) cnt++;\n        if (c < 7 && board[nr * 8 + c + 1] * sig < 0) cnt++;\n      }\n    } else if (ap === 2) {\n      for (let k = 0; k < 8; k++) {\n        const nr = r + KNIGHT_D[k][0], nc = c + KNIGHT_D[k][1];\n        if (inB(nr, nc) && board[nr * 8 + nc] * sig <= 0) cnt++;\n      }\n    } else if (ap === 6) {\n      for (let k = 0; k < 8; k++) {\n        const nr = r + KING_D[k][0], nc = c + KING_D[k][1];\n        if (inB(nr, nc) && board[nr * 8 + nc] * sig <= 0) cnt++;\n      }\n    } else {\n      const d0 = ap === 3 ? 4 : 0, d1 = ap === 4 ? 4 : 8;\n      for (let d = d0; d < d1; d++) {\n        let nr = r + ALL_RAY_D[d][0], nc = c + ALL_RAY_D[d][1];\n        while (inB(nr, nc)) {\n          const np = board[nr * 8 + nc];\n          if (np === 0) cnt++;\n          else { if (np * sig < 0) cnt++; break; }\n          nr += ALL_RAY_D[d][0]; nc += ALL_RAY_D[d][1];\n        }\n      }\n    }\n    return cnt * 0.125;\n  }\n\n  function runNCA(board, persp, ticks, capture) {\n    if (persp === 1) cb.set(board);\n    else {\n      for (let r = 0; r < 8; r++) {\n        const sr = (7 - r) * 8, dr = r * 8;\n        for (let c = 0; c < 8; c++) cb[dr + c] = -board[sr + c];\n      }\n    }\n    let v = bufA, vNext = bufB;\n    v.fill(0);\n    for (let sq = 0; sq < 64; sq++) {\n      const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), g = ap > 0 ? charges[ap] : 0.0, off = sq * 8;\n      v[off] = sig * g * 0.5;\n      v[off + 1] = ap === 6 ? (sig > 0 ? -1.0 : 1.0) : 0.0;\n      v[off + 2] = sig > 0 ? localDeg(cb, sq) * 0.35 : 0.0;\n      v[off + 3] = sig < 0 ? localDeg(cb, sq) * 0.35 : 0.0;\n    }\n    let tick1Norm = 0.0, cohResidual = 0.0;\n    for (let t = 0; t < ticks; t++) {\n      let stepDiffSq = 0.0;\n      for (let sq = 0; sq < 64; sq++) {\n        const r = sq >> 3, c = sq & 7, off = sq * 8;\n        for (let ch = 0; ch < 8; ch++) inVec[ch] = v[off + ch];\n        let a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0;\n        if (r + 1 < 8) {\n          if (c - 1 >= 0 && cb[(r + 1) * 8 + c - 1] === 1) {\n            const o = ((r + 1) * 8 + c - 1) * 8;\n            a0+=v[o]*1.1; a1+=v[o+1]*1.1; a2+=v[o+2]*1.1; a3+=v[o+3]*1.1; a4+=v[o+4]*1.1; a5+=v[o+5]*1.1; a6+=v[o+6]*1.1; a7+=v[o+7]*1.1;\n          }\n          if (c + 1 < 8 && cb[(r + 1) * 8 + c + 1] === 1) {\n            const o = ((r + 1) * 8 + c + 1) * 8;\n            a0+=v[o]*1.1; a1+=v[o+1]*1.1; a2+=v[o+2]*1.1; a3+=v[o+3]*1.1; a4+=v[o+4]*1.1; a5+=v[o+5]*1.1; a6+=v[o+6]*1.1; a7+=v[o+7]*1.1;\n          }\n        }\n        if (r - 1 >= 0) {\n          if (c - 1 >= 0 && cb[(r - 1) * 8 + c - 1] === -1) {\n            const o = ((r - 1) * 8 + c - 1) * 8;\n            a0+=v[o]*1.1; a1+=v[o+1]*1.1; a2+=v[o+2]*1.1; a3+=v[o+3]*1.1; a4+=v[o+4]*1.1; a5+=v[o+5]*1.1; a6+=v[o+6]*1.1; a7+=v[o+7]*1.1;\n          }\n          if (c + 1 < 8 && cb[(r - 1) * 8 + c + 1] === -1) {\n            const o = ((r - 1) * 8 + c + 1) * 8;\n            a0+=v[o]*1.1; a1+=v[o+1]*1.1; a2+=v[o+2]*1.1; a3+=v[o+3]*1.1; a4+=v[o+4]*1.1; a5+=v[o+5]*1.1; a6+=v[o+6]*1.1; a7+=v[o+7]*1.1;\n          }\n        }\n        for (let k = 0; k < 8; k++) {\n          const nr = r + KNR[k], nc = c + KNC[k];\n          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {\n            const nsq = (nr << 3) + nc, np = cb[nsq], wt = (np === 2 || np === -2) ? 1.0 : 0.10, o = nsq << 3;\n            a0+=v[o]*wt; a1+=v[o+1]*wt; a2+=v[o+2]*wt; a3+=v[o+3]*wt; a4+=v[o+4]*wt; a5+=v[o+5]*wt; a6+=v[o+6]*wt; a7+=v[o+7]*wt;\n          }\n        }\n        for (let k = 0; k < 8; k++) {\n          const nr = r + KGR[k], nc = c + KGC[k];\n          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {\n            const nsq = (nr << 3) + nc, np = cb[nsq], wt = (np === 6 || np === -6) ? 0.9 : 0.14, o = nsq << 3;\n            a0+=v[o]*wt; a1+=v[o+1]*wt; a2+=v[o+2]*wt; a3+=v[o+3]*wt; a4+=v[o+4]*wt; a5+=v[o+5]*wt; a6+=v[o+6]*wt; a7+=v[o+7]*wt;\n          }\n        }\n        inVec[8]=a0*0.22; inVec[9]=a1*0.22; inVec[10]=a2*0.22; inVec[11]=a3*0.22;\n        inVec[12]=a4*0.22; inVec[13]=a5*0.22; inVec[14]=a6*0.22; inVec[15]=a7*0.22;\n        let r0=0,r1=0,r2=0,r3=0,r4=0,r5=0,r6=0,r7=0;\n        for (let d = 0; d < 8; d++) {\n          const dr = RDR[d], dc = RDC[d], isOrtho = d < 4;\n          let atten = 1.0, nr = r + dr, nc = c + dc;\n          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {\n            const nsq = (nr << 3) + nc, npRaw = cb[nsq], np = npRaw < 0 ? -npRaw : npRaw;\n            const boost = ((isOrtho && (np === 4 || np === 5)) || (!isOrtho && (np === 3 || np === 5))) ? 1.0 : 0.22;\n            const wt = atten * boost, o = nsq << 3;\n            r0+=v[o]*wt; r1+=v[o+1]*wt; r2+=v[o+2]*wt; r3+=v[o+3]*wt; r4+=v[o+4]*wt; r5+=v[o+5]*wt; r6+=v[o+6]*wt; r7+=v[o+7]*wt;\n            if (np !== 0) { atten *= xray; if (atten < 0.06) break; }\n            nr += dr; nc += dc;\n          }\n        }\n        inVec[16]=r0*0.18; inVec[17]=r1*0.18; inVec[18]=r2*0.18; inVec[19]=r3*0.18;\n        inVec[20]=r4*0.18; inVec[21]=r5*0.18; inVec[22]=r6*0.18; inVec[23]=r7*0.18;\n        const upOff = r > 0 ? ((r - 1) << 6) + (c << 3) : -1;\n        const dnOff = r < 7 ? ((r + 1) << 6) + (c << 3) : -1;\n        for (let ch = 0; ch < 8; ch++) {\n          const vUp = upOff >= 0 ? v[upOff + ch] : 0.0;\n          const vDn = dnOff >= 0 ? v[dnOff + ch] : 0.0;\n          inVec[24 + ch] = 0.5 * (inVec[8 + ch] + inVec[16 + ch] - inVec[ch]) + 0.35 * (vUp - vDn);\n        }\n        let o0=B2[0], o1=B2[1], o2=B2[2], o3=B2[3], o4=B2[4], o5=B2[5], o6=B2[6], o7=B2[7];\n        for (let h = 0; h < 16; h++) {\n          const wOff = h << 5;\n          let acc = B1[h];\n          for (let j = 0; j < 32; j++) acc += inVec[j] * W1T[wOff + j];\n          if (acc > 0.0) {\n            const oOff = h << 3;\n            o0 += acc * W2[oOff];\n            o1 += acc * W2[oOff + 1];\n            o2 += acc * W2[oOff + 2];\n            o3 += acc * W2[oOff + 3];\n            o4 += acc * W2[oOff + 4];\n            o5 += acc * W2[oOff + 5];\n            o6 += acc * W2[oOff + 6];\n            o7 += acc * W2[oOff + 7];\n          }\n        }\n        const p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = p < 0 ? -p : p, g = ap > 0 ? charges[ap] : 0.0;\n        let sqDiff = 0.0;\n        hid[0]=o0; hid[1]=o1; hid[2]=o2; hid[3]=o3; hid[4]=o4; hid[5]=o5; hid[6]=o6; hid[7]=o7;\n        for (let o = 0; o < 8; o++) {\n          let nv = oneMinusLeak * v[off + o] + 0.35 * Math.tanh(hid[o]);\n          if (nv > 2.5) nv = 2.5;\n          else if (nv < -2.5) nv = -2.5;\n          if (o === 1 && ap === 6) nv = sig > 0 ? -1.0 : 1.0;\n          if (o === 0 && ap !== 0) nv = 0.5 * nv + 0.5 * sig * g * 0.5;\n          vNext[off + o] = nv;\n          const diff = nv - v[off + o];\n          sqDiff += diff * diff;\n        }\n        stepDiffSq += sqDiff;\n      }\n      const tmp = v; v = vNext; vNext = tmp;\n      if (t === 0) tick1Norm = Math.sqrt(stepDiffSq);\n      if (t === ticks - 1) cohResidual = stepDiffSq / 64.0;\n    }\n    let trauma = 0.0;\n    const sqTrauma = capture ? new Float32Array(64) : null;\n    for (let sq = 0; sq < 64; sq++) {\n      const off = sq * 8, p = cb[sq], sig = p > 0 ? 1 : (p < 0 ? -1 : 0), ap = Math.abs(p), g = ap > 0 ? charges[ap] : 0.0;\n      let err = 0.0;\n      for (let j = 0; j < 8; j++) err += 0.25 * genome[670 + j] * v[off + j];\n      const f8 = v[off + 1] < -0.15 ? Math.abs(v[off + 1]) * Math.max(0.0, v[off + 3] - 0.8 * v[off + 2]) : 0.0;\n      const f9 = v[off + 1] > 0.15 ? v[off + 1] * v[off + 2] : 0.0;\n      const f10 = sig > 0 && ap !== 6 ? g * Math.max(0.0, v[off + 3] - 0.85 * v[off + 2]) : 0.0;\n      const f11 = -sig * g;\n      err += u8 * f8 - u9 * f9 + u10 * f10 + u11 * f11;\n      trauma += err;\n      if (capture) {\n        const wsq = persp === 1 ? sq : ((7 - (sq >> 3)) * 8 + (sq & 7));\n        sqTrauma[wsq] = err;\n      }\n    }\n    const rho = Math.sqrt(cohResidual * 64.0) / (tick1Norm + 1e-6);\n    return { trauma, rho, sqTrauma };\n  }\n\n  const fen = String(i && i.fen ? i.fen : \"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1\");\n  const ticks = Math.max(1, Math.min(12, Math.round(Number(i && i.ticks !== undefined ? i.ticks : 6) || 6)));\n  const st = parseFEN(fen);\n  const persp = st.stm;\n  const legal = genLegal(st);\n  if (legal.length === 0) {\n    const chk = inCheck(st, persp);\n    return {\n      bestMove: \"0000\",\n      trauma: chk ? 300 : 0,\n      rho: 0,\n      legalCount: 0,\n      topCandidates: [],\n      fieldScene: { \"@\": \"scene/1\", w: 360, h: 360, bg: \"#171412\", items: [{ k: \"text\", x: 24, y: 180, text: chk ? \"Checkmate (0 legal moves)\" : \"Stalemate (0 legal moves)\", fill: \"#fbbf24\", size: 15 }] }\n    };\n  }\n\n  const cands = [];\n  for (let k = 0; k < legal.length; k++) {\n    const m = legal[k];\n    const u = makeMove(st, m);\n    const chk = inCheck(st, st.stm);\n    let scoreCp, trauma, rho;\n    if (isInsufficient(st.b) || st.halfmove >= 100) { scoreCp = 0; trauma = 0; rho = 0; }\n    else if (countLegal(st) === 0) { scoreCp = chk ? (MATE_SCORE - 1) : 0; trauma = chk ? -300 : 0; rho = 0; }\n    else {\n      const res = runNCA(st.b, persp, ticks, false);\n      trauma = res.trauma;\n      rho = res.rho;\n      scoreCp = Math.round(-trauma * 100);\n    }\n    unmakeMove(st, m, u);\n    cands.push({ m, uci: moveToUCI(m), trauma: +trauma.toFixed(4), rho: +rho.toFixed(4), cp: scoreCp });\n  }\n  cands.sort((a, b) => b.cp - a.cp || (a.uci < b.uci ? -1 : 1));\n  const best = cands[0];\n  const uBest = makeMove(st, best.m);\n  const vis = runNCA(st.b, persp, ticks, true);\n  const bestBoard = new Int8Array(st.b);\n  unmakeMove(st, best.m, uBest);\n\n  let minT = 1e9, maxT = -1e9;\n  for (let sq = 0; sq < 64; sq++) {\n    const v = vis.sqTrauma[sq];\n    if (v < minT) minT = v;\n    if (v > maxT) maxT = v;\n  }\n  const span = Math.max(0.001, maxT - minT);\n\n  const items = [];\n  const ox = 28, oy = 32, sqPx = 38;\n  items.push({ k: \"text\", x: ox, y: 20, text: \"[CORE · 0-TREE] best=\" + best.uci + \"  trauma=\" + best.trauma.toFixed(3) + \"  rho=\" + best.rho.toFixed(3), fill: \"#fbbf24\", size: 11 });\n  for (let r = 0; r < 8; r++) {\n    for (let c = 0; c < 8; c++) {\n      const sq = r * 8 + c;\n      const isLight = ((r + c) & 1) === 0;\n      const norm = Math.max(0, Math.min(1, (vis.sqTrauma[sq] - minT) / span));\n      const baseR = isLight ? 56 : 34;\n      const baseG = isLight ? 49 : 29;\n      const baseB = isLight ? 43 : 26;\n      const rr = Math.min(255, Math.round(baseR + norm * 145));\n      const gg = Math.min(255, Math.round(baseG + (1 - Math.abs(norm - 0.5) * 2) * 35));\n      const bb = Math.min(255, Math.round(baseB + (1 - norm) * 42));\n      const hex = \"#\" + ((1 << 24) + (rr << 16) + (gg << 8) + bb).toString(16).slice(1);\n      items.push({ k: \"rect\", x: ox + c * sqPx, y: oy + r * sqPx, w: sqPx, h: sqPx, fill: hex, stroke: \"#1c1917\", sw: 0.4 });\n    }\n  }\n  // 2x2 center seam outline (d4, e4, d5, e5)\n  items.push({ k: \"rect\", x: ox + 3 * sqPx, y: oy + 3 * sqPx, w: 2 * sqPx, h: 2 * sqPx, fill: \"none\", stroke: \"#fbbf24\", sw: 2.0 });\n  // Pieces on post-best-move board\n  for (let sq = 0; sq < 64; sq++) {\n    const p = bestBoard[sq];\n    if (p === 0) continue;\n    const r = sq >> 3, c = sq & 7;\n    items.push({\n      k: \"text\",\n      x: ox + c * sqPx + 8,\n      y: oy + r * sqPx + 27,\n      text: GLYPH[p] || \"?\",\n      fill: p > 0 ? \"#fef3c7\" : \"#93c5fd\",\n      size: 22\n    });\n  }\n  // Best move arrow\n  const fx = ox + (best.m.from & 7) * sqPx + sqPx * 0.5;\n  const fy = oy + (best.m.from >> 3) * sqPx + sqPx * 0.5;\n  const tx = ox + (best.m.to & 7) * sqPx + sqPx * 0.5;\n  const ty = oy + (best.m.to >> 3) * sqPx + sqPx * 0.5;\n  items.push({ k: \"line\", x1: fx, y1: fy, x2: tx, y2: ty, stroke: \"#34d399\", sw: 3 });\n  items.push({ k: \"circle\", cx: fx, cy: fy, r: 3.5, fill: \"#fbbf24\" });\n  items.push({ k: \"circle\", cx: tx, cy: ty, r: 5.5, fill: \"#34d399\", stroke: \"#171412\", sw: 1 });\n  items.push({ k: \"text\", x: ox, y: 351, text: \"2x2 center seam (d4-e5) · \" + legal.length + \" legal · K=\" + ticks + \" ticks\", fill: \"#a8a29e\", size: 10.5 });\n\n  return {\n    bestMove: best.uci,\n    trauma: best.trauma,\n    rho: best.rho,\n    legalCount: legal.length,\n    topCandidates: cands.slice(0, 5).map((x) => ({ move: x.uci, trauma: x.trauma, rho: x.rho, cp: x.cp })),\n    fieldScene: { \"@\": \"scene/1\", w: 360, h: 360, bg: \"#171412\", items }\n  };\n};"
+        }
+      }
+    },
+    "root": {
+      "panes": {
+        "chip": {
+          "unit": "unit:9116c1cf40511198d2dbdbbcf94bc36f8b996adbb35cb673d37ae2022b089088",
+          "config": null,
+          "mem": null,
+          "pinned": false
+        }
+      },
+      "wires": []
+    }
+  },
+  "presetValues": {
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "ticks": 6
+  }
+}</script>
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rawEl = document.getElementById("eidola-chip-payload");
+  const rawJson = rawEl.textContent.trim();
+  const pkg = JSON.parse(rawJson);
+  const ws = pkg.workspace || {};
+  const normPort = (p) => Array.isArray(p)
+    ? { name: p[0], dir: p[1], shape: p[2] || "any", frame: p[3] || null }
+    : (p && typeof p === "object" ? { name: p.name, dir: p.dir, shape: p.shape || "any", frame: p.frame || null } : p);
+  const normUnit = (raw) => {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.leaf || raw.host) {
+      const h = raw.leaf || raw.host;
+      return {
+        cls: h.cls || "pure",
+        ports: (h.ports || []).map(normPort),
+        powers: h.powers || [],
+        body: h.body || { "@": "host/1", lang: h.lang, src: h.src },
+      };
+    }
+    return raw;
+  };
+  const units = {};
+  for (const [k, v] of Object.entries(ws.units || {})) units[k] = normUnit(v);
+  const rootPane = (ws.root && ws.root.panes && (ws.root.panes.chip || Object.values(ws.root.panes)[0])) || null;
+  const rootUnit = rootPane ? units[rootPane.unit] : null;
+  document.getElementById("r-lang").textContent = (rootUnit && rootUnit.body && rootUnit.body.lang) || "js/sandbox-1";
+  const compiled = rootUnit && rootUnit.body && (rootUnit.body.lang === "js" || rootUnit.body.lang === "js/sandbox-1")
+    ? new Function(rootUnit.body.src)()
+    : () => ({ _info: "Unsupported unit runtime" });
+
+  function renderScene(v) {
+    const w = Math.max(40, Math.min(800, Number(v.w) || 360));
+    const h = Math.max(40, Math.min(600, Number(v.h) || 360));
+    const bg = String(v.bg || "#171412");
+    const list = Array.isArray(v.shapes) ? v.shapes : Array.isArray(v.items) ? v.items : [];
+    const els = list.slice(0, 160).map((sh) => {
+      const t = String(sh.t || sh.type || sh.k || sh.kind || "").toLowerCase();
+      const sw = sh.strokeWidth ?? sh.sw;
+      const attrs = (sh.fill !== undefined ? ' fill="' + esc(sh.fill) + '"' : "")
+        + (sh.stroke !== undefined ? ' stroke="' + esc(sh.stroke) + '"' : "")
+        + (sw !== undefined ? ' stroke-width="' + esc(sw) + '"' : "");
+      if (t === "rect") return '<rect x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" width="' + (sh.w||0) + '" height="' + (sh.h||0) + '" rx="' + (sh.rx||0) + '"' + attrs + '/>';
+      if (t === "circle") return '<circle cx="' + (sh.cx||0) + '" cy="' + (sh.cy||0) + '" r="' + (sh.r||0) + '"' + attrs + '/>';
+      if (t === "line") return '<line x1="' + (sh.x1||0) + '" y1="' + (sh.y1||0) + '" x2="' + (sh.x2||0) + '" y2="' + (sh.y2||0) + '"' + attrs + '/>';
+      if (t === "path") return '<path d="' + esc(sh.d||"") + '"' + attrs + '/>';
+      if (t === "text") return '<text x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" font-size="' + (sh.size||12) + '" font-family="ui-monospace,monospace"' + (sh.fill ? ' fill="' + esc(sh.fill) + '"' : ' fill="#efedeb"') + '>' + esc(sh.text||"") + '</text>';
+      return "";
+    }).join("");
+    return '<div class="val-scene"><svg viewBox="0 0 ' + w + ' ' + h + '" style="background:' + esc(bg) + '">' + els + '</svg></div>';
+  }
+
+  function renderVal(v) {
+    if (v === undefined) return '<div class="out-pre" style="color:var(--ink4)">—</div>';
+    if (v && typeof v === "object" && v["@"] === "scene/1") return renderScene(v);
+    if (typeof v === "number") return '<div class="out-num">' + esc(Number.isInteger(v) ? v : +v.toFixed(6)) + '</div>';
+    if (typeof v === "boolean") return '<div class="out-num" style="color:' + (v ? "var(--ok)" : "var(--no)") + '">' + (v ? "true" : "false") + '</div>';
+    if (typeof v === "string") return '<pre class="out-pre">' + esc(v) + '</pre>';
+    return '<pre class="out-pre">' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+  }
+
+  function parseInput(raw) {
+    const s = String(raw).trim();
+    if (s === "") return undefined;
+    if (s === "true") return true;
+    if (s === "false") return false;
+    if (s === "null") return null;
+    if (/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s)) return Number(s);
+    return raw;
+  }
+
+  const ins = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "in");
+  const outs = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "out");
+  const preset = pkg.presetValues || {};
+  const inValues = {};
+  const inHost = document.getElementById("r-ins");
+  const outHost = document.getElementById("r-outs");
+
+  if (ins.length) {
+    document.getElementById("r-in-sec").style.display = "";
+    ins.forEach((p) => {
+      const def = Object.prototype.hasOwnProperty.call(preset, p.name) ? preset[p.name] : "";
+      inValues[p.name] = def;
+      const div = document.createElement("div");
+      div.className = "field";
+      div.innerHTML = '<label>' + esc(p.name) + '<span>' + esc(p.shape || "any") + '</span></label><input data-in="' + esc(p.name) + '" value="' + esc(String(def)) + '"/>';
+      inHost.appendChild(div);
+      div.querySelector("input").addEventListener("input", (e) => {
+        const parsed = parseInput(e.target.value);
+        if (parsed === undefined) delete inValues[p.name];
+        else inValues[p.name] = parsed;
+        evalAndPaint();
+      });
+    });
+  }
+
+  function evalAndPaint() {
+    try {
+      const t0 = performance.now();
+      const res = compiled(inValues, { config: rootPane ? rootPane.config : null }) || {};
+      const ms = (performance.now() - t0).toFixed(2);
+      const keys = outs.length ? outs.map((p) => p.name) : Object.keys(res);
+      outHost.innerHTML = keys.map((k) => {
+        const v = res[k];
+        const wide = (v && typeof v === "object" && (v["@"] === "scene/1" || Array.isArray(v))) || (typeof v === "string" && v.length > 24);
+        return '<div class="out-card' + (wide ? " wide" : "") + '"><div class="out-lbl">' + esc(k) + (k === keys[keys.length - 1] ? ' · ' + ms + ' ms' : '') + '</div>' + renderVal(v) + '</div>';
+      }).join("");
+    } catch (err) {
+      outHost.innerHTML = '<div class="out-card wide"><div class="err">' + esc(err && err.message ? err.message : err) + '</div></div>';
+    }
+  }
+
+  document.getElementById("b-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(rawJson);
+      e.target.textContent = "Copied eidola-chip/1!";
+      setTimeout(() => { e.target.textContent = "Copy eidola-chip/1 JSON"; }, 1800);
+    } catch {
+      prompt("Copy eidola-chip/1 JSON:", rawJson);
+    }
+  });
+
+  evalAndPaint();
+})();
+</script>
+</body>
+</html>

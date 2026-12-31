@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Quotient Orbit URL Codec · BigInt Z2 · Eidola Bazaar Recipe</title>
+<style>
+:root{--bg:#1c1917;--card:#26221f;--well:#161311;--ink:#f5f5f4;--ink2:#d6d3d1;--ink3:#a8a29e;--ink4:#78716c;--amber:#fbbf24;--ok:#6ee7b7;--no:#fda4af;--edge:rgba(168,162,158,.24);--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 18% -10%,rgba(251,191,36,.09),transparent),var(--bg);color:var(--ink);font:14px/1.5 var(--sans);display:flex;align-items:center;justify-content:center;padding:24px}
+.shell{width:min(760px,100%);background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.55);overflow:hidden}
+.hd{padding:18px 22px 14px;border-bottom:1px solid var(--edge);background:rgba(20,17,15,.7);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font:600 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1{margin:4px 0 6px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:10.5px var(--mono)}
+.pill{padding:2px 8px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--ink2)}
+.pill.seam{color:var(--ok);border-color:rgba(110,231,183,.38);background:rgba(16,185,129,.1)}
+.pill.regime{color:var(--amber);border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.1)}
+.body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.sec-h{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 11px var(--mono);color:var(--ink2);display:flex;justify-content:space-between}
+.field label span{color:var(--ink4);font-weight:400}
+.field input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--edge);background:var(--well);color:var(--ink);font:12.5px var(--mono);outline:none}
+.field input:focus{border-color:var(--amber)}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.out-card{background:var(--well);border:1px solid rgba(251,191,36,.28);border-radius:11px;padding:12px 14px}
+.out-card.wide{grid-column:1 / -1}
+.out-lbl{font:600 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.out-num{font:600 24px/1.15 var(--mono);color:var(--amber);word-break:break-word}
+.out-pre{margin:0;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.val-scene svg{width:100%;height:auto;border-radius:8px;display:block}
+.err{color:var(--no);font:12px var(--mono)}
+.ft{padding:12px 22px;border-top:1px solid var(--edge);background:rgba(20,17,15,.55);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:11px var(--mono);color:var(--ink4)}
+button{font:600 11.5px var(--mono);padding:6px 12px;border-radius:8px;border:1px solid var(--edge);background:#302b27;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button.pri{background:var(--amber);border-color:var(--amber);color:#181410}
+button.pri:hover{background:#fcd34d;color:#181410}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hd">
+    <div>
+      <div class="eyebrow">&#x2B21; Eidola Bazaar Recipe · Offline Self-Booting Chip</div>
+      <h1 id="r-title">Quotient Orbit URL Codec · BigInt Z2</h1>
+      <div class="badges">
+        <span class="pill regime">[HOST / BRIDGE · EIDOLA INTEROP]</span>
+        <span class="pill seam" id="r-seam">core · pure · codec</span>
+        <span class="pill" title="unit:7bb06f852fad16d7474fe374847ed0c358edb549d20618854e0eae787cab1cbe">unit 7bb06f852fad</span>
+        <span class="pill" id="r-lang">loading…</span>
+      </div>
+    </div>
+    <div>
+      <button id="b-copy" class="pri">Copy eidola-chip/1 JSON</button>
+    </div>
+  </header>
+  <main class="body">
+    <div id="r-note" style="font-size:12px;color:var(--ink3)">[HOST / BRIDGE · EIDOLA INTEROP] Exact lossless BigInt binomial C(n,k) quotient-stratum codec (FEN &lt;-&gt; URL-safe Base64url token). Optional Z2 horizontal mirror folding when castling=0 &amp; no EP candidate.</div>
+    <section id="r-in-sec" style="display:none">
+      <div class="sec-h">Inputs</div>
+      <div class="ins" id="r-ins"></div>
+    </section>
+    <section>
+      <div class="sec-h">Live Output</div>
+      <div class="outs" id="r-outs"></div>
+    </section>
+  </main>
+  <footer class="ft">
+    <span>Runs offline anywhere · Drag this <code>.html</code> file onto any Eidola Base or Home canvas to import its exact closure.</span>
+  </footer>
+</div>
+<script type="application/vnd.eidola-chip+json" id="eidola-chip-payload">{
+  "@": "eidola-chip/1",
+  "label": "Quotient Orbit URL Codec · BigInt Z2",
+  "kind": "chip",
+  "unitId": "unit:7bb06f852fad16d7474fe374847ed0c358edb549d20618854e0eae787cab1cbe",
+  "seam": {
+    "cls": "pure",
+    "powers": [],
+    "doors": [],
+    "pure": true,
+    "leaves": 1,
+    "runtimes": [
+      "js/sandbox-1"
+    ],
+    "keepsAlive": [],
+    "ports": [
+      {
+        "name": "fenOrToken",
+        "dir": "in",
+        "shape": "str"
+      },
+      {
+        "name": "canonicalMirror",
+        "dir": "in",
+        "shape": "bool"
+      },
+      {
+        "name": "token",
+        "dir": "out",
+        "shape": "str"
+      },
+      {
+        "name": "decodedFen",
+        "dir": "out",
+        "shape": "str"
+      },
+      {
+        "name": "exactBits",
+        "dir": "out",
+        "shape": "num"
+      },
+      {
+        "name": "compressionRatio",
+        "dir": "out",
+        "shape": "num"
+      },
+      {
+        "name": "stratumScene",
+        "dir": "out",
+        "shape": "map"
+      }
+    ],
+    "coreUnitIdWithGraphNull": "unit:e5dd3f7ec22e7418aae566d0134a1cdd783817d42139fb7b920b40798504b5e6",
+    "regime": "[HOST / BRIDGE · EIDOLA INTEROP]"
+  },
+  "badge": {
+    "tone": "pure",
+    "label": "core · pure · codec",
+    "detail": "[HOST / BRIDGE · EIDOLA INTEROP] Exact lossless BigInt binomial C(n,k) quotient-stratum codec (FEN <-> URL-safe Base64url token). Optional Z2 horizontal mirror folding when castling=0 & no EP candidate."
+  },
+  "workspace": {
+    "@": "workspace/1",
+    "units": {
+      "unit:7bb06f852fad16d7474fe374847ed0c358edb549d20618854e0eae787cab1cbe": {
+        "leaf": {
+          "cls": "pure",
+          "ports": [
+            [
+              "fenOrToken",
+              "in",
+              "str",
+              null
+            ],
+            [
+              "canonicalMirror",
+              "in",
+              "bool",
+              null
+            ],
+            [
+              "token",
+              "out",
+              "str",
+              null
+            ],
+            [
+              "decodedFen",
+              "out",
+              "str",
+              null
+            ],
+            [
+              "exactBits",
+              "out",
+              "num",
+              null
+            ],
+            [
+              "compressionRatio",
+              "out",
+              "num",
+              null
+            ],
+            [
+              "stratumScene",
+              "out",
+              "map",
+              null
+            ]
+          ],
+          "powers": [],
+          "lang": "js/sandbox-1",
+          "src": "return (i) => {\nconst PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;\nconst WHITE = 0, BLACK = 1;\nconst CASTLE_WK = 1, CASTLE_WQ = 2, CASTLE_BK = 4, CASTLE_BQ = 8;\nconst SQ_A1 = 0, SQ_E1 = 4, SQ_H1 = 7, SQ_A8 = 56, SQ_E8 = 60, SQ_H8 = 63;\n\nconst FILES = \"abcdefgh\";\nconst RANKS = \"12345678\";\nconst PIECE_CHARS = {\n  1: \"P\", 2: \"N\", 3: \"B\", 4: \"R\", 5: \"Q\", 6: \"K\",\n  \"-1\": \"p\", \"-2\": \"n\", \"-3\": \"b\", \"-4\": \"r\", \"-5\": \"q\", \"-6\": \"k\",\n};\nconst CHAR_TO_PIECE = {\n  P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6,\n  p: -1, n: -2, b: -3, r: -4, q: -5, k: -6,\n};\n\n// Interior squares: ranks 2..7 in a1=0..h8=63 indexing\nconst INTERIOR_SQUARES = [];\nfor (let sq = 8; sq < 56; sq++) INTERIOR_SQUARES.push(sq);\n\n// Precompute BigInt binomial table comb(n, k) for 0 <= n <= 64, 0 <= k <= 64\nconst COMB = Array.from({ length: 65 }, () => new Array(65).fill(0n));\nfor (let n = 0; n <= 64; n++) {\n  COMB[n][0] = 1n;\n  COMB[n][n] = 1n;\n  for (let k = 1; k < n; k++) {\n    COMB[n][k] = COMB[n - 1][k - 1] + COMB[n - 1][k];\n  }\n}\n\nfunction combBig(n, k) {\n  if (k < 0 || k > n) return 0n;\n  return COMB[n][k];\n}\n\nfunction bitLengthBig(x) {\n  if (x <= 0n) return 0;\n  let bits = 0;\n  let v = x;\n  while (v > 0n) {\n    v >>= 1n;\n    bits++;\n  }\n  return bits;\n}\n\nfunction ceilLog2Big(radix) {\n  if (radix <= 1n) return 0;\n  return bitLengthBig(radix - 1n);\n}\n\nfunction log2BigApprox(x) {\n  if (x <= 1n) return 0;\n  const bl = bitLengthBig(x);\n  if (bl <= 52) return Math.log2(Number(x));\n  const shift = bl - 52;\n  const top = Number(x >> BigInt(shift));\n  return Math.log2(top) + shift;\n}\n\n// ---------------------------------------------------------------------------\n// Base64url (pure JS, works identically in Node.js and browsers, no padding)\n// ---------------------------------------------------------------------------\nconst B64U = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_\";\nconst B64U_INV = new Int16Array(128).fill(-1);\nfor (let i = 0; i < 64; i++) B64U_INV[B64U.charCodeAt(i)] = i;\n\nfunction bytesToBase64Url(bytes) {\n  let out = \"\";\n  const n = bytes.length;\n  for (let i = 0; i < n; i += 3) {\n    const b0 = bytes[i];\n    const b1 = i + 1 < n ? bytes[i + 1] : 0;\n    const b2 = i + 2 < n ? bytes[i + 2] : 0;\n    const trip = (b0 << 16) | (b1 << 8) | b2;\n    out += B64U[(trip >> 18) & 63];\n    out += B64U[(trip >> 12) & 63];\n    if (i + 1 < n) out += B64U[(trip >> 6) & 63];\n    if (i + 2 < n) out += B64U[trip & 63];\n  }\n  return out;\n}\n\nfunction base64UrlToBytes(str) {\n  const clean = str.trim();\n  if (!clean.length) return new Uint8Array(0);\n  const rem = clean.length & 3;\n  if (rem === 1) throw new Error(\"Invalid Base64url length\");\n  const outLen = (clean.length >> 2) * 3 + (rem === 2 ? 1 : rem === 3 ? 2 : 0);\n  const out = new Uint8Array(outLen);\n  let oi = 0;\n  for (let i = 0; i < clean.length; i += 4) {\n    const c0 = clean.charCodeAt(i);\n    const c1 = clean.charCodeAt(i + 1);\n    const c2 = i + 2 < clean.length ? clean.charCodeAt(i + 2) : -1;\n    const c3 = i + 3 < clean.length ? clean.charCodeAt(i + 3) : -1;\n    const v0 = c0 < 128 ? B64U_INV[c0] : -1;\n    const v1 = c1 < 128 ? B64U_INV[c1] : -1;\n    const v2 = c2 === -1 ? 0 : (c2 < 128 ? B64U_INV[c2] : -1);\n    const v3 = c3 === -1 ? 0 : (c3 < 128 ? B64U_INV[c3] : -1);\n    if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) throw new Error(\"Invalid Base64url character\");\n    const trip = (v0 << 18) | (v1 << 12) | (v2 << 6) | v3;\n    out[oi++] = (trip >> 16) & 255;\n    if (c2 !== -1) out[oi++] = (trip >> 8) & 255;\n    if (c3 !== -1) out[oi++] = trip & 255;\n  }\n  return out;\n}\n\n// ---------------------------------------------------------------------------\n// MSB-first BitWriter / BitReader with BigInt support\n// ---------------------------------------------------------------------------\nclass BitWriter {\n  constructor() {\n    this.bits = [];\n  }\n  writeBit(b) {\n    this.bits.push(b ? 1 : 0);\n  }\n  writeBitsBig(val, width) {\n    if (width <= 0) return;\n    let v = BigInt(val);\n    if (v < 0n || v >= (1n << BigInt(width))) {\n      throw new RangeError(`Value ${v} out of range for ${width} bits`);\n    }\n    for (let s = width - 1; s >= 0; s--) {\n      this.bits.push(Number((v >> BigInt(s)) & 1n));\n    }\n  }\n  get length() {\n    return this.bits.length;\n  }\n  toBytes() {\n    const n = this.bits.length;\n    const out = new Uint8Array((n + 7) >> 3);\n    for (let i = 0; i < n; i++) {\n      if (this.bits[i]) out[i >> 3] |= 1 << (7 - (i & 7));\n    }\n    return out;\n  }\n}\n\nclass BitReader {\n  constructor(bytes) {\n    this.bytes = bytes;\n    this.bitLen = bytes.length * 8;\n    this.pos = 0;\n  }\n  readBit() {\n    if (this.pos >= this.bitLen) throw new Error(\"Unexpected end of bitstream\");\n    const i = this.pos++;\n    return (this.bytes[i >> 3] >> (7 - (i & 7))) & 1;\n  }\n  readBitsBig(width) {\n    if (width <= 0) return 0n;\n    let val = 0n;\n    for (let i = 0; i < width; i++) {\n      val = (val << 1n) | BigInt(this.readBit());\n    }\n    return val;\n  }\n}\n\n// ---------------------------------------------------------------------------\n// Combinatorial Ranking / Unranking (BigInt exact)\n// ---------------------------------------------------------------------------\nfunction rankCombination(chosenSorted, n, k) {\n  if (k === 0 || k === n) return 0n;\n  let rank = 0n;\n  let prev = -1;\n  let remK = k;\n  for (let i = 0; i < chosenSorted.length; i++) {\n    const idx = chosenSorted[i];\n    for (let j = prev + 1; j < idx; j++) {\n      rank += combBig(n - 1 - j, remK - 1);\n    }\n    prev = idx;\n    remK--;\n  }\n  return rank;\n}\n\nfunction unrankCombination(rankBig, n, k) {\n  if (k === 0) return [];\n  if (k === n) return Array.from({ length: n }, (_, i) => i);\n  let rank = BigInt(rankBig);\n  const out = [];\n  let start = 0;\n  let remK = k;\n  for (let t = 0; t < k; t++) {\n    for (let j = start; j < n; j++) {\n      const c = combBig(n - 1 - j, remK - 1);\n      if (rank < c) {\n        out.push(j);\n        start = j + 1;\n        remK--;\n        break;\n      }\n      rank -= c;\n    }\n  }\n  return out;\n}\n\n// ---------------------------------------------------------------------------\n// Exact Legal Material Count Vectors conditioned on min_rooks in {0, 1, 2}\n// ---------------------------------------------------------------------------\nfunction enumerateSideVectors(minRooks) {\n  const noPromo = [];\n  const promo = [];\n  for (let p = 0; p <= 8; p++) {\n    const miss = 8 - p;\n    for (let n = 0; n < 3 + miss; n++) {\n      const en = n > 2 ? n - 2 : 0;\n      for (let b = 0; b < 3 + miss - en; b++) {\n        const eb = b > 2 ? b - 2 : 0;\n        for (let r = minRooks; r < 3 + miss - en - eb; r++) {\n          const er = r > 2 ? r - 2 : 0;\n          const maxQ = 1 + miss - en - eb - er;\n          for (let q = 0; q <= maxQ; q++) {\n            const vec = [p, n, b, r, q];\n            if (n <= 2 && b <= 2 && r <= 2 && q <= 1) noPromo.push(vec);\n            else promo.push(vec);\n          }\n        }\n      }\n    }\n  }\n  return { noPromo, promo };\n}\n\nconst vecKey = (v) => `${v[0]},${v[1]},${v[2]},${v[3]},${v[4]}`;\nconst SIDE_NO_PROMO = {};\nconst SIDE_ALL = {};\nconst SIDE_NO_PROMO_IDX = {};\nconst SIDE_ALL_IDX = {};\nfor (const mr of [0, 1, 2]) {\n  const { noPromo, promo } = enumerateSideVectors(mr);\n  const all = noPromo.concat(promo);\n  SIDE_NO_PROMO[mr] = noPromo;\n  SIDE_ALL[mr] = all;\n  SIDE_NO_PROMO_IDX[mr] = new Map(noPromo.map((v, i) => [vecKey(v), i]));\n  SIDE_ALL_IDX[mr] = new Map(all.map((v, i) => [vecKey(v), i]));\n}\n\n// ---------------------------------------------------------------------------\n// FEN <-> Internal State (a1=0, h8=63)\n// ---------------------------------------------------------------------------\nfunction parseFEN4(fen) {\n  const parts = fen.trim().split(/\\s+/);\n  if (!parts[0]) throw new Error(\"Empty FEN\");\n  const rows = parts[0].split(\"/\");\n  if (rows.length !== 8) throw new Error(`Invalid FEN: expected 8 ranks, got ${rows.length}`);\n  const squares = new Int8Array(64);\n  for (let fi = 0; fi < 8; fi++) {\n    const rank = 7 - fi;\n    let file = 0;\n    for (const ch of rows[fi]) {\n      if (ch >= \"1\" && ch <= \"8\") {\n        file += ch.charCodeAt(0) - 48;\n      } else {\n        const p = CHAR_TO_PIECE[ch];\n        if (p === undefined) throw new Error(`Invalid FEN piece char '${ch}'`);\n        if (file >= 8) throw new Error(\"FEN rank overflow\");\n        squares[rank * 8 + file] = p;\n        file++;\n      }\n    }\n    if (file !== 8) throw new Error(`FEN rank ${8 - fi} has ${file} files instead of 8`);\n  }\n  const turn = parts[1] === \"b\" ? BLACK : WHITE;\n  let castling = 0;\n  const cstr = parts[2] || \"-\";\n  if (cstr !== \"-\") {\n    if (cstr.includes(\"K\")) castling |= CASTLE_WK;\n    if (cstr.includes(\"Q\")) castling |= CASTLE_WQ;\n    if (cstr.includes(\"k\")) castling |= CASTLE_BK;\n    if (cstr.includes(\"q\")) castling |= CASTLE_BQ;\n  }\n  let ep = -1;\n  if (parts[3] && parts[3] !== \"-\") {\n    const f = FILES.indexOf(parts[3][0]);\n    const r = RANKS.indexOf(parts[3][1]);\n    if (f < 0 || r < 0) throw new Error(`Invalid EP square '${parts[3]}'`);\n    ep = r * 8 + f;\n  }\n  return { squares, turn, castling, ep };\n}\n\nfunction stateToFEN4({ squares, turn, castling, ep }) {\n  const rows = [];\n  for (let r = 7; r >= 0; r--) {\n    let empty = 0;\n    let row = \"\";\n    const base = r * 8;\n    for (let f = 0; f < 8; f++) {\n      const p = squares[base + f];\n      if (p === 0) empty++;\n      else {\n        if (empty) { row += empty; empty = 0; }\n        row += PIECE_CHARS[p];\n      }\n    }\n    if (empty) row += empty;\n    rows.push(row);\n  }\n  const turnStr = turn === WHITE ? \"w\" : \"b\";\n  let cStr = \"\";\n  if (castling & CASTLE_WK) cStr += \"K\";\n  if (castling & CASTLE_WQ) cStr += \"Q\";\n  if (castling & CASTLE_BK) cStr += \"k\";\n  if (castling & CASTLE_BQ) cStr += \"q\";\n  if (!cStr) cStr = \"-\";\n  const epStr = ep === -1 ? \"-\" : (FILES[ep & 7] + RANKS[ep >> 3]);\n  return `${rows.join(\"/\")} ${turnStr} ${cStr} ${epStr}`;\n}\n\nfunction normalizeFEN4(fen) {\n  return stateToFEN4(parseFEN4(fen));\n}\n\nfunction castlingFixedSquares(castling) {\n  const fixedMap = new Map();\n  let fwR = 0, fbR = 0;\n  if (castling & (CASTLE_WK | CASTLE_WQ)) fixedMap.set(SQ_E1, KING);\n  if (castling & CASTLE_WK) { fixedMap.set(SQ_H1, ROOK); fwR++; }\n  if (castling & CASTLE_WQ) { fixedMap.set(SQ_A1, ROOK); fwR++; }\n  if (castling & (CASTLE_BK | CASTLE_BQ)) fixedMap.set(SQ_E8, -KING);\n  if (castling & CASTLE_BK) { fixedMap.set(SQ_H8, -ROOK); fbR++; }\n  if (castling & CASTLE_BQ) { fixedMap.set(SQ_A8, -ROOK); fbR++; }\n  return { fixedMap, fwR, fbR };\n}\n\nfunction structuralEpFiles(squares, turn, captureRequired = false) {\n  const files = [];\n  if (turn === WHITE) {\n    // Black just double-pushed: origin rank 6 (48+f), skipped rank 5 (40+f), landed rank 4 (32+f)\n    for (let f = 0; f < 8; f++) {\n      if (squares[48 + f] === 0 && squares[40 + f] === 0 && squares[32 + f] === -PAWN) {\n        if (captureRequired) {\n          const adj = (f > 0 && squares[32 + f - 1] === PAWN) || (f < 7 && squares[32 + f + 1] === PAWN);\n          if (!adj) continue;\n        }\n        files.push(f);\n      }\n    }\n  } else {\n    // White just double-pushed: origin rank 1 (8+f), skipped rank 2 (16+f), landed rank 3 (24+f)\n    for (let f = 0; f < 8; f++) {\n      if (squares[8 + f] === 0 && squares[16 + f] === 0 && squares[24 + f] === PAWN) {\n        if (captureRequired) {\n          const adj = (f > 0 && squares[24 + f - 1] === -PAWN) || (f < 7 && squares[24 + f + 1] === -PAWN);\n          if (!adj) continue;\n        }\n        files.push(f);\n      }\n    }\n  }\n  return files;\n}\n\nfunction mirrorHorizontalState(st) {\n  const nsq = new Int8Array(64);\n  for (let r = 0; r < 8; r++) {\n    const base = r * 8;\n    for (let f = 0; f < 8; f++) nsq[base + (7 - f)] = st.squares[base + f];\n  }\n  const nep = st.ep === -1 ? -1 : ((st.ep >> 3) * 8 + (7 - (st.ep & 7)));\n  return { squares: nsq, turn: st.turn, castling: st.castling, ep: nep };\n}\n\nfunction mirrorFENHorizontal(fen) {\n  return stateToFEN4(mirrorHorizontalState(parseFEN4(fen)));\n}\n\nfunction canonicalizeFENZ2(fen) {\n  const st = parseFEN4(fen);\n  if (st.castling !== 0 || st.ep !== -1) return { fen4: stateToFEN4(st), mirrored: false };\n  let wk = -1;\n  for (let sq = 0; sq < 64; sq++) if (st.squares[sq] === KING) { wk = sq; break; }\n  if ((wk & 7) >= 4) return { fen4: stateToFEN4(mirrorHorizontalState(st)), mirrored: true };\n  return { fen4: stateToFEN4(st), mirrored: false };\n}\n\nfunction packMixedRadix(digitsAndBases) {\n  let val = 0n;\n  let radix = 1n;\n  for (let i = 0; i < digitsAndBases.length; i++) {\n    const [d, b] = digitsAndBases[i];\n    if (b <= 1n) continue;\n    val = val * b + d;\n    radix *= b;\n  }\n  return { val, radix };\n}\n\nfunction unpackMixedRadix(valBig, bases) {\n  let val = BigInt(valBig);\n  const digits = new Array(bases.length);\n  for (let i = bases.length - 1; i >= 0; i--) {\n    const b = bases[i];\n    if (b <= 1n) digits[i] = 0n;\n    else {\n      digits[i] = val % b;\n      val /= b;\n    }\n  }\n  if (val !== 0n) throw new Error(\"Residual value after mixed-radix unpacking\");\n  return digits;\n}\n\nfunction hasPawnOnlyEpCandidate(squares, turn) {\n  if (turn === WHITE) {\n    for (let f = 0; f < 8; f++) {\n      if (squares[48 + f] !== -PAWN && squares[48 + f] !== PAWN\n          && squares[40 + f] !== -PAWN && squares[40 + f] !== PAWN\n          && squares[32 + f] === -PAWN) return true;\n    }\n  } else {\n    for (let f = 0; f < 8; f++) {\n      if (squares[8 + f] !== PAWN && squares[8 + f] !== -PAWN\n          && squares[16 + f] !== PAWN && squares[16 + f] !== -PAWN\n          && squares[24 + f] === PAWN) return true;\n    }\n  }\n  return false;\n}\n\n// ---------------------------------------------------------------------------\n// Core Encoder & Decoder (internal rich result for bitStatsForFEN)\n// ---------------------------------------------------------------------------\nfunction encodeInternal(fen, options = {}) {\n  const canonicalMirror = Boolean(options.canonicalMirror);\n  const strictEpCapture = Boolean(options.strictEpCapture);\n  let st = parseFEN4(fen);\n  const origFen4 = stateToFEN4(st);\n\n  // Z2 horizontal reflection canonicalization:\n  // Gate on pawn-only EP potential so encoder and decoder agree BEFORE\n  // non-pawn pieces (e.g., a bishop on e6) are placed!\n  const hasPotentialEpPre = hasPawnOnlyEpCandidate(st.squares, st.turn);\n  const z2Eligible = st.castling === 0 && st.ep === -1 && !hasPotentialEpPre;\n  let z2Applied = false;\n  if (canonicalMirror && z2Eligible) {\n    let wk = -1;\n    for (let sq = 0; sq < 64; sq++) if (st.squares[sq] === KING) { wk = sq; break; }\n    if (wk >= 0 && (wk & 7) >= 4) {\n      st = mirrorHorizontalState(st);\n      z2Applied = true;\n    }\n  }\n\n  const { squares, turn, castling, ep } = st;\n  const bw = new BitWriter();\n\n  // 1. Turn (1 bit)\n  bw.writeBit(turn);\n  const turnBits = 1;\n\n  // 2. Castling (1 bit any-castling flag + 4 bits if nonzero)\n  const { fixedMap, fwR, fbR } = castlingFixedSquares(castling);\n  let castlingBits;\n  if (castling === 0) {\n    bw.writeBit(0);\n    castlingBits = 1;\n  } else {\n    bw.writeBit(1);\n    bw.writeBitsBig(BigInt(castling - 1), 4);\n    castlingBits = 5;\n  }\n\n  // Validate fixed castling squares match piece placement\n  for (const [sq, p] of fixedMap.entries()) {\n    if (squares[sq] !== p) {\n      throw new Error(`Invalid castling flag: expected piece ${p} on square ${sq}, got ${squares[sq]}`);\n    }\n  }\n\n  // Piece counts\n  const wCounts = [0, 0, 0, 0, 0, 0, 0];\n  const bCounts = [0, 0, 0, 0, 0, 0, 0];\n  for (let sq = 0; sq < 64; sq++) {\n    const p = squares[sq];\n    if (p > 0) wCounts[p]++;\n    else if (p < 0) bCounts[-p]++;\n  }\n  if (wCounts[KING] !== 1 || bCounts[KING] !== 1) {\n    throw new Error(`Invalid king count: W=${wCounts[KING]}, B=${bCounts[KING]}`);\n  }\n  const wVec = [wCounts[PAWN], wCounts[KNIGHT], wCounts[BISHOP], wCounts[ROOK], wCounts[QUEEN]];\n  const bVec = [bCounts[PAWN], bCounts[KNIGHT], bCounts[BISHOP], bCounts[ROOK], bCounts[QUEEN]];\n  const wKey = vecKey(wVec);\n  const bKey = vecKey(bVec);\n\n  // 3. Stratum Header (prefix-free no_promo vs promo conditioned on castling min-rooks)\n  const noPromo = SIDE_NO_PROMO_IDX[fwR].has(wKey) && SIDE_NO_PROMO_IDX[fbR].has(bKey);\n  bw.writeBit(noPromo ? 1 : 0);\n  let wIdx, bIdx, wRad, bRad;\n  if (noPromo) {\n    wIdx = SIDE_NO_PROMO_IDX[fwR].get(wKey);\n    bIdx = SIDE_NO_PROMO_IDX[fbR].get(bKey);\n    wRad = BigInt(SIDE_NO_PROMO[fwR].length);\n    bRad = BigInt(SIDE_NO_PROMO[fbR].length);\n  } else {\n    if (!SIDE_ALL_IDX[fwR].has(wKey) || !SIDE_ALL_IDX[fbR].has(bKey)) {\n      throw new Error(\"Illegal material count vector (exceeds promotion limit)\");\n    }\n    wIdx = SIDE_ALL_IDX[fwR].get(wKey);\n    bIdx = SIDE_ALL_IDX[fbR].get(bKey);\n    wRad = BigInt(SIDE_ALL[fwR].length);\n    bRad = BigInt(SIDE_ALL[fbR].length);\n  }\n  const hdrVal = BigInt(wIdx) * bRad + BigInt(bIdx);\n  const hdrRadix = wRad * bRad;\n  const hdrWidth = ceilLog2Big(hdrRadix);\n  bw.writeBitsBig(hdrVal, hdrWidth);\n  const stratumHeaderBits = 1 + hdrWidth;\n\n  // 4. Combinatorial Placement (BigInt exact multinomial product)\n  const pawnDigits = [];\n  const wpPos = [];\n  for (let i = 0; i < INTERIOR_SQUARES.length; i++) {\n    if (squares[INTERIOR_SQUARES[i]] === PAWN) wpPos.push(i);\n  }\n  if (wpPos.length !== wCounts[PAWN]) throw new Error(\"Pawn found on rank 1 or 8\");\n  pawnDigits.push([rankCombination(wpPos, 48, wpPos.length), combBig(48, wpPos.length)]);\n\n  const remInterior = [];\n  for (let i = 0; i < INTERIOR_SQUARES.length; i++) {\n    const sq = INTERIOR_SQUARES[i];\n    if (squares[sq] !== PAWN) remInterior.push(sq);\n  }\n  const bpPos = [];\n  for (let i = 0; i < remInterior.length; i++) {\n    if (squares[remInterior[i]] === -PAWN) bpPos.push(i);\n  }\n  if (bpPos.length !== bCounts[PAWN]) throw new Error(\"Pawn found on rank 1 or 8\");\n  pawnDigits.push([rankCombination(bpPos, remInterior.length, bpPos.length), combBig(remInterior.length, bpPos.length)]);\n\n  const occupied = new Set(fixedMap.keys());\n  for (let i = 0; i < INTERIOR_SQUARES.length; i++) {\n    const sq = INTERIOR_SQUARES[i];\n    if (squares[sq] === PAWN || squares[sq] === -PAWN) occupied.add(sq);\n  }\n  let empty = [];\n  for (let sq = 0; sq < 64; sq++) if (!occupied.has(sq)) empty.push(sq);\n\n  // Unfixed Kings first (so Z2 mirror folding restricts WK to files a..d!)\n  const splitZ2 = canonicalMirror && castling === 0;\n  const foldHere = splitZ2 && !hasPotentialEpPre;\n  const pieceOrder = [];\n  if (!fixedMap.has(SQ_E1)) pieceOrder.push([KING, 1, foldHere]);\n  if (!fixedMap.has(SQ_E8)) pieceOrder.push([-KING, 1, false]);\n  pieceOrder.push(\n    [ROOK, wCounts[ROOK] - fwR, false],\n    [-ROOK, bCounts[ROOK] - fbR, false],\n    [KNIGHT, wCounts[KNIGHT], false],\n    [-KNIGHT, bCounts[KNIGHT], false],\n    [BISHOP, wCounts[BISHOP], false],\n    [-BISHOP, bCounts[BISHOP], false],\n    [QUEEN, wCounts[QUEEN], false],\n    [-QUEEN, bCounts[QUEEN], false],\n  );\n\n  const remDigits = [];\n  for (let pi = 0; pi < pieceOrder.length; pi++) {\n    const [pCode, cnt, z2Half] = pieceOrder[pi];\n    if (cnt === 0) continue;\n    if (z2Half) {\n      // Single White King folded onto queenside files {a,b,c,d}\n      const half = empty.filter((sq) => (sq & 7) < 4);\n      let idx = -1;\n      for (let i = 0; i < half.length; i++) if (squares[half[i]] === KING) { idx = i; break; }\n      if (idx < 0) throw new Error(\"Z2-folded White King not on files a..d\");\n      const chosenSq = half[idx];\n      remDigits.push([BigInt(idx), BigInt(half.length)]);\n      empty = empty.filter((sq) => sq !== chosenSq);\n    } else {\n      const pos = [];\n      for (let i = 0; i < empty.length; i++) if (squares[empty[i]] === pCode) pos.push(i);\n      if (pos.length !== cnt) throw new Error(`Count mismatch for piece ${pCode}`);\n      remDigits.push([rankCombination(pos, empty.length, cnt), combBig(empty.length, cnt)]);\n      const posSet = new Set(pos);\n      empty = empty.filter((_, i) => !posSet.has(i));\n    }\n  }\n\n  let placementBits;\n  let placeRadix;\n  if (!splitZ2) {\n    const packed = packMixedRadix(pawnDigits.concat(remDigits));\n    placeRadix = packed.radix;\n    placementBits = ceilLog2Big(placeRadix);\n    bw.writeBitsBig(packed.val, placementBits);\n  } else {\n    const pPacked = packMixedRadix(pawnDigits);\n    const rPacked = packMixedRadix(remDigits);\n    const pWidth = ceilLog2Big(pPacked.radix);\n    const rWidth = ceilLog2Big(rPacked.radix);\n    bw.writeBitsBig(pPacked.val, pWidth);\n    bw.writeBitsBig(rPacked.val, rWidth);\n    placementBits = pWidth + rWidth;\n    placeRadix = pPacked.radix * rPacked.radix;\n  }\n\n  // 5. Conditional structural EP (0 bits when no candidate exists!)\n  const candEpStruct = structuralEpFiles(squares, turn, false);\n  const candEpCap = structuralEpFiles(squares, turn, true);\n  const candEp = strictEpCapture ? candEpCap : candEpStruct;\n  const epK = candEp.length;\n  let epBits = 0;\n  if (epK === 0) {\n    if (ep !== -1 && !strictEpCapture) {\n      throw new Error(`EP square set (${ep}) with no structural double-push candidate`);\n    }\n  } else {\n    let epIdx = 0;\n    if (ep !== -1) {\n      const epFile = ep & 7;\n      const found = candEp.indexOf(epFile);\n      if (found >= 0) epIdx = found + 1;\n      else if (!strictEpCapture) {\n        throw new Error(`EP square file ${FILES[epFile]} not in structural candidates`);\n      }\n    }\n    epBits = bitLengthBig(BigInt(epK)); // ceil(log2(epK + 1))\n    bw.writeBitsBig(BigInt(epIdx), epBits);\n  }\n\n  const bytes = bw.toBytes();\n  const token = bytesToBase64Url(bytes);\n  const exactBits = bw.length;\n  const fen4Chars = origFen4.length;\n  const fen4Bits = fen4Chars * 8;\n  const theoBits =\n    turnBits +\n    (castling === 0 ? 1 : 1 + Math.log2(15)) +\n    1 + log2BigApprox(hdrRadix) +\n    log2BigApprox(placeRadix) +\n    (epK === 0 ? 0 : Math.log2(epK + 1));\n\n  return {\n    token,\n    bytes,\n    fen4: origFen4,\n    fen4Chars,\n    fen4Bits,\n    tokenChars: token.length,\n    exactBits,\n    theoreticalBits: Number(theoBits.toFixed(2)),\n    ratioVsFen4: Number((fen4Bits / exactBits).toFixed(3)),\n    turnBits,\n    castlingBits,\n    stratumHeaderBits,\n    placementBits,\n    epBits,\n    noPromo,\n    z2Eligible,\n    z2Applied,\n    epCandidates: candEpStruct.length,\n    epCaptureCandidates: candEpCap.length,\n    epCaptureBitsSaved:\n      candEpStruct.length === 0\n        ? 0\n        : bitLengthBig(BigInt(candEpStruct.length)) -\n          (candEpCap.length === 0 ? 0 : bitLengthBig(BigInt(candEpCap.length))),\n  };\n}\n\n/**\n * Encode a FEN string (4-field or 6-field) into a compact URL-safe Base64url token.\n * @param {string} fen\n * @param {{ canonicalMirror?: boolean, strictEpCapture?: boolean }} [options]\n * @returns {string}\n */\nfunction encodeFENToQuotientURL(fen, options = {}) {\n  return encodeInternal(fen, options).token;\n}\n\n/**\n * Decode a compact quotient-stratum Base64url token back into canonical 4-field FEN.\n * @param {string} token\n * @param {{ canonicalMirror?: boolean, strictEpCapture?: boolean }} [options]\n * @returns {string}\n */\nfunction decodeQuotientURLToFEN(token, options = {}) {\n  const canonicalMirror = Boolean(options.canonicalMirror);\n  const strictEpCapture = Boolean(options.strictEpCapture);\n  const bytes = base64UrlToBytes(token);\n  const br = new BitReader(bytes);\n\n  // 1. Turn\n  const turn = br.readBit();\n\n  // 2. Castling\n  const hasCastle = br.readBit();\n  const castling = hasCastle === 0 ? 0 : Number(br.readBitsBig(4)) + 1;\n  const { fixedMap, fwR, fbR } = castlingFixedSquares(castling);\n\n  // 3. Stratum Header\n  const noPromo = br.readBit() === 1;\n  const wList = noPromo ? SIDE_NO_PROMO[fwR] : SIDE_ALL[fwR];\n  const bList = noPromo ? SIDE_NO_PROMO[fbR] : SIDE_ALL[fbR];\n  const wRad = BigInt(wList.length);\n  const bRad = BigInt(bList.length);\n  const hdrWidth = ceilLog2Big(wRad * bRad);\n  const hdrVal = br.readBitsBig(hdrWidth);\n  const wIdx = Number(hdrVal / bRad);\n  const bIdx = Number(hdrVal % bRad);\n  if (wIdx >= wList.length || bIdx >= bList.length) {\n    throw new Error(\"Corrupted material stratum header\");\n  }\n  const [wP, wN, wB, wR, wQ] = wList[wIdx];\n  const [bP, bN, bB, bR, bQ] = bList[bIdx];\n\n  // 4. Combinatorial Bases (mirrors encodeInternal layout exactly)\n  const bases = [];\n  bases.push(combBig(48, wP));\n  bases.push(combBig(48 - wP, bP));\n\n  const remEmptyCount = 64 - fixedMap.size - wP - bP;\n  const pieceOrder = [];\n  const useZ2Fold = canonicalMirror && castling === 0;\n  if (!fixedMap.has(SQ_E1)) pieceOrder.push([KING, 1, useZ2Fold]);\n  if (!fixedMap.has(SQ_E8)) pieceOrder.push([-KING, 1, false]);\n  pieceOrder.push(\n    [ROOK, wR - fwR, false],\n    [-ROOK, bR - fbR, false],\n    [KNIGHT, wN, false],\n    [-KNIGHT, bN, false],\n    [BISHOP, wB, false],\n    [-BISHOP, bB, false],\n    [QUEEN, wQ, false],\n    [-QUEEN, bQ, false],\n  );\n\n  // If canonicalMirror && castling === 0, the half-board count depends on wpPos/bpPos,\n  // so we read pawns FIRST, then construct remaining piece bases!\n  const squares = new Int8Array(64);\n  for (const [sq, p] of fixedMap.entries()) squares[sq] = p;\n\n  if (!useZ2Fold) {\n    let tempEmpty = remEmptyCount;\n    for (let i = 0; i < pieceOrder.length; i++) {\n      const cnt = pieceOrder[i][1];\n      if (cnt === 0) continue;\n      bases.push(combBig(tempEmpty, cnt));\n      tempEmpty -= cnt;\n    }\n    let placeRadix = 1n;\n    for (let i = 0; i < bases.length; i++) placeRadix *= bases[i];\n    const placeVal = br.readBitsBig(ceilLog2Big(placeRadix));\n    const ranks = unpackMixedRadix(placeVal, bases);\n\n    let rIdx = 0;\n    const wpPos = unrankCombination(ranks[rIdx++], 48, wP);\n    const wpSet = new Set(wpPos);\n    for (const i of wpPos) squares[INTERIOR_SQUARES[i]] = PAWN;\n\n    const remInterior = [];\n    for (let i = 0; i < INTERIOR_SQUARES.length; i++) {\n      if (!wpSet.has(i)) remInterior.push(INTERIOR_SQUARES[i]);\n    }\n    const bpPos = unrankCombination(ranks[rIdx++], remInterior.length, bP);\n    for (const i of bpPos) squares[remInterior[i]] = -PAWN;\n\n    const occupied = new Set(fixedMap.keys());\n    for (const sq of INTERIOR_SQUARES) {\n      if (squares[sq] === PAWN || squares[sq] === -PAWN) occupied.add(sq);\n    }\n    let empty = [];\n    for (let sq = 0; sq < 64; sq++) if (!occupied.has(sq)) empty.push(sq);\n\n    for (let pi = 0; pi < pieceOrder.length; pi++) {\n      const [pCode, cnt] = pieceOrder[pi];\n      if (cnt === 0) continue;\n      const pos = unrankCombination(ranks[rIdx++], empty.length, cnt);\n      for (const i of pos) squares[empty[i]] = pCode;\n      const posSet = new Set(pos);\n      empty = empty.filter((_, i) => !posSet.has(i));\n    }\n  } else {\n    // Split read: pawns first (so half-board size is exact without knowing ep ahead of time)\n    const pawnRadix = combBig(48, wP) * combBig(48 - wP, bP);\n    const pawnVal = br.readBitsBig(ceilLog2Big(pawnRadix));\n    const [wpRank, bpRank] = unpackMixedRadix(pawnVal, [combBig(48, wP), combBig(48 - wP, bP)]);\n    const wpPos = unrankCombination(wpRank, 48, wP);\n    const wpSet = new Set(wpPos);\n    for (const i of wpPos) squares[INTERIOR_SQUARES[i]] = PAWN;\n\n    const remInterior = [];\n    for (let i = 0; i < INTERIOR_SQUARES.length; i++) {\n      if (!wpSet.has(i)) remInterior.push(INTERIOR_SQUARES[i]);\n    }\n    const bpPos = unrankCombination(bpRank, remInterior.length, bP);\n    for (const i of bpPos) squares[remInterior[i]] = -PAWN;\n\n    const occupied = new Set(fixedMap.keys());\n    for (const sq of INTERIOR_SQUARES) {\n      if (squares[sq] === PAWN || squares[sq] === -PAWN) occupied.add(sq);\n    }\n    let empty = [];\n    for (let sq = 0; sq < 64; sq++) if (!occupied.has(sq)) empty.push(sq);\n\n    const foldHere = !hasPawnOnlyEpCandidate(squares, turn);\n\n    const remBases = [];\n    let halfCount = 0;\n    for (let sq of empty) if ((sq & 7) < 4) halfCount++;\n    let tempEmpty = empty.length;\n    for (let i = 0; i < pieceOrder.length; i++) {\n      const [pCode, cnt] = pieceOrder[i];\n      if (cnt === 0) continue;\n      if (foldHere && pCode === KING) {\n        remBases.push(BigInt(halfCount));\n        tempEmpty -= 1;\n      } else {\n        remBases.push(combBig(tempEmpty, cnt));\n        tempEmpty -= cnt;\n      }\n    }\n    let remRadix = 1n;\n    for (const b of remBases) remRadix *= b;\n    const remVal = br.readBitsBig(ceilLog2Big(remRadix));\n    const remRanks = unpackMixedRadix(remVal, remBases);\n    let rIdx = 0;\n    for (let pi = 0; pi < pieceOrder.length; pi++) {\n      const [pCode, cnt] = pieceOrder[pi];\n      if (cnt === 0) continue;\n      if (foldHere && pCode === KING) {\n        const half = empty.filter((sq) => (sq & 7) < 4);\n        const chosenSq = half[Number(remRanks[rIdx++])];\n        squares[chosenSq] = KING;\n        empty = empty.filter((sq) => sq !== chosenSq);\n      } else {\n        const pos = unrankCombination(remRanks[rIdx++], empty.length, cnt);\n        for (const i of pos) squares[empty[i]] = pCode;\n        const posSet = new Set(pos);\n        empty = empty.filter((_, i) => !posSet.has(i));\n      }\n    }\n  }\n\n  // 5. Conditional EP\n  const candEp = structuralEpFiles(squares, turn, strictEpCapture);\n  let ep = -1;\n  if (candEp.length > 0) {\n    const epIdx = Number(br.readBitsBig(bitLengthBig(BigInt(candEp.length))));\n    if (epIdx > candEp.length) throw new Error(\"Corrupted EP index\");\n    if (epIdx > 0) {\n      const f = candEp[epIdx - 1];\n      ep = turn === WHITE ? 40 + f : 16 + f;\n    }\n  }\n\n  return stateToFEN4({ squares, turn, castling, ep });\n}\n\n/**\n * Compute detailed bit/compression statistics for a given FEN.\n */\nfunction bitStatsForFEN(fen, options = {}) {\n  const res = encodeInternal(fen, options);\n  return {\n    fen4Chars: res.fen4Chars,\n    fen4Bits: res.fen4Bits,\n    tokenChars: res.tokenChars,\n    exactBits: res.exactBits,\n    theoreticalBits: res.theoreticalBits,\n    ratioVsFen4: res.ratioVsFen4,\n    turnBits: res.turnBits,\n    castlingBits: res.castlingBits,\n    stratumHeaderBits: res.stratumHeaderBits,\n    placementBits: res.placementBits,\n    epBits: res.epBits,\n    noPromo: res.noPromo,\n    z2Eligible: res.z2Eligible,\n    z2Applied: res.z2Applied,\n    epCandidates: res.epCandidates,\n    epCaptureCandidates: res.epCaptureCandidates,\n    epCaptureBitsSaved: res.epCaptureBitsSaved,\n    token: res.token,\n    fen4: res.fen4,\n  };\n}\n\n  const rawIn = String(i && i.fenOrToken !== undefined ? i.fenOrToken : \"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1\").trim();\n  const canonicalMirror = Boolean(i && i.canonicalMirror);\n  const opts = { canonicalMirror };\n  const isFen = rawIn.indexOf(\"/\") >= 0;\n  let token, decodedFen, stats;\n  if (isFen) {\n    stats = bitStatsForFEN(rawIn, opts);\n    token = stats.token;\n    decodedFen = decodeQuotientURLToFEN(token, opts);\n  } else {\n    token = rawIn;\n    decodedFen = decodeQuotientURLToFEN(token, opts);\n    stats = bitStatsForFEN(decodedFen, opts);\n  }\n  const maxBarW = 225;\n  const baseBits = Math.max(stats.fen4Bits, stats.exactBits, 1);\n  const bar = (y, label, bits, col, sub) => {\n    const bw = Math.max(3, Math.round((bits / baseBits) * maxBarW));\n    return [\n      { k: \"text\", x: 16, y: y + 13, text: label, fill: \"#d6d3d1\", size: 10.5 },\n      { k: \"rect\", x: 138, y, w: bw, h: 17, rx: 3, fill: col },\n      { k: \"text\", x: 144 + bw, y: y + 13, text: bits + \" b\" + (sub || \"\"), fill: \"#fbbf24\", size: 10.5 }\n    ];\n  };\n  const items = [\n    { k: \"text\", x: 16, y: 20, text: \"[HOST / BRIDGE] Z2 Quotient Codec (\" + (isFen ? \"FEN->tok\" : \"tok->FEN\") + \") · mirror=\" + canonicalMirror, fill: \"#fbbf24\", size: 11 },\n    { k: \"text\", x: 16, y: 36, text: \"ratio=\" + stats.ratioVsFen4.toFixed(3) + \"x vs FEN-4 · \" + stats.tokenChars + \" b64u chars · \" + (stats.noPromo ? \"noPromo\" : \"promo\"), fill: \"#a8a29e\", size: 10 },\n    ...bar(50, \"Turn + Castle\", stats.turnBits + stats.castlingBits, \"#60a5fa\", \"\"),\n    ...bar(78, \"Stratum Header\", stats.stratumHeaderBits, \"#a78bfa\", \"\"),\n    ...bar(106, \"Placement (C(n,k))\", stats.placementBits, \"#34d399\", \"\"),\n    ...bar(134, \"Conditional EP\", stats.epBits, \"#f472b6\", stats.epCandidates === 0 ? \" (0 cand)\" : \"\"),\n    { k: \"line\", x1: 16, y1: 162, x2: 424, y2: 162, stroke: \"#44403c\", sw: 1 },\n    ...bar(172, \"Exact Total\", stats.exactBits, \"#fbbf24\", \" (H=\" + stats.theoreticalBits + \")\"),\n    ...bar(200, \"FEN-4 Baseline\", stats.fen4Bits, \"#64748b\", \" (\" + stats.fen4Chars + \" ch)\"),\n    { k: \"text\", x: 16, y: 237, text: \"token: \" + token, fill: \"#6ee7b7\", size: 9.5 }\n  ];\n  return {\n    token,\n    decodedFen,\n    exactBits: stats.exactBits,\n    compressionRatio: stats.ratioVsFen4,\n    stratumScene: { \"@\": \"scene/1\", w: 440, h: 250, bg: \"#171412\", items }\n  };\n};"
+        }
+      }
+    },
+    "root": {
+      "panes": {
+        "chip": {
+          "unit": "unit:7bb06f852fad16d7474fe374847ed0c358edb549d20618854e0eae787cab1cbe",
+          "config": null,
+          "mem": null,
+          "pinned": false
+        }
+      },
+      "wires": []
+    }
+  },
+  "presetValues": {
+    "fenOrToken": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "canonicalMirror": false
+  }
+}</script>
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rawEl = document.getElementById("eidola-chip-payload");
+  const rawJson = rawEl.textContent.trim();
+  const pkg = JSON.parse(rawJson);
+  const ws = pkg.workspace || {};
+  const normPort = (p) => Array.isArray(p)
+    ? { name: p[0], dir: p[1], shape: p[2] || "any", frame: p[3] || null }
+    : (p && typeof p === "object" ? { name: p.name, dir: p.dir, shape: p.shape || "any", frame: p.frame || null } : p);
+  const normUnit = (raw) => {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.leaf || raw.host) {
+      const h = raw.leaf || raw.host;
+      return {
+        cls: h.cls || "pure",
+        ports: (h.ports || []).map(normPort),
+        powers: h.powers || [],
+        body: h.body || { "@": "host/1", lang: h.lang, src: h.src },
+      };
+    }
+    return raw;
+  };
+  const units = {};
+  for (const [k, v] of Object.entries(ws.units || {})) units[k] = normUnit(v);
+  const rootPane = (ws.root && ws.root.panes && (ws.root.panes.chip || Object.values(ws.root.panes)[0])) || null;
+  const rootUnit = rootPane ? units[rootPane.unit] : null;
+  document.getElementById("r-lang").textContent = (rootUnit && rootUnit.body && rootUnit.body.lang) || "js/sandbox-1";
+  const compiled = rootUnit && rootUnit.body && (rootUnit.body.lang === "js" || rootUnit.body.lang === "js/sandbox-1")
+    ? new Function(rootUnit.body.src)()
+    : () => ({ _info: "Unsupported unit runtime" });
+
+  function renderScene(v) {
+    const w = Math.max(40, Math.min(800, Number(v.w) || 360));
+    const h = Math.max(40, Math.min(600, Number(v.h) || 360));
+    const bg = String(v.bg || "#171412");
+    const list = Array.isArray(v.shapes) ? v.shapes : Array.isArray(v.items) ? v.items : [];
+    const els = list.slice(0, 160).map((sh) => {
+      const t = String(sh.t || sh.type || sh.k || sh.kind || "").toLowerCase();
+      const sw = sh.strokeWidth ?? sh.sw;
+      const attrs = (sh.fill !== undefined ? ' fill="' + esc(sh.fill) + '"' : "")
+        + (sh.stroke !== undefined ? ' stroke="' + esc(sh.stroke) + '"' : "")
+        + (sw !== undefined ? ' stroke-width="' + esc(sw) + '"' : "");
+      if (t === "rect") return '<rect x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" width="' + (sh.w||0) + '" height="' + (sh.h||0) + '" rx="' + (sh.rx||0) + '"' + attrs + '/>';
+      if (t === "circle") return '<circle cx="' + (sh.cx||0) + '" cy="' + (sh.cy||0) + '" r="' + (sh.r||0) + '"' + attrs + '/>';
+      if (t === "line") return '<line x1="' + (sh.x1||0) + '" y1="' + (sh.y1||0) + '" x2="' + (sh.x2||0) + '" y2="' + (sh.y2||0) + '"' + attrs + '/>';
+      if (t === "path") return '<path d="' + esc(sh.d||"") + '"' + attrs + '/>';
+      if (t === "text") return '<text x="' + (sh.x||0) + '" y="' + (sh.y||0) + '" font-size="' + (sh.size||12) + '" font-family="ui-monospace,monospace"' + (sh.fill ? ' fill="' + esc(sh.fill) + '"' : ' fill="#efedeb"') + '>' + esc(sh.text||"") + '</text>';
+      return "";
+    }).join("");
+    return '<div class="val-scene"><svg viewBox="0 0 ' + w + ' ' + h + '" style="background:' + esc(bg) + '">' + els + '</svg></div>';
+  }
+
+  function renderVal(v) {
+    if (v === undefined) return '<div class="out-pre" style="color:var(--ink4)">—</div>';
+    if (v && typeof v === "object" && v["@"] === "scene/1") return renderScene(v);
+    if (typeof v === "number") return '<div class="out-num">' + esc(Number.isInteger(v) ? v : +v.toFixed(6)) + '</div>';
+    if (typeof v === "boolean") return '<div class="out-num" style="color:' + (v ? "var(--ok)" : "var(--no)") + '">' + (v ? "true" : "false") + '</div>';
+    if (typeof v === "string") return '<pre class="out-pre">' + esc(v) + '</pre>';
+    return '<pre class="out-pre">' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+  }
+
+  function parseInput(raw) {
+    const s = String(raw).trim();
+    if (s === "") return undefined;
+    if (s === "true") return true;
+    if (s === "false") return false;
+    if (s === "null") return null;
+    if (/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s)) return Number(s);
+    return raw;
+  }
+
+  const ins = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "in");
+  const outs = ((rootUnit && rootUnit.ports) || []).filter((p) => p.dir === "out");
+  const preset = pkg.presetValues || {};
+  const inValues = {};
+  const inHost = document.getElementById("r-ins");
+  const outHost = document.getElementById("r-outs");
+
+  if (ins.length) {
+    document.getElementById("r-in-sec").style.display = "";
+    ins.forEach((p) => {
+      const def = Object.prototype.hasOwnProperty.call(preset, p.name) ? preset[p.name] : "";
+      inValues[p.name] = def;
+      const div = document.createElement("div");
+      div.className = "field";
+      div.innerHTML = '<label>' + esc(p.name) + '<span>' + esc(p.shape || "any") + '</span></label><input data-in="' + esc(p.name) + '" value="' + esc(String(def)) + '"/>';
+      inHost.appendChild(div);
+      div.querySelector("input").addEventListener("input", (e) => {
+        const parsed = parseInput(e.target.value);
+        if (parsed === undefined) delete inValues[p.name];
+        else inValues[p.name] = parsed;
+        evalAndPaint();
+      });
+    });
+  }
+
+  function evalAndPaint() {
+    try {
+      const t0 = performance.now();
+      const res = compiled(inValues, { config: rootPane ? rootPane.config : null }) || {};
+      const ms = (performance.now() - t0).toFixed(2);
+      const keys = outs.length ? outs.map((p) => p.name) : Object.keys(res);
+      outHost.innerHTML = keys.map((k) => {
+        const v = res[k];
+        const wide = (v && typeof v === "object" && (v["@"] === "scene/1" || Array.isArray(v))) || (typeof v === "string" && v.length > 24);
+        return '<div class="out-card' + (wide ? " wide" : "") + '"><div class="out-lbl">' + esc(k) + (k === keys[keys.length - 1] ? ' · ' + ms + ' ms' : '') + '</div>' + renderVal(v) + '</div>';
+      }).join("");
+    } catch (err) {
+      outHost.innerHTML = '<div class="out-card wide"><div class="err">' + esc(err && err.message ? err.message : err) + '</div></div>';
+    }
+  }
+
+  document.getElementById("b-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(rawJson);
+      e.target.textContent = "Copied eidola-chip/1!";
+      setTimeout(() => { e.target.textContent = "Copy eidola-chip/1 JSON"; }, 1800);
+    } catch {
+      prompt("Copy eidola-chip/1 JSON:", rawJson);
+    }
+  });
+
+  evalAndPaint();
+})();
+</script>
+</body>
+</html>

@@ -29,9 +29,10 @@ runNodeTest("versions/v1_invariant_vector_core/tests/verify_all.mjs");
 runNodeTest("branches/01_precedent_and_novelty_explorer/test_precedent.mjs");
 runNodeTest("branches/02_uci_and_lichess_bot_bridge/test_uci.mjs");
 runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs");
+runNodeTest("branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs");
 
-// 2. Validate ALL required JSON artifacts across v1 and branches 01-09
-console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-09)");
+// 2. Validate ALL required JSON artifacts across v1, branches 01-10, and exploring_related_math
+console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + math probes)");
 const requiredJson = [
   "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
   "versions/v1_invariant_vector_core/arena/champion_genome.json",
@@ -48,7 +49,10 @@ const requiredJson = [
   "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
   "branches/08_downhill_water_wind_shear_control/downhill_metrics.json",
   "branches/09_go_topological_eye_immortality/go_metrics.json",
-  "exploring_related_math/experiments/conjecture_test_results.json"
+  "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json",
+  "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json",
+  "exploring_related_math/experiments/conjecture_test_results.json",
+  "exploring_related_math/experiments/hidden_algebra_results.json"
 ];
 for (const rel of requiredJson) {
   const full = path.join(ROOT, rel);
@@ -57,12 +61,15 @@ for (const rel of requiredJson) {
   console.log(`PASS JSON: ${rel}`);
 }
 
-// 3. Verify GUIDE_FOR_HUMANS.md and exploring_related_math/ docs exist
+// 3. Verify ledger, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
 const requiredDocs = [
   "GUIDE_FOR_HUMANS.md",
+  "REGIME_AND_PROVENANCE_LEDGER.md",
+  "branches/10_eidola_bridge_and_bazaar_chips/README.md",
   "exploring_related_math/README.md",
   "exploring_related_math/01_from_intuition_to_formal_conjectures.md",
   "exploring_related_math/02_what_current_math_says_and_open_gaps.md",
+  "exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md",
   "exploring_related_math/generalizations/README.md",
   "exploring_related_math/generalizations/01_generalizing_into_other_spaces.md",
   "exploring_related_math/generalizations/02_framework_vs_current_paradigms.md",
@@ -75,7 +82,7 @@ for (const d of requiredDocs) {
 }
 
 // 4. Syntax-check every non-v0 HTML file's inline <script> blocks
-console.log("\n>>> Syntax-checking all v1 & branch HTML files (01-09)");
+console.log("\n>>> Syntax-checking all v1 & branch HTML files (01-10)");
 const allFiles = walk(ROOT);
 let htmlCount = 0;
 for (const f of allFiles) {
@@ -87,14 +94,17 @@ for (const f of allFiles) {
   for (const m of scripts) {
     const attrs = m[1] || "";
     const body = m[2];
-    if (/application\/json/i.test(attrs)) { JSON.parse(body); continue; }
+    if (/application\/(?:[\w.-]+\+)?json/i.test(attrs)) {
+      JSON.parse(body.replace(/<\\\//g, "</"));
+      continue;
+    }
     if (/\bexport\s/.test(body) || /\bimport\s/.test(body)) continue;
     new vm.Script(body, { filename: rel });
   }
   console.log(`PASS HTML JS: ${rel}`);
   htmlCount++;
 }
-assert.ok(htmlCount >= 12, `Expected >=12 HTML labs/builds, found ${htmlCount}`);
+assert.ok(htmlCount >= 14, `Expected >=14 HTML labs/builds/recipes, found ${htmlCount}`);
 
 // 5. Cleanliness gate: zero ELF binaries, zero __pycache__
 console.log("\n>>> Checking repository cleanliness (no ELF binaries, no __pycache__)");
@@ -112,4 +122,4 @@ for (const f of allFiles) {
   }
 }
 console.log("PASS: No __pycache__ or ELF binaries found anywhere in repository.");
-console.log("\n=== 9-BRANCH MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");
+console.log("\n=== 10-BRANCH MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");

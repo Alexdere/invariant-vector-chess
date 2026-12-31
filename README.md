@@ -13,7 +13,9 @@
 | Path | Git Ref | Tree Policy | Headline Verified Result |
 |---|---|---|---|
 | [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md) | `main` | Guide | Plain-English essay covering the whole paradigm with separate collapsible Math Boxes |
+| [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) | `main` | **Ledger** | 6 explicit regime stamps, anti-smuggling audit across `v0`→`v1`→`branches/01..10`, and Compression-Frontier Principle |
 | [`exploring_related_math/`](./exploring_related_math/README.md) | `branch/10-exploring-related-math` | Theory & Probes | 5 formal conjecture families, 3 pure-Python probes (`test_conjectures.py`), Tug-of-War $\infty$-Laplacian & open gaps |
+| [`exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md`](./exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md) | `branch/11-eidola-and-hidden-algebra` | **`[EXPLORATORY ALGEBRA]`** | `(6+2)²=36+24+4` zero-prior flux, `L_k=(k+3)·2^k` horizon wall, `Z[i]` rotation-scaling spirals & anti-smuggling filter |
 | [`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md) | `branch/10-exploring-related-math` | Theory & Audit | 5 minimal axioms, 6 new spaces, 8-paradigm matrix, 10-brick literature audit, 4-pillar emergence proof |
 | [`versions/v0_original_google_doc/`](./versions/v0_original_google_doc/README.md) | `v0.0-original-doc` | Archive | Verbatim Google Doc exports + [WHY_WE_CHANGED_IT.md](./versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md) (inverted loss, 5 LaTeX JS bugs, dead CPU weights) |
 | [`versions/v1_invariant_vector_core/`](./versions/v1_invariant_vector_core/README.md) | `v1.0-invariant-core` | CORE (1p) + AUX (2p) | 684p flat `g=0.825` → **`P<N<B<R<Q`**, `leak=0.2633`, `ρ=0.1627`, **`8,233 B`** `js13k` zip |
@@ -26,6 +28,7 @@
 | [`branches/07_viability_kernel_and_dream_forge/`](./branches/07_viability_kernel_and_dream_forge/README.md) | `branch/07-viability-dream-forge` | **CORE: Strict No-Tree** *(+AB aux)* | Exact `K+P`/`K+R` Aubin $C_\infty$ + **Dream Forge** (`-17.6%..-44.6%` fake ledges, `0.0%` `K+R` cliffs); honest `MicroAB` Elo anchor (`221` vs `489–798`) |
 | [`branches/08_downhill_water_wind_shear_control/`](./branches/08_downhill_water_wind_shear_control/README.md) | `branch/08-downhill-water-control` | **CORE: Strict No-Tree** *(+MPPI aux)* | **`downhill_water`** 500 Hz drone: **`62.5%` escaped (`70%` U-traps)** vs `34.5%` MPPI; STM32H743 `1/3` PASS (`344/660 µs`, `6.5/42 KB`) |
 | [`branches/09_go_topological_eye_immortality/`](./branches/09_go_topological_eye_immortality/README.md) | `branch/09-go-eye-immortality` | **CORE: Strict No-Tree** | 509p $7\times 7$ Go: **`leak=0.2183`** (on-disk Gen-49 JSON; `0.2426` Gen-59 README), monotonic **`2-eye < 1-eye < 0-eye`** Gen 10–80, **`200–0`** vs Gen-0 |
+| [`branches/10_eidola_bridge_and_bazaar_chips/`](./branches/10_eidola_bridge_and_bazaar_chips/README.md) | `branch/11-eidola-and-hidden-algebra` | **`[HOST / EIDOLA]`** + **`[CORE + MEMORY · 0-TREE]`** | `25/25` `CVE/1` exact, 2 Bazaar `.eidola-recipe.html` chips, `eidola-explain/1`, `/mcp` bridge, Hermione `0-Tree` introns (`18/18` near-neighbor vs `0/18` Zobrist; `18/18` honest phantom scars) |
 
 ---
 

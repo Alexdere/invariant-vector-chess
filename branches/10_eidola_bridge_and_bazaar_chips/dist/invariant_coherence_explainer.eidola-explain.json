@@ -1,0 +1,183 @@
+{
+  "@": "eidola-explain/1",
+  "id": "invariant-coherence-chess",
+  "title": "Bounded Invariant Coherence & Eidola's Eight Laws",
+  "glyph": "⬡",
+  "blurb": "Interactive bridge explainer mapping Eidola's Eight Laws to the 684p 0-Tree Invariant Vector Chess automaton, with live Leak-Horizon Pareto curve and (k+3)*2^k center-seam scaling.",
+  "instanceName": "Invariant Coherence Lab",
+  "notes": [
+    {
+      "x": 24,
+      "y": 16,
+      "w": 355,
+      "title": "① Regime Honesty",
+      "text": "[HOST / BRIDGE · EIDOLA INTEROP] wraps the [CORE · 0-TREE] 684p evaluator (0 lookahead plies). Hermione associative memory is tagged separately as [CORE + ASSOCIATIVE MEMORY · 0-TREE]."
+    },
+    {
+      "x": 400,
+      "y": 16,
+      "w": 365,
+      "title": "② Leak-Horizon Pareto & Center Seam",
+      "text": "Drag leak, horizon ticks K, and seam order k below: higher leak contracts residual rho = (1-leak)^K faster but attenuates distant ray evidence; (k+3)*2^k bounds center-seam coupling without exponential tree blowup."
+    }
+  ],
+  "boxes": [
+    {
+      "key": "leak",
+      "kind": "slider",
+      "label": "contraction leak",
+      "min": 0.08,
+      "max": 0.43,
+      "step": 0.01,
+      "value": 0.24,
+      "x": 24,
+      "y": 124,
+      "w": 225,
+      "h": 102
+    },
+    {
+      "key": "ticks",
+      "kind": "slider",
+      "label": "horizon ticks K",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "value": 6,
+      "x": 24,
+      "y": 240,
+      "w": 225,
+      "h": 102
+    },
+    {
+      "key": "centerK",
+      "kind": "slider",
+      "label": "center seam k",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "value": 2,
+      "x": 24,
+      "y": 356,
+      "w": 225,
+      "h": 102
+    },
+    {
+      "key": "laws",
+      "kind": "image",
+      "label": "Eight Laws <-> Invariant Coherence",
+      "width": 430,
+      "height": 238,
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 430 238\">\n  <rect width=\"430\" height=\"238\" rx=\"10\" fill=\"#181513\" stroke=\"#44403c\"/>\n  <text x=\"14\" y=\"22\" fill=\"#fbbf24\" font-family=\"monospace\" font-size=\"11.5\" font-weight=\"bold\">EIGHT LAWS &lt;-&gt; BOUNDED INVARIANT COHERENCE</text>\n  <text x=\"14\" y=\"37\" fill=\"#a8a29e\" font-family=\"monospace\" font-size=\"9\">[HOST / BRIDGE · EIDOLA INTEROP]  |  [CORE · 0-TREE]</text>\n  <line x1=\"14\" y1=\"45\" x2=\"416\" y2=\"45\" stroke=\"#44403c\"/>\n  <text x=\"14\" y=\"64\" fill=\"#6ee7b7\" font-family=\"monospace\" font-size=\"9.5\">1 Boundary   &lt;-&gt; Local cell ports (Moore + ray stencil only)</text>\n  <text x=\"14\" y=\"84\" fill=\"#6ee7b7\" font-family=\"monospace\" font-size=\"9.5\">2 Closure    &lt;-&gt; 64-square board lattice as 1 pure unit/1</text>\n  <text x=\"14\" y=\"104\" fill=\"#93c5fd\" font-family=\"monospace\" font-size=\"9.5\">3 Identity   &lt;-&gt; CVE/1 SHA-256 == Quotient orbit token</text>\n  <text x=\"14\" y=\"124\" fill=\"#93c5fd\" font-family=\"monospace\" font-size=\"9.5\">4 Authority  &lt;-&gt; 0 powers (pure js/sandbox-1, zero tree/IO)</text>\n  <text x=\"14\" y=\"144\" fill=\"#fbbf24\" font-family=\"monospace\" font-size=\"9.5\">5 Novelty    &lt;-&gt; External FEN + tick K drive every value</text>\n  <text x=\"14\" y=\"164\" fill=\"#fbbf24\" font-family=\"monospace\" font-size=\"9.5\">6 Demand     &lt;-&gt; Bounded horizon K relaxes live candidates</text>\n  <text x=\"14\" y=\"184\" fill=\"#f9a8d4\" font-family=\"monospace\" font-size=\"9.5\">7 Frame      &lt;-&gt; Z2 canonical white-to-move orientation</text>\n  <text x=\"14\" y=\"204\" fill=\"#f9a8d4\" font-family=\"monospace\" font-size=\"9.5\">8 Gauge      &lt;-&gt; Display SVG / UI never alters trauma / rho</text>\n  <text x=\"14\" y=\"225\" fill=\"#78716c\" font-family=\"monospace\" font-size=\"8.5\">Honesty rule: Hermione Clerk/Cortex is [CORE + ASSOCIATIVE MEMORY]</text>\n</svg>",
+      "x": 272,
+      "y": 300,
+      "w": 295,
+      "h": 175
+    },
+    {
+      "key": "solver",
+      "kind": "pure",
+      "label": "pareto & seam solver",
+      "ins": [
+        [
+          "leak",
+          "num"
+        ],
+        [
+          "ticks",
+          "num"
+        ],
+        [
+          "centerK",
+          "num"
+        ]
+      ],
+      "outs": [
+        [
+          "scene",
+          "map"
+        ],
+        [
+          "rho",
+          "num"
+        ],
+        [
+          "settlePct",
+          "num"
+        ],
+        [
+          "seamStates",
+          "num"
+        ]
+      ],
+      "src": "return (i) => {\n  const leak = Math.max(0.08, Math.min(0.45, Number(i && i.leak !== undefined ? i.leak : 0.24)));\n  const ticks = Math.max(1, Math.min(12, Math.round(Number(i && i.ticks !== undefined ? i.ticks : 6))));\n  const k = Math.max(1, Math.min(4, Math.round(Number(i && i.centerK !== undefined ? i.centerK : 2))));\n  const W = 450, H = 265;\n  const gx = 42, gy = 48, gw = 215, gh = 148;\n  const items = [\n    { k: \"text\", x: 16, y: 20, text: \"[HOST / BRIDGE] Leak-Horizon Pareto & (k+3)*2^k Center Seam\", fill: \"#fbbf24\", size: 11 },\n    { k: \"text\", x: 16, y: 34, text: \"leak=\" + leak.toFixed(2) + \" · K=\" + ticks + \" · seam k=\" + k + \" -> \" + ((k + 3) * (1 << k)) + \" states\", fill: \"#a8a29e\", size: 9.8 },\n    // Pareto plot axes\n    { k: \"rect\", x: gx, y: gy, w: gw, h: gh, fill: \"#1d1917\", stroke: \"#44403c\", sw: 1 },\n    { k: \"text\", x: gx, y: gy - 6, text: \"Contraction rho(K) = (1 - leak)^K\", fill: \"#d6d3d1\", size: 9.5 },\n    { k: \"text\", x: gx + 68, y: gy + gh + 16, text: \"Horizon ticks (K)\", fill: \"#a8a29e\", size: 9 },\n  ];\n  // Grid lines & ticks\n  for (let g = 1; g <= 3; g++) {\n    const yy = +(gy + (g / 4) * gh).toFixed(1);\n    items.push({ k: \"line\", x1: gx, y1: yy, x2: gx + gw, y2: yy, stroke: \"#2b2522\", sw: 0.8 });\n    items.push({ k: \"text\", x: 14, y: yy + 3, text: (1 - g * 0.25).toFixed(2), fill: \"#78716c\", size: 8.5 });\n  }\n  const pts = [];\n  const paretoPts = [];\n  for (let t = 1; t <= 12; t++) {\n    const rho = Math.pow(1 - leak, t);\n    const px = +(gx + ((t - 1) / 11) * gw).toFixed(1);\n    const py = +(gy + (1 - rho) * gh).toFixed(1);\n    pts.push([px, py]);\n    // Effective signal retention vs contractive damping\n    const eff = 1 - Math.exp(-t * leak * 1.45);\n    const py2 = +(gy + (1 - eff) * gh).toFixed(1);\n    paretoPts.push([px, py2]);\n    if (t === ticks) {\n      items.push({ k: \"line\", x1: px, y1: gy, x2: px, y2: gy + gh, stroke: \"rgba(251,191,36,0.45)\", sw: 1.2 });\n      items.push({ k: \"circle\", cx: px, cy: py, r: 4.5, fill: \"#fbbf24\", stroke: \"#171412\", sw: 1 });\n      items.push({ k: \"circle\", cx: px, cy: py2, r: 4, fill: \"#34d399\", stroke: \"#171412\", sw: 1 });\n    }\n  }\n  items.push({ k: \"path\", d: pts.map((p, idx) => (idx ? \"L\" : \"M\") + p[0] + \" \" + p[1]).join(\" \"), stroke: \"#fbbf24\", sw: 2.2, fill: \"none\" });\n  items.push({ k: \"path\", d: paretoPts.map((p, idx) => (idx ? \"L\" : \"M\") + p[0] + \" \" + p[1]).join(\" \"), stroke: \"#34d399\", sw: 1.8, fill: \"none\" });\n\n  // Center-seam (k+3)*2^k bar panel\n  const bx = 278, by = 48, bw = 156;\n  items.push({ k: \"text\", x: bx, y: by - 6, text: \"Seam Growth (k+3)*2^k\", fill: \"#d6d3d1\", size: 9.5 });\n  const maxVal = (4 + 3) * (1 << 4);\n  for (let kk = 1; kk <= 4; kk++) {\n    const val = (kk + 3) * (1 << kk);\n    const yy = by + (kk - 1) * 32 + 6;\n    const wBar = Math.max(8, Math.round((val / maxVal) * (bw - 46)));\n    const active = kk === k;\n    items.push({ k: \"text\", x: bx, y: yy + 13, text: \"k=\" + kk, fill: active ? \"#fbbf24\" : \"#a8a29e\", size: 9.5 });\n    items.push({ k: \"rect\", x: bx + 26, y: yy, w: wBar, h: 18, rx: 3, fill: active ? \"#fbbf24\" : \"#44403c\", stroke: active ? \"#fef3c7\" : \"none\", sw: 1 });\n    items.push({ k: \"text\", x: bx + 31 + wBar, y: yy + 13, text: String(val), fill: active ? \"#fef3c7\" : \"#a8a29e\", size: 9.5 });\n  }\n  const rhoK = +Math.pow(1 - leak, ticks).toFixed(4);\n  const seamStates = (k + 3) * (1 << k);\n  const reach = +(1 - Math.exp(-ticks * leak * 1.45)).toFixed(4);\n  items.push({ k: \"rect\", x: 16, y: 224, w: 418, h: 28, rx: 5, fill: \"#231f1d\", stroke: \"#44403c\", sw: 0.8 });\n  items.push({ k: \"text\", x: 26, y: 242, text: \"rho(\" + ticks + \")=\" + rhoK.toFixed(4) + \"  |  settle=\" + (reach * 100).toFixed(1) + \"%  |  center-seam=\" + seamStates + \"  |  0-Tree\", fill: \"#6ee7b7\", size: 10 });\n  return {\n    rho: rhoK,\n    settlePct: +(reach * 100).toFixed(1),\n    seamStates,\n    scene: { \"@\": \"scene/1\", w: W, h: H, bg: \"#171412\", items }\n  };\n};",
+      "x": 272,
+      "y": 124,
+      "w": 240,
+      "h": 162
+    },
+    {
+      "key": "view",
+      "kind": "pure",
+      "label": "pareto & seam chart (scene/1)",
+      "ins": [
+        [
+          "s",
+          "map"
+        ]
+      ],
+      "outs": [
+        [
+          "out",
+          "map"
+        ]
+      ],
+      "src": "return (i) => (i.s ? { out: i.s } : {})",
+      "x": 536,
+      "y": 124,
+      "w": 468,
+      "h": 300
+    }
+  ],
+  "wires": [
+    [
+      [
+        "leak",
+        "out"
+      ],
+      [
+        "solver",
+        "leak"
+      ]
+    ],
+    [
+      [
+        "ticks",
+        "out"
+      ],
+      [
+        "solver",
+        "ticks"
+      ]
+    ],
+    [
+      [
+        "centerK",
+        "out"
+      ],
+      [
+        "solver",
+        "centerK"
+      ]
+    ],
+    [
+      [
+        "solver",
+        "scene"
+      ],
+      [
+        "view",
+        "s"
+      ]
+    ]
+  ]
+}

@@ -1,6 +1,6 @@
-# Full Repository Provenance & Lineage (`v0` → `v1` → `branches/01..09`)
+# Full Repository Provenance & Lineage (`v0` → `v1` → `branches/01..10`)
 
-> **Core Focus:** **Strict No-Tree Models (`0-Search / Pure Field Flow`)**. Auxiliary multi-ply, selective hybrid, alpha-beta, and rollout yardsticks are preserved strictly outside the core focus and explicitly labeled in every README, table, and UI.
+> **Core Focus:** **Strict No-Tree Models (`0-Search / Pure Field Flow`)**. Auxiliary multi-ply, selective hybrid, alpha-beta, and rollout yardsticks are preserved strictly outside the core focus and explicitly labeled in every README, table, and UI. See [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) for the 6 explicit regime stamps and anti-smuggling audit.
 
 ```text
 Google Doc: "Chess Hobby Projects" (read-only export)
@@ -15,19 +15,22 @@ versions/v1_invariant_vector_core/          [tag: v1.0-invariant-core]
    ├── branches/01_precedent_and_novelty_explorer/          [branch/01-precedent-explorer]
    ├── branches/02_uci_and_lichess_bot_bridge/              [branch/02-uci-lichess-bot]
    ├── branches/03_quotient_url_and_living_audio_lab/       [branch/03-quotient-url-audio]
-   ├── branches/04_hodge_laplacian_and_pn_hybrid_lab/       [branch/04-hodge-tactical-hybrid]  (AUX: 2->4 hybrid)
+   ├── branches/04_hodge_laplacian_and_pn_hybrid_lab/       [branch/04-hodge-tactical-hybrid]  (HYBRID: 2->4)
    ├── branches/05_cross_topology_hex_invariant_lab/        [branch/05-cross-topology-hex]
    ├── branches/06_temporal_continuity_and_wall_backpressure/ [branch/06-temporal-wall-backpressure] (CORE: 0-Tree v2)
    ├── branches/07_viability_kernel_and_dream_forge/        [branch/07-viability-dream-forge]   (CORE: C_inf + AUX: AB)
    ├── branches/08_downhill_water_wind_shear_control/       [branch/08-downhill-water-control] (CORE: 0-Tree drone)
-   └── branches/09_go_topological_eye_immortality/          [branch/09-go-eye-immortality]      (CORE: 0-Tree 7x7 Go)
+   ├── branches/09_go_topological_eye_immortality/          [branch/09-go-eye-immortality]      (CORE: 0-Tree 7x7 Go)
+   └── branches/10_eidola_bridge_and_bazaar_chips/          [branch/11-eidola-and-hidden-algebra] (HOST: Eidola + CORE+MEM: 0-Tree)
 ```
 
 Human-readable overview (zero math required, optional collapsible math boxes): **[`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md)**.
-Formal conjectures, current math, open gaps, literature attribution, and emergence analysis: **[`exploring_related_math/`](./exploring_related_math/README.md)** · **[`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md)**.
+Repo-wide regime stamps & anti-smuggling audit: **[`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md)**.
+Formal conjectures, current math, open gaps, literature attribution, emergence analysis, and hidden-algebra lattice/rotation probes: **[`exploring_related_math/`](./exploring_related_math/README.md)** · **[`exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md`](./exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md)** · **[`exploring_related_math/generalizations/`](./exploring_related_math/generalizations/README.md)**.
 
 ## Milestone Tags
 - `v0.0-original-doc` — Verbatim baseline & defect audit.
 - `v1.0-invariant-core` — Repaired 684p zero-assumption Invariant Vector Automaton.
 - `v2.0-notree-frontiers` — Branches `06–09` (`NoTree-v2`, exact Aubin $C_\infty$ & Dream Forge, STM32H743 `downhill_water` drone, $7\times 7$ Go eye-immortality) + `GUIDE_FOR_HUMANS.md`.
 - `v2.1-math-and-generalizations` — `exploring_related_math/` (5 formal conjecture families, 3 pure-Python probes, Tug-of-War $\infty$-Laplacian & open gaps, 6 new spaces, 8-paradigm matrix, 10-brick literature audit, and 4-pillar emergence analysis).
+- `v2.2-eidola-and-hidden-algebra` — `REGIME_AND_PROVENANCE_LEDGER.md`, `branches/10_eidola_bridge_and_bazaar_chips/` (`25/25` `CVE/1` exact, Bazaar `.eidola-recipe.html` chips, `eidola-explain/1`, `/mcp` bridge, Hermione `0-Tree` structural introns), and `exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md` (`H1–H3` probes).

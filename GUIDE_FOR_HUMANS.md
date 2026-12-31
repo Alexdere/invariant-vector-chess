@@ -241,3 +241,6 @@ Every lab below is a single self-contained HTML file — zero install, zero buil
 - **Inspect the `[Out-of-Core]` Hodge-Curl `2→4` ply microscope:** [`branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html`](./branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html)
 - **Read the original unaltered starting doc & why we changed it:** [`versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md`](./versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md)
 - **Dig into the formal math, open gaps & emergence debate:** [`exploring_related_math/README.md`](./exploring_related_math/README.md) · [`exploring_related_math/generalizations/README.md`](./exploring_related_math/generalizations/README.md)
+- **Check the regime stamps & anti-smuggling ledger:** [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md)
+- **Drop live `0-Tree` chess & quotient codec chips into Eidola (plus Hermione `0-Tree` memory):** [`branches/10_eidola_bridge_and_bazaar_chips/README.md`](./branches/10_eidola_bridge_and_bazaar_chips/README.md)
+- **Explore `3×3 → 8×8 → 20×20`, castling sanctuaries & `Z[i]` spiral lattices:** [`exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md`](./exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md)
