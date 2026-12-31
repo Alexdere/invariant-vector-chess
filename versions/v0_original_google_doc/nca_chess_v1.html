@@ -1,0 +1,667 @@
+  canvas { border: 1px solid #2a303c; border-radius: 6px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .panel { width: 340px; background: #131722; border: 1px solid #242b3d; border-radius: 6px; padding: 14px; font-size: 12.5px; line-height: 1.45; }
+  h2 { margin: 0 0 8px; font-size: 15px; color: #88c0d0; letter-spacing: 0.4px; }
+  select, button, input { width: 100%; box-sizing: border-box; background: #1c2233; color: #eceff4; border: 1px solid #333e58; border-radius: 4px; padding: 7px 9px; font: inherit; margin-bottom: 8px; }
+  button:hover { background: #273048; cursor: pointer; }
+  .stat { display: flex; justify-content: space-between; border-bottom: 1px dashed #232a3b; padding: 4px 0; }
+  .legend { display: flex; gap: 8px; margin-top: 8px; font-size: 11px; color: #9aa5b8; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+  #log { margin-top: 8px; color: #a3be8c; min-height: 34px; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="cv" width="512" height="512"></canvas>
+  <div class="panel">
+    <h2>MORPHOGENETIC NCA CHESS</h2>
+    <label>Active Architecture Setup:</label>
+    <select id="setupSel">
+      <option value="1">Setup 1: Bipolar Soma & Sink (3x3 Field)</option>
+      <option value="2">Setup 2: Chess-Metric Ray/Knight Stencil</option>
+      <option value="3">Setup 3: Int8 Neural Genome (1-Ply Heal)</option>
+      <option value="4" selected>Setup 4: 2-Ply Spinal Reflex (WebGPU Batch)</option>
+    </select>
+    <button id="resetBtn">New Game (Play as White)</button>
+    <input id="genomeIn" placeholder="Paste trained GENOME_B64 here (optional)" />
+    <div class="stat"><span>Compute Backend</span><strong id="bk">Checking...</strong></div>
+    <div class="stat"><span>Workgroups Dispatched</span><strong id="wg">0</strong></div>
+    <div class="stat"><span>Regeneration Time</span><strong id="ms">0.0 ms</strong></div>
+    <div class="stat"><span>System Trauma (Energy)</span><strong id="tr">0.000</strong></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#e04055"></i>Lesion / Threat</span>
+      <span><i class="dot" style="background:#2ea87e"></i>Membrane Seal</span>
+      <span><i class="dot" style="background:#4678e8"></i>Ray Flux</span>
+    </div>
+    <div id="log">Click a White piece to perturb Black's organism.</div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. HEADLESS LEGAL CHESS CORE ("GAUGE") - Compact Mailbox + Full Legal Filter
+// Piece codes: +1..+6 = White P,N,B,R,Q,K | -1..-6 = Black p,n,b,r,q,k
+// ============================================================================
+const GLYPHS = { 1:"♙",2:"♘",3:"♗",4:"♖",5:"♕",6:"♔", "-1":"♟","-2":"♞","-3":"♝","-4":"♜","-5":"♛","-6":"♚" };
+const VALS   = [0, 1.0, 3.1, 3.25, 5.0, 9.2, 0.0];
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_D   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const ROOK_D   = [[-1,0],[1,0],[0,-1],[0,1]];
+const BISH_D   = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+function initState() {
+  const back = [4,2,3,5,6,3,2,4];
+  const b = new Int8Array(64);
+  for (let x = 0; x < 8; x++) {
+    b[x]      = -back[x]; b[8 + x]  = -1;
+    b[48 + x] = 1;        b[56 + x] = back[x];
+  }
+  return { b, turn: 1, castle: 15, ep: -1 }; // castle bits: 1=WK, 2=WQ, 4=BK, 8=BQ
+}
+
+const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+function isSquareAttacked(b, sq, bySide) {
+  const r = sq >> 3, c = sq & 7;
+  // Pawns
+  const pr = r + bySide; // if bySide==1 (White), white pawns sit at r+1 attacking r
+  if (inB(pr, c - 1) && b[pr * 8 + c - 1] === bySide) return true;
+  if (inB(pr, c + 1) && b[pr * 8 + c + 1] === bySide) return true;
+  // Knights
+  for (const [dr, dc] of KNIGHT_D)
+    if (inB(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === 2 * bySide) return true;
+  // Kings
+  for (const [dr, dc] of KING_D)
+    if (inB(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === 6 * bySide) return true;
+  // Orthogonal Rays
+  for (const [dr, dc] of ROOK_D) {
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k;
+      if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc];
+      if (p !== 0) { if (p === 4 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  // Diagonal Rays
+  for (const [dr, dc] of BISH_D) {
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k;
+      if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc];
+      if (p !== 0) { if (p === 3 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  return false;
+}
+
+function applyMove(st, m) {
+  const b = new Int8Array(st.b);
+  const p = b[m.f], ap = Math.abs(p), s = st.turn;
+  let castle = st.castle, ep = -1;
+  b[m.t] = m.promo ? m.promo * s : p;
+  b[m.f] = 0;
+  if (m.epCap) b[m.t + s * 8] = 0;
+  if (ap === 1 && Math.abs(m.t - m.f) === 16) ep = (m.f + m.t) >> 1;
+  if (m.castle === 1) { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if (m.castle === 2) { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = 0; }
+  if (m.f === 60 || m.t === 60) castle &= ~3;
+  if (m.f === 63 || m.t === 63) castle &= ~1;
+  if (m.f === 56 || m.t === 56) castle &= ~2;
+  if (m.f === 4  || m.t === 4)  castle &= ~12;
+  if (m.f === 7  || m.t === 7)  castle &= ~4;
+  if (m.f === 0  || m.t === 0)  castle &= ~8;
+  return { b, turn: -s, castle, ep };
+}
+
+function legalMoves(st) {
+  const pseudo = [], b = st.b, s = st.turn;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq];
+    if (p * s <= 0) continue;
+    const ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      const dir = -s, nr = r + dir, promoRank = (s === 1 ? 0 : 7), startRank = (s === 1 ? 6 : 1);
+      if (inB(nr, c) && b[nr * 8 + c] === 0) {
+        if (nr === promoRank) [5,4,3,2].forEach(pr => pseudo.push({ f: sq, t: nr * 8 + c, promo: pr }));
+        else {
+          pseudo.push({ f: sq, t: nr * 8 + c });
+          if (r === startRank && b[(r + 2 * dir) * 8 + c] === 0) pseudo.push({ f: sq, t: (r + 2 * dir) * 8 + c });
+        }
+      }
+      for (const dc of [-1, 1]) {
+        if (!inB(nr, c + dc)) continue;
+        const tsq = nr * 8 + c + dc;
+        if (b[tsq] * s < 0) {
+          if (nr === promoRank) [5,4,3,2].forEach(pr => pseudo.push({ f: sq, t: tsq, promo: pr }));
+          else pseudo.push({ f: sq, t: tsq });
+        } else if (tsq === st.ep) pseudo.push({ f: sq, t: tsq, epCap: true });
+      }
+    } else if (ap === 2 || ap === 6) {
+      const dirs = ap === 2 ? KNIGHT_D : KING_D;
+      for (const [dr, dc] of dirs) {
+        if (!inB(r + dr, c + dc)) continue;
+        const tsq = (r + dr) * 8 + c + dc;
+        if (b[tsq] * s <= 0) pseudo.push({ f: sq, t: tsq });
+      }
+      if (ap === 6) {
+        if (s === 1 && sq === 60 && !isSquareAttacked(b, 60, -1)) {
+          if ((st.castle & 1) && !b[61] && !b[62] && !isSquareAttacked(b, 61, -1)) pseudo.push({ f: 60, t: 62, castle: 1 });
+          if ((st.castle & 2) && !b[59] && !b[58] && !b[57] && !isSquareAttacked(b, 59, -1)) pseudo.push({ f: 60, t: 58, castle: 2 });
+        }
+        if (s === -1 && sq === 4 && !isSquareAttacked(b, 4, 1)) {
+          if ((st.castle & 4) && !b[5] && !b[6] && !isSquareAttacked(b, 5, 1)) pseudo.push({ f: 4, t: 6, castle: 1 });
+          if ((st.castle & 8) && !b[3] && !b[2] && !b[1] && !isSquareAttacked(b, 3, 1)) pseudo.push({ f: 4, t: 2, castle: 2 });
+        }
+      }
+    } else {
+      const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : [...ROOK_D, ...BISH_D]);
+      for (const [dr, dc] of dirs) {
+        for (let k = 1; k < 8; k++) {
+          const nr = r + dr * k, nc = c + dc * k;
+          if (!inB(nr, nc)) break;
+          const tsq = nr * 8 + nc, tp = b[tsq];
+          if (tp === 0) pseudo.push({ f: sq, t: tsq });
+          else { if (tp * s < 0) pseudo.push({ f: sq, t: tsq }); break; }
+        }
+      }
+    }
+  }
+  const leg = [];
+  for (const m of pseudo) {
+    const nxt = applyMove(st, m);
+    let ksq = -1;
+    for (let i = 0; i < 64; i++) if (nxt.b[i] === 6 * s) { ksq = i; break; }
+    if (ksq !== -1 && !isSquareAttacked(nxt.b, ksq, -s)) leg.push({ ...m, nxt });
+  }
+  return leg;
+}
+
+// ============================================================================
+// 2. PROCEDURAL + INT8 GENOME WEIGHTS (32 -> 16 -> 8 MLP = 664 params)
+// Channels (8): 0=Material/Polarity, 1=Soma/Sink Potential, 2=Membrane Integrity,
+//               3=Threat/Shear Flux, 4..7=Hidden Morphogenetic Signaling
+// Stencils (4x8 = 32): [Self(8), Moore3x3(8), BlockerRays(8), KnightPawn(8)]
+// ============================================================================
+const W_COUNT = 32 * 16 + 16 + 16 * 8 + 8; // 664 float weights
+let genome = new Float32Array(W_COUNT);
+
+function buildProceduralPrior() {
+  genome.fill(0);
+  const w1 = (i, h, v) => { genome[i * 16 + h] = v; };
+  const w2 = (h, o, v) => { genome[512 + 16 + h * 8 + o] = v; };
+  // H0..H3: Propagate friendly membrane seal & support along rays + knights + Moore
+  w1(0, 0, 0.8); w1(8, 0, 0.45); w1(16, 0, 0.65); w1(24, 0, 0.70); w2(0, 2, 0.42);
+  // H4..H7: Propagate enemy lesion / shear stress (-polarity) along rays & jumps
+  w1(0, 1, -0.8); w1(8, 1, -0.45); w1(16, 1, -0.75); w1(24, 1, -0.80); w2(1, 3, 0.48);
+  // H2: Bipolar Soma(-1) to Sink(+1) vascular gradient smoothing
+  w1(1, 2, -0.5); w1(9, 2, 0.55); w1(17, 2, 0.35); w2(2, 1, 0.35);
+  // H3: Self-damping homeostasis so channels settle to fixed-point attractor
+  for (let c = 0; c < 4; c++) { w1(c, 4 + c, 1.0); w2(4 + c, c, -0.28); }
+  // Hidden signaling channels (4..7) encode cross-talk between king tension & ray control
+  w1(19, 8, 0.6); w1(27, 8, 0.6); w1(1, 8, -0.7); w2(8, 4, 0.45); w2(8, 3, 0.30);
+  w1(18, 9, 0.6); w1(26, 9, 0.6); w1(1, 9, 0.7);  w2(9, 5, 0.45); w2(9, 2, 0.25);
+}
+buildProceduralPrior();
+
+document.getElementById("genomeIn").addEventListener("change", (e) => {
+  const b64 = e.target.value.trim();
+  if (!b64) { buildProceduralPrior(); uploadGenome(); return; }
+  try {
+    const raw = atob(b64);
+    const scale = 1.5 / 127.0;
+    for (let i = 0; i < Math.min(raw.length, W_COUNT); i++) {
+      let v = raw.charCodeAt(i);
+      if (v > 127) v -= 256;
+      genome[i] = v * scale;
+    }
+    uploadGenome();
+    log("Loaded custom quantized int8 genome (" + raw.length + " bytes).");
+  } catch (err) { log("Invalid Base64 genome string."); }
+});
+
+// ============================================================================
+// 3. WEBGPU SHARED-MEMORY COMPUTE SHADER (1 Board = 1 Workgroup = 64 Threads)
+// ============================================================================
+ const WGSL_CODE = ` 
+struct Params { mode: u32, ticks: u32, perspective: f32, count: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> boards: array<i32>;       // 64 ints per candidate board
+@group(0) @binding(2) var<storage, read> weights: array<f32>;      // 664 MLP weights
+@group(0) @binding(3) var<storage, read_write> trauma: array<f32>; // 1 trauma score per board
+@group(0) @binding(4) var<storage, read_write> vizOut: array<f32>; // 64*4 channels of board 0 for UI
+
+var<workgroup> cellA: array<vec4<f32>, 64>; // Channels 0..3
+var<workgroup> cellB: array<vec4<f32>, 64>; // Channels 4..7
+var<workgroup> occ:   array<i32, 64>;       // Discrete occupancy for blocker-attenuated rays
+var<workgroup> sqErr: array<f32, 64>;       // Per-square trauma for parallel reduction
+
+fn pieceVal(ap: i32) -> f32 {
+  if (ap == 1) { return 1.0; } if (ap == 2) { return 3.1; } if (ap == 3) { return 3.25; }
+  if (ap == 4) { return 5.0; } if (ap == 5) { return 9.2; } if (ap == 6) { return 4.0; }
+  return 0.0;
+}
+
+fn inBounds(r: i32, c: i32) -> bool { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) sq: u32) {
+  let bIdx = wid.x;
+  if (bIdx >= params.count) { return; }
+  let p = boards[bIdx * 64u + sq];
+  occ[sq] = p;
+
+  let persp = params.perspective; // -1.0 when Black is engine healing its organism
+  let relSide = f32(sign(p)) * persp; // +1 = engine piece, -1 = enemy piece
+  let ap = abs(p);
+  let r = i32(sq >> 3u);
+  let c = i32(sq & 7u);
+
+  // Seed initial continuous tissue state from discrete board
+  var pole = 0.0;
+  if (ap == 6) { pole = select(1.0, -1.0, relSide > 0.0); } // Soma = -1, Enemy Sink = +1
+  let centerBias = 1.0 - (abs(f32(r) - 3.5) + abs(f32(c) - 3.5)) * 0.12;
+  cellA[sq] = vec4<f32>(relSide * pieceVal(ap) * 0.25, pole, max(relSide, 0.0) * 0.3 * centerBias, max(-relSide, 0.0) * 0.3);
+  cellB[sq] = vec4<f32>(0.0);
+  workgroupBarrier();
+
+  for (var t = 0u; t < params.ticks; t = t + 1u) {
+    // 1. Moore 3x3 Stencil
+    var mA = vec4<f32>(0.0); var mB = vec4<f32>(0.0);
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        if (dr == 0 && dc == 0) { continue; }
+        if (inBounds(r + dr, c + dc)) {
+          let nsq = u32((r + dr) * 8 + (c + dc));
+          mA += cellA[nsq]; mB += cellB[nsq];
+        }
+      }
+    }
+    mA *= 0.125; mB *= 0.125;
+
+    // 2. Chess-Metric Ray + Knight/Pawn Stencils (with 0.25 X-ray bleed through first blocker)
+    var rA = vec4<f32>(0.0); var rB = vec4<f32>(0.0);
+    var jA = vec4<f32>(0.0); var jB = vec4<f32>(0.0);
+
+    if (params.mode >= 2u) {
+      let drs = array<i32, 8>(-1, 1, 0, 0, -1, -1, 1, 1);
+      let dcs = array<i32, 8>(0, 0, -1, 1, -1, 1, -1, 1);
+      for (var d = 0u; d < 8u; d++) {
+        var atten = 1.0;
+        for (var k = 1; k < 8; k++) {
+          let nr = r + drs[d] * k; let nc = c + dcs[d] * k;
+          if (!inBounds(nr, nc)) { break; }
+          let nsq = u32(nr * 8 + nc);
+          let np = abs(occ[nsq]);
+          // Weight ray contribution higher if source square actually holds a matching slider
+          let isOrtho = d < 4u;
+          let sliderBoost = select(0.35, 1.0, (isOrtho && (np == 4 || np == 5)) || (!isOrtho && (np == 3 || np == 5)));
+          rA += cellA[nsq] * atten * sliderBoost;
+          rB += cellB[nsq] * atten * sliderBoost;
+          if (np != 0) {
+            atten *= 0.25; // X-ray / pin bleed through first blocker
+            if (atten < 0.1) { break; }
+          }
+        }
+      }
+      rA *= 0.18; rB *= 0.18;
+
+      let kdr = array<i32, 8>(-2,-2,-1,-1, 1, 1, 2, 2);
+      let kdc = array<i32, 8>(-1, 1,-2, 2,-2, 2,-1, 1);
+      for (var k = 0u; k < 8u; k++) {
+        let nr = r + kdr[k]; let nc = c + kdc[k];
+        if (inBounds(nr, nc)) {
+          let nsq = u32(nr * 8 + nc);
+          let kBoost = select(0.2, 1.15, abs(occ[nsq]) == 2);
+          jA += cellA[nsq] * kBoost; jB += cellB[nsq] * kBoost;
+        }
+      }
+      jA *= 0.25; jB *= 0.25;
+    }
+
+    var dA = vec4<f32>(0.0); var dB = vec4<f32>(0.0);
+    let sA = cellA[sq]; let sB = cellB[sq];
+
+    if (params.mode == 1u) {
+      // Pure Setup 1: Bipolar Soma/Sink Physics Diffusion
+      dA = vec4<f32>(
+        (mA.x - sA.x) * 0.35,
+        (mA.y - sA.y) * 0.55,
+        clamp(mA.z + max(sA.x, 0.0) * 0.4 - sA.w * 0.3, -1.0, 1.0) - sA.z,
+        clamp(mA.w + max(-sA.x, 0.0) * 0.4 - sA.z * 0.25, -1.0, 1.0) - sA.w
+      ) * 0.5;
+    } else if (params.mode == 2u) {
+      // Pure Setup 2: Non-Euclidean Ray + Knight Topological Relaxation
+      let topA = mA * 0.3 + rA * 0.45 + jA * 0.25;
+      dA = vec4<f32>(
+        (topA.x - sA.x) * 0.3,
+        (topA.y - sA.y) * 0.5,
+        clamp(topA.z + max(sA.x, 0.0) * 0.45 - topA.w * 0.35, -1.0, 1.5) - sA.z,
+        clamp(topA.w + max(-sA.x, 0.0) * 0.45 - topA.z * 0.25, -1.0, 1.5) - sA.w
+      ) * 0.55;
+    } else {
+      // Setup 3 & 4: Shared Int8/Float MLP Genome (32 -> 16 -> 8)
+      var inVec: array<f32, 32>;
+      for (var cIdx = 0u; cIdx < 4u; cIdx++) {
+        inVec[cIdx]      = sA[cIdx]; inVec[4u + cIdx]  = sB[cIdx];
+        inVec[8u + cIdx] = mA[cIdx]; inVec[12u + cIdx] = mB[cIdx];
+        inVec[16u + cIdx]= rA[cIdx]; inVec[20u + cIdx] = rB[cIdx];
+        inVec[24u + cIdx]= jA[cIdx]; inVec[28u + cIdx] = jB[cIdx];
+      }
+      var hid: array<f32, 16>;
+      for (var h = 0u; h < 16u; h++) {
+        var acc = weights[512u + h];
+        for (var i = 0u; i < 32u; i++) { acc += inVec[i] * weights[i * 16u + h]; }
+        hid[h] = max(acc, 0.0);
+      }
+      var outVec: array<f32, 8>;
+      for (var o = 0u; o < 8u; o++) {
+        var acc = weights[528u + 128u + o];
+        for (var h = 0u; h < 16u; h++) { acc += hid[h] * weights[528u + h * 8u + o]; }
+        outVec[o] = tanh(acc) * 0.35;
+      }
+      dA = vec4<f32>(outVec[0], outVec[1], outVec[2], outVec[3]);
+      dB = vec4<f32>(outVec[4], outVec[5], outVec[6], outVec[7]);
+    }
+
+    workgroupBarrier();
+    var nA = clamp(sA + dA, vec4<f32>(-2.5), vec4<f32>(2.5));
+    // Re-clamp discrete King poles + piece sources as boundary conditions
+    if (ap == 6) { nA.y = pole; }
+    if (ap != 0) { nA.x = mix(nA.x, relSide * pieceVal(ap) * 0.32, 0.6); }
+    cellA[sq] = nA;
+    cellB[sq] = clamp(sB + dB, vec4<f32>(-2.0), vec4<f32>(2.0));
+    workgroupBarrier();
+  }
+
+  // Compute Free Energy / Structural Trauma at square sq
+  let fA = cellA[sq];
+  // 1) Material survival & structural tension (-relSide * val hurts, friendly control heals)
+  var err = -relSide * pieceVal(ap) * 1.15 + (fA.w - fA.z) * (0.42 + centerBias * 0.25);
+  // 2) Soma trauma: exponential penalty if enemy shear flux (fA.w) pierces own King neighborhood
+  if (fA.y < -0.25) { err += max(0.0, fA.w * 2.6 - fA.z * 0.8) * abs(fA.y) * 2.4; }
+  // 3) Sink objective: reward compressive friendly flux (fA.z) constricting enemy King pole
+  if (fA.y > 0.25)  { err -= fA.z * fA.y * 1.35; }
+  // 4) Hanging / lesion shock: own high-value piece sitting inside unshielded enemy shear flux
+  if (relSide > 0.0 && ap != 6) {
+    err += max(0.0, fA.w - fA.z * 0.85) * pieceVal(ap) * 0.48;
+  }
+  sqErr[sq] = err;
+
+  if (bIdx == 0u) {
+    vizOut[sq * 4u + 0u] = fA.x;
+    vizOut[sq * 4u + 1u] = fA.y;
+    vizOut[sq * 4u + 2u] = fA.z;
+    vizOut[sq * 4u + 3u] = fA.w;
+  }
+  workgroupBarrier();
+
+  // Thread 0 reduces 64-square organism trauma
+  if (sq == 0u) {
+    var total = 0.0;
+    for (var i = 0u; i < 64u; i++) { total += sqErr[i]; }
+    trauma[bIdx] = total;
+  }
+}
+ `; 
+
+// ============================================================================
+// 4. WEBGPU PIPELINE + CPU FALLBACK EVALUATOR
+// ============================================================================
+let gpu = null;
+const MAX_BATCH = 2048;
+
+async function initGPU() {
+  if (!navigator.gpu) return false;
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return false;
+  const device = await adapter.requestDevice();
+  const module = device.createShaderModule({ code: WGSL_CODE });
+  const pipeline = device.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
+
+  const paramBuf  = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const boardBuf  = device.createBuffer({ size: MAX_BATCH * 64 * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const weightBuf = device.createBuffer({ size: W_COUNT * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const traumaBuf = device.createBuffer({ size: MAX_BATCH * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const vizBuf    = device.createBuffer({ size: 64 * 4 * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const readTrauma= device.createBuffer({ size: MAX_BATCH * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const readViz   = device.createBuffer({ size: 64 * 4 * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+
+  const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: paramBuf } },
+      { binding: 1, resource: { buffer: boardBuf } },
+      { binding: 2, resource: { buffer: weightBuf } },
+      { binding: 3, resource: { buffer: traumaBuf } },
+      { binding: 4, resource: { buffer: vizBuf } }
+    ]
+  });
+  gpu = { device, pipeline, paramBuf, boardBuf, weightBuf, traumaBuf, vizBuf, readTrauma, readViz, bindGroup };
+  uploadGenome();
+  return true;
+}
+
+function uploadGenome() {
+  if (gpu) gpu.device.queue.writeBuffer(gpu.weightBuf, 0, genome);
+}
+
+// Fast CPU fallback if WebGPU is disabled in user's browser
+function evalBatchCPU(flatBoards, count, mode, persp) {
+  const scores = new Float32Array(count);
+  const viz = new Float32Array(256);
+  for (let b = 0; b < count; b++) {
+    const off = b * 64;
+    let err = 0;
+    for (let sq = 0; sq < 64; sq++) {
+      const p = flatBoards[off + sq], rel = Math.sign(p) * persp, ap = Math.abs(p);
+      const r = sq >> 3, c = sq & 7;
+      const cb = 1.0 - (Math.abs(r - 3.5) + Math.abs(c - 3.5)) * 0.12;
+      const attOwn = isSquareAttacked(flatBoards.subarray(off, off + 64), sq, persp) ? 0.65 : 0.0;
+      const attOpp = isSquareAttacked(flatBoards.subarray(off, off + 64), sq, -persp) ? 0.65 : 0.0;
+      err += -rel * VALS[ap] * 1.15 + (attOpp - attOwn) * (0.35 + cb * 0.2);
+      if (rel > 0 && ap !== 6 && attOpp > attOwn) err += VALS[ap] * 0.42;
+      if (b === 0) {
+        viz[sq * 4] = rel * VALS[ap] * 0.25; viz[sq * 4 + 1] = ap === 6 ? -rel : 0;
+        viz[sq * 4 + 2] = attOwn; viz[sq * 4 + 3] = attOpp;
+      }
+    }
+    scores[b] = err;
+  }
+  return { scores, viz };
+}
+
+async function runNCABatch(boardsList, mode, persp) {
+  const count = Math.min(boardsList.length, MAX_BATCH);
+  const flat = new Int32Array(count * 64);
+  for (let i = 0; i < count; i++) flat.set(boardsList[i], i * 64);
+
+  if (!gpu) return evalBatchCPU(flat, count, mode, persp);
+
+  const pArr = new ArrayBuffer(16);
+  new Uint32Array(pArr, 0, 2).set([mode, 6]);
+  new Float32Array(pArr, 8, 1).set([persp]);
+  new Uint32Array(pArr, 12, 1).set([count]);
+
+  gpu.device.queue.writeBuffer(gpu.paramBuf, 0, pArr);
+  gpu.device.queue.writeBuffer(gpu.boardBuf, 0, flat);
+
+  const enc = gpu.device.createCommandEncoder();
+  const pass = enc.beginComputePass();
+  pass.setPipeline(gpu.pipeline);
+  pass.setBindGroup(0, gpu.bindGroup);
+  pass.dispatchWorkgroups(count);
+  pass.end();
+
+  enc.copyBufferToBuffer(gpu.traumaBuf, 0, gpu.readTrauma, 0, count * 4);
+  enc.copyBufferToBuffer(gpu.vizBuf, 0, gpu.readViz, 0, 256 * 4);
+  gpu.device.queue.submit([enc.finish()]);
+
+  await Promise.all([gpu.readTrauma.mapAsync(GPUMapMode.READ), gpu.readViz.mapAsync(GPUMapMode.READ)]);
+  const scores = new Float32Array(gpu.readTrauma.getMappedRange(0, count * 4)).slice();
+  const viz    = new Float32Array(gpu.readViz.getMappedRange()).slice();
+  gpu.readTrauma.unmap();
+  gpu.readViz.unmap();
+  return { scores, viz };
+}
+
+// ============================================================================
+// 5. MORPHOGENETIC RESTORING MOVE SELECTION + LIVE TENSION HEATMAP UI
+// ============================================================================
+let state = initState();
+let selectedSq = -1;
+let validTargets = [];
+let liveViz = new Float32Array(256);
+let busy = false;
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const log = (msg) => document.getElementById("log").textContent = msg;
+
+async function refreshFieldViz() {
+  const mode = +document.getElementById("setupSel").value;
+  const { scores, viz } = await runNCABatch([state.b], mode, -1.0);
+  liveViz = viz;
+  document.getElementById("tr").textContent = scores[0].toFixed(3);
+  draw();
+}
+
+async function engineHealTurn() {
+  busy = true;
+  const mode = +document.getElementById("setupSel").value;
+  const moves = legalMoves(state);
+  if (moves.length === 0) {
+    const ksq = state.b.indexOf(-6);
+    log(isSquareAttacked(state.b, ksq, 1) ? "Checkmate! Organism collapsed." : "Stalemate.");
+    busy = false; return;
+  }
+
+  const t0 = performance.now();
+  let chosen = moves[0], wgCount = 0, bestTrauma = Infinity;
+
+  if (mode < 4) {
+    // Setups 1, 2, 3: Pure 1-Ply Homeostatic Regeneration
+    const candidateBoards = moves.map(m => m.nxt.b);
+    wgCount = candidateBoards.length;
+    const { scores } = await runNCABatch(candidateBoards, mode, -1.0);
+    for (let i = 0; i < moves.length; i++) {
+      if (scores[i] < bestTrauma) { bestTrauma = scores[i]; chosen = moves[i]; }
+    }
+  } else {
+    // Setup 4: 2-Ply Spinal Reflex Batch (All (my_move, enemy_reply) trauma pairs in 1 GPU dispatch)
+    const batchBoards = [];
+    const spanMap = [];
+    for (let i = 0; i < moves.length; i++) {
+      const replies = legalMoves(moves[i].nxt);
+      if (replies.length === 0) {
+        const wK = moves[i].nxt.b.indexOf(6);
+        if (isSquareAttacked(moves[i].nxt.b, wK, -1)) { chosen = moves[i]; bestTrauma = -999; break; }
+        spanMap.push({ start: batchBoards.length, len: 1, stalemate: true });
+        batchBoards.push(moves[i].nxt.b);
+      } else {
+        const start = batchBoards.length;
+        for (const rep of replies) {
+          if (batchBoards.length < MAX_BATCH) batchBoards.push(rep.nxt.b);
+        }
+        spanMap.push({ start, len: batchBoards.length - start, stalemate: false });
+      }
+    }
+    if (bestTrauma > -900) {
+      wgCount = batchBoards.length;
+      const { scores } = await runNCABatch(batchBoards, 4, -1.0);
+      for (let i = 0; i < spanMap.length; i++) {
+        const sp = spanMap[i];
+        if (sp.len === 0) continue;
+        let worstCounterLesion = sp.stalemate ? 0.0 : -Infinity;
+        for (let j = 0; j < sp.len; j++) {
+          if (scores[sp.start + j] > worstCounterLesion) worstCounterLesion = scores[sp.start + j];
+        }
+        if (worstCounterLesion < bestTrauma) { bestTrauma = worstCounterLesion; chosen = moves[i]; }
+      }
+    }
+  }
+
+  const dt = performance.now() - t0;
+  document.getElementById("wg").textContent = wgCount;
+  document.getElementById("ms").textContent = dt.toFixed(2) + " ms";
+
+  state = chosen.nxt;
+  await refreshFieldViz();
+
+  const wMoves = legalMoves(state);
+  if (wMoves.length === 0) {
+    const wksq = state.b.indexOf(6);
+    log(isSquareAttacked(state.b, wksq, -1) ? "Black organism constricted White King (Checkmate)." : "Draw by Stalemate.");
+  } else {
+    const cols = "abcdefgh";
+    log(`Restored lesion via $cols[chosen.f&7]${8-(chosen.f>>3)} -> $cols[chosen.t&7]${8-(chosen.t>>3)} (trauma ${bestTrauma.toFixed(2)})`);
+  }
+  busy = false;
+}
+
+function draw() {
+  const S = 64;
+  ctx.clearRect(0, 0, 512, 512);
+  for (let sq = 0; sq < 64; sq++) {
+    const r = sq >> 3, c = sq & 7, light = ((r + c) & 1) === 0;
+    const base = light ? 30 : 20;
+    // Overlay hidden NCA morphogenesis channels: Red = Lesion/Shear, Green = Membrane Seal, Blue = Ray Flux
+    const seal   = Math.max(0, liveViz[sq * 4 + 2]);
+    const lesion = Math.max(0, liveViz[sq * 4 + 3]);
+    const flux   = Math.abs(liveViz[sq * 4 + 0]);
+    const R = Math.min(235, base + lesion * 155 + (selectedSq === sq ? 55 : 0));
+    const G = Math.min(225, base + seal * 135 + (selectedSq === sq ? 45 : 0));
+    const B = Math.min(240, base + 10 + flux * 115);
+    ctx.fillStyle = `rgb(${R|0},$G|0,${B|0})`;
+    ctx.fillRect(c * S, r * S, S, S);
+
+    if (validTargets.some(m => m.t === sq)) {
+      ctx.fillStyle = "rgba(235, 203, 139, 0.45)";
+      ctx.beginPath(); ctx.arc(c * S + 32, r * S + 32, 10, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const p = state.b[sq];
+    if (p !== 0) {
+      ctx.font = "42px serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = p > 0 ? "#f8fafc" : "#090b10";
+      ctx.strokeStyle = p > 0 ? "#090b10" : "#cbd5e1";
+      ctx.lineWidth = 1.4;
+      ctx.fillText(GLYPHS[p], c * S + 32, r * S + 34);
+      ctx.strokeText(GLYPHS[p], c * S + 32, r * S + 34);
+    }
+  }
+}
+
+cv.addEventListener("click", async (e) => {
+  if (busy || state.turn !== 1) return;
+  const rect = cv.getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
+  const sq = r * 8 + c;
+
+  const hit = validTargets.find(m => m.t === sq && (!m.promo || m.promo === 5));
+  if (hit) {
+    state = hit.nxt;
+    selectedSq = -1; validTargets = [];
+    await refreshFieldViz();
+    setTimeout(engineHealTurn, 40);
+    return;
+  }
+  if (state.b[sq] > 0) {
+    selectedSq = sq;
+    validTargets = legalMoves(state).filter(m => m.f === sq);
+  } else {
+    selectedSq = -1; validTargets = [];
+  }
+  draw();
+});
+
+document.getElementById("resetBtn").onclick = async () => { state = initState(); selectedSq = -1; validTargets = []; log("Organism reset."); await refreshFieldViz(); };
+document.getElementById("setupSel").onchange = refreshFieldViz;
+
+(async () => {
+  const ok = await initGPU();
+  document.getElementById("bk").textContent = ok ? "WebGPU (8x8 Shared)" : "CPU Fallback";
+  await refreshFieldViz();
+})();
+</script>
+</body>
+</html>

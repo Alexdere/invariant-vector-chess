@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebGPU Morphogenetic NCA Chess + Live NES/CMA-ES Self-Play Trainer</title>
+<style>
+  :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  body { margin: 0; background: #0b0d12; color: #d8dee9; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; max-width: 1080px; }
+  canvas#cv { border: 1px solid #2a303c; border-radius: 6px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .panel { width: 390px; background: #131722; border: 1px solid #242b3d; border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.42; }
+  h2 { margin: 0 0 8px; font-size: 14.5px; color: #88c0d0; letter-spacing: 0.4px; }
+  h3 { margin: 10px 0 6px; font-size: 12.5px; color: #ebcb8b; border-top: 1px solid #232a3b; padding-top: 9px; }
+  select, button, input { width: 100%; box-sizing: border-box; background: #1c2233; color: #eceff4; border: 1px solid #333e58; border-radius: 4px; padding: 6px 8px; font: inherit; margin-bottom: 6px; }
+  button:hover { background: #273048; cursor: pointer; }
+  button.active { background: #2e5948; border-color: #529e7e; color: #fff; }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; }
+  .stat { display: flex; justify-content: space-between; border-bottom: 1px dashed #202737; padding: 3px 0; }
+  .legend { display: flex; gap: 8px; margin: 6px 0; font-size: 11px; color: #9aa5b8; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+  canvas#spark { width: 100%; height: 54px; background: #0d1018; border: 1px solid #22293a; border-radius: 4px; margin-top: 5px; display: block; }
+  #log { margin-top: 6px; color: #a3be8c; min-height: 32px; word-break: break-word; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="cv" width="512" height="512"></canvas>
+
+  <div class="panel">
+    <h2>MORPHOGENETIC NCA CHESS</h2>
+    <select id="setupSel">
+      <option value="1">Setup 1: Bipolar Soma & Sink (3x3 Physics)</option>
+      <option value="2">Setup 2: Chess-Metric Ray/Knight Stencil</option>
+      <option value="3">Setup 3: Evolved Neural Genome (1-Ply Heal)</option>
+      <option value="4" selected>Setup 4: Evolved Genome + 2-Ply Spinal Reflex</option>
+    </select>
+
+    <div class="row">
+      <button id="resetBtn">Play vs Evolved (White)</button>
+      <button id="priorBtn" title="Reset genome to procedural morphogenetic prior">Reset Genome</button>
+    </div>
+
+    <div class="stat"><span>Compute Backend</span><strong id="bk">Checking...</strong></div>
+    <div class="stat"><span>2D GPU Workgroups</span><strong id="wg">0</strong></div>
+    <div class="stat"><span>Batch Latency</span><strong id="ms">0.0 ms</strong></div>
+    <div class="stat"><span>Organism Trauma</span><strong id="tr">0.000</strong></div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#e04055"></i>Lesion/Shear</span>
+      <span><i class="dot" style="background:#2ea87e"></i>Membrane Seal</span>
+      <span><i class="dot" style="background:#4678e8"></i>Ray Flux</span>
+    </div>
+
+    <h3>IN-BROWSER WEBGPU EVOLUTION (sep-CMA-ES / NES)</h3>
+    <div class="row">
+      <button id="evoBtn">Start WebGPU Evolution</button>
+      <select id="popSel" title="Mirrored offspring count per generation">
+        <option value="8">Pop: 8 (4 pairs)</option>
+        <option value="16" selected>Pop: 16 (8 pairs)</option>
+        <option value="24">Pop: 24 (12 pairs)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#9aa5b8;">
+        <input type="checkbox" id="watchChk" checked style="width:auto;margin:0;"> Animate self-play board
+      </label>
+      <button id="expBtn" style="padding:4px 6px;">Copy INT8 B64</button>
+    </div>
+    <input id="genomeIn" placeholder="Paste or exported INT8 GENOME_B64 appears here" />
+
+    <div class="stat"><span>Generation</span><strong id="genSt">0</strong></div>
+    <div class="stat"><span>Champion vs Baseline Prior</span><strong id="wrSt">50.0%</strong></div>
+    <div class="stat"><span>Mean Sigma / Step Norm</span><strong id="sigSt">0.080 / 0.00</strong></div>
+    <canvas id="spark" width="360" height="54"></canvas>
+
+    <div id="log">Ready. Play White directly or start WebGPU self-play evolution.</div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. HEADLESS LEGAL CHESS CORE ("GAUGE") - Mailbox + Full Legal Filter
+// Piece codes: +1..+6 = White P,N,B,R,Q,K | -1..-6 = Black p,n,b,r,q,k
+// ============================================================================
+const GLYPHS   = { 1:"♙",2:"♘",3:"♗",4:"♖",5:"♕",6:"♔", "-1":"♟","-2":"♞","-3":"♝","-4":"♜","-5":"♛","-6":"♚" };
+const VALS     = [0, 1.0, 3.1, 3.25, 5.0, 9.2, 0.0];
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KING_D   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const ROOK_D   = [[-1,0],[1,0],[0,-1],[0,1]];
+const BISH_D   = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+function initState() {
+  const back = [4,2,3,5,6,3,2,4];
+  const b = new Int8Array(64);
+  for (let x = 0; x < 8; x++) {
+    b[x] = -back[x]; b[8 + x] = -1;
+    b[48 + x] = 1;   b[56 + x] = back[x];
+  }
+  return { b, turn: 1, castle: 15, ep: -1 };
+}
+
+const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+function isSquareAttacked(b, sq, bySide) {
+  const r = sq >> 3, c = sq & 7;
+  const pr = r + bySide;
+  if (inB(pr, c - 1) && b[pr * 8 + c - 1] === bySide) return true;
+  if (inB(pr, c + 1) && b[pr * 8 + c + 1] === bySide) return true;
+  for (const [dr, dc] of KNIGHT_D)
+    if (inB(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === 2 * bySide) return true;
+  for (const [dr, dc] of KING_D)
+    if (inB(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === 6 * bySide) return true;
+  for (const [dr, dc] of ROOK_D) {
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k;
+      if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc];
+      if (p !== 0) { if (p === 4 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  for (const [dr, dc] of BISH_D) {
+    for (let k = 1; k < 8; k++) {
+      const nr = r + dr * k, nc = c + dc * k;
+      if (!inB(nr, nc)) break;
+      const p = b[nr * 8 + nc];
+      if (p !== 0) { if (p === 3 * bySide || p === 5 * bySide) return true; break; }
+    }
+  }
+  return false;
+}
+
+function applyMove(st, m) {
+  const b = new Int8Array(st.b);
+  const p = b[m.f], ap = Math.abs(p), s = st.turn;
+  let castle = st.castle, ep = -1;
+  b[m.t] = m.promo ? m.promo * s : p;
+  b[m.f] = 0;
+  if (m.epCap) b[m.t + s * 8] = 0;
+  if (ap === 1 && Math.abs(m.t - m.f) === 16) ep = (m.f + m.t) >> 1;
+  if (m.castle === 1) { b[m.t - 1] = b[m.t + 1]; b[m.t + 1] = 0; }
+  if (m.castle === 2) { b[m.t + 1] = b[m.t - 2]; b[m.t - 2] = 0; }
+  if (m.f === 60 || m.t === 60) castle &= ~3;
+  if (m.f === 63 || m.t === 63) castle &= ~1;
+  if (m.f === 56 || m.t === 56) castle &= ~2;
+  if (m.f === 4  || m.t === 4)  castle &= ~12;
+  if (m.f === 7  || m.t === 7)  castle &= ~4;
+  if (m.f === 0  || m.t === 0)  castle &= ~8;
+  return { b, turn: -s, castle, ep };
+}
+
+function legalMoves(st) {
+  const pseudo = [], b = st.b, s = st.turn;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq];
+    if (p * s <= 0) continue;
+    const ap = Math.abs(p), r = sq >> 3, c = sq & 7;
+    if (ap === 1) {
+      const dir = -s, nr = r + dir, promoRank = (s === 1 ? 0 : 7), startRank = (s === 1 ? 6 : 1);
+      if (inB(nr, c) && b[nr * 8 + c] === 0) {
+        if (nr === promoRank) [5,4,3,2].forEach(pr => pseudo.push({ f: sq, t: nr * 8 + c, promo: pr }));
+        else {
+          pseudo.push({ f: sq, t: nr * 8 + c });
+          if (r === startRank && b[(r + 2 * dir) * 8 + c] === 0) pseudo.push({ f: sq, t: (r + 2 * dir) * 8 + c });
+        }
+      }
+      for (const dc of [-1, 1]) {
+        if (!inB(nr, c + dc)) continue;
+        const tsq = nr * 8 + c + dc;
+        if (b[tsq] * s < 0) {
+          if (nr === promoRank) [5,4,3,2].forEach(pr => pseudo.push({ f: sq, t: tsq, promo: pr }));
+          else pseudo.push({ f: sq, t: tsq });
+        } else if (tsq === st.ep) pseudo.push({ f: sq, t: tsq, epCap: true });
+      }
+    } else if (ap === 2 || ap === 6) {
+      const dirs = ap === 2 ? KNIGHT_D : KING_D;
+      for (const [dr, dc] of dirs) {
+        if (!inB(r + dr, c + dc)) continue;
+        const tsq = (r + dr) * 8 + c + dc;
+        if (b[tsq] * s <= 0) pseudo.push({ f: sq, t: tsq });
+      }
+      if (ap === 6) {
+        if (s === 1 && sq === 60 && !isSquareAttacked(b, 60, -1)) {
+          if ((st.castle & 1) && !b[61] && !b[62] && !isSquareAttacked(b, 61, -1)) pseudo.push({ f: 60, t: 62, castle: 1 });
+          if ((st.castle & 2) && !b[59] && !b[58] && !b[57] && !isSquareAttacked(b, 59, -1)) pseudo.push({ f: 60, t: 58, castle: 2 });
+        }
+        if (s === -1 && sq === 4 && !isSquareAttacked(b, 4, 1)) {
+          if ((st.castle & 4) && !b[5] && !b[6] && !isSquareAttacked(b, 5, 1)) pseudo.push({ f: 4, t: 6, castle: 1 });
+          if ((st.castle & 8) && !b[3] && !b[2] && !b[1] && !isSquareAttacked(b, 3, 1)) pseudo.push({ f: 4, t: 2, castle: 2 });
+        }
+      }
+    } else {
+      const dirs = ap === 4 ? ROOK_D : (ap === 3 ? BISH_D : [...ROOK_D, ...BISH_D]);
+      for (const [dr, dc] of dirs) {
+        for (let k = 1; k < 8; k++) {
+          const nr = r + dr * k, nc = c + dc * k;
+          if (!inB(nr, nc)) break;
+          const tsq = nr * 8 + nc, tp = b[tsq];
+          if (tp === 0) pseudo.push({ f: sq, t: tsq });
+          else { if (tp * s < 0) pseudo.push({ f: sq, t: tsq }); break; }
+        }
+      }
+    }
+  }
+  const leg = [];
+  for (const m of pseudo) {
+    const nxt = applyMove(st, m);
+    let ksq = -1;
+    for (let i = 0; i < 64; i++) if (nxt.b[i] === 6 * s) { ksq = i; break; }
+    if (ksq !== -1 && !isSquareAttacked(nxt.b, ksq, -s)) leg.push({ ...m, nxt });
+  }
+  return leg;
+}
+
+// ============================================================================
+// 2. GENOME & SEPARABLE CMA-ES / NES STATE (664 Parameters)
+// ============================================================================
+const W_COUNT = 32 * 16 + 16 + 16 * 8 + 8; // 664 parameters
+const MAX_BOARDS = 2048;
+const MAX_POP    = 32; // Slot 0 = Mean Genome, Slots 1..24 = Mutated Offspring, Slot 25 = Baseline Prior
+
+let meanGenome  = new Float32Array(W_COUNT);
+let priorGenome = new Float32Array(W_COUNT);
+let diagSigma   = new Float32Array(W_COUNT).fill(0.085); // Per-parameter adaptive step size
+let evoPathSigma= new Float32Array(W_COUNT);            // sep-CMA-ES conjugate evolution path
+let popBuffer   = new Float32Array(MAX_POP * W_COUNT);
+
+function makeProceduralPrior() {
+  const g = new Float32Array(W_COUNT);
+  const w1 = (i, h, v) => { g[i * 16 + h] = v; };
+  const w2 = (h, o, v) => { g[512 + 16 + h * 8 + o] = v; };
+  w1(0, 0, 0.8);  w1(8, 0, 0.45);  w1(16, 0, 0.65);  w1(24, 0, 0.70);  w2(0, 2, 0.42);
+  w1(0, 1, -0.8); w1(8, 1, -0.45); w1(16, 1, -0.75); w1(24, 1, -0.80); w2(1, 3, 0.48);
+  w1(1, 2, -0.5); w1(9, 2, 0.55);  w1(17, 2, 0.35);  w2(2, 1, 0.35);
+  for (let c = 0; c < 4; c++) { w1(c, 4 + c, 1.0); w2(4 + c, c, -0.28); }
+  w1(19, 8, 0.6); w1(27, 8, 0.6);  w1(1, 8, -0.7);   w2(8, 4, 0.45);   w2(8, 3, 0.30);
+  w1(18, 9, 0.6); w1(26, 9, 0.6);  w1(1, 9, 0.7);    w2(9, 5, 0.45);   w2(9, 2, 0.25);
+  return g;
+}
+
+function encodeGenomeB64(arr) {
+  const scale = 127.0 / 1.5;
+  let bin = "";
+  for (let i = 0; i < W_COUNT; i++) {
+    let q = Math.round(Math.max(-1.5, Math.min(1.5, arr[i])) * scale);
+    if (q < 0) q += 256;
+    bin += String.fromCharCode(q & 255);
+  }
+  return btoa(bin);
+}
+
+function decodeGenomeB64(b64, outArr) {
+  const raw = atob(b64);
+  const scale = 1.5 / 127.0;
+  for (let i = 0; i < Math.min(raw.length, W_COUNT); i++) {
+    let v = raw.charCodeAt(i);
+    if (v > 127) v -= 256;
+    outArr[i] = v * scale;
+  }
+}
+
+priorGenome = makeProceduralPrior();
+meanGenome.set(priorGenome);
+try {
+  const saved = localStorage.getItem("nca_chess_evolved_b64");
+  if (saved) decodeGenomeB64(saved, meanGenome);
+} catch (_) {}
+
+// ============================================================================
+// 3. 2D WEBGPU COMPUTE SHADER: wid.x = Board Index, wid.y = Genome Slot Index
+// Evaluates B boards x P genomes simultaneously in 8x8 shared SRAM
+// ============================================================================
+ const WGSL_CODE = ` 
+struct Params { mode: u32, ticks: u32, perspective: f32, boardCount: u32, popCount: u32, gOffset: u32, pad0: u32, pad1: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> boards: array<i32>;        // [boardCount * 64]
+@group(0) @binding(2) var<storage, read> popWeights: array<f32>;    // [MAX_POP * 664]
+@group(0) @binding(3) var<storage, read_write> trauma: array<f32>;  // [popCount * boardCount]
+@group(0) @binding(4) var<storage, read_write> vizOut: array<f32>;  // [64 * 4] for board 0, genome 0
+
+var<workgroup> cellA: array<vec4<f32>, 64>;
+var<workgroup> cellB: array<vec4<f32>, 64>;
+var<workgroup> occ:   array<i32, 64>;
+var<workgroup> sqErr: array<f32, 64>;
+
+fn pieceVal(ap: i32) -> f32 {
+  if (ap == 1) { return 1.0; } if (ap == 2) { return 3.1; } if (ap == 3) { return 3.25; }
+  if (ap == 4) { return 5.0; } if (ap == 5) { return 9.2; } if (ap == 6) { return 4.0; }
+  return 0.0;
+}
+
+fn inBounds(r: i32, c: i32) -> bool { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+@compute @workgroup_size(8, 8, 1)
+fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) sq: u32) {
+  let bIdx = wid.x;
+  let pIdx = wid.y;
+  if (bIdx >= params.boardCount || pIdx >= params.popCount) { return; }
+
+  let gBase = (params.gOffset + pIdx) * 664u;
+  let p = boards[bIdx * 64u + sq];
+  occ[sq] = p;
+
+  let persp = params.perspective;
+  let relSide = f32(sign(p)) * persp;
+  let ap = abs(p);
+  let r = i32(sq >> 3u);
+  let c = i32(sq & 7u);
+
+  var pole = 0.0;
+  if (ap == 6) { pole = select(1.0, -1.0, relSide > 0.0); }
+  let centerBias = 1.0 - (abs(f32(r) - 3.5) + abs(f32(c) - 3.5)) * 0.12;
+  cellA[sq] = vec4<f32>(relSide * pieceVal(ap) * 0.25, pole, max(relSide, 0.0) * 0.3 * centerBias, max(-relSide, 0.0) * 0.3);
+  cellB[sq] = vec4<f32>(0.0);
+  workgroupBarrier();
+
+  for (var t = 0u; t < params.ticks; t = t + 1u) {
+    var mA = vec4<f32>(0.0); var mB = vec4<f32>(0.0);
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        if (dr == 0 && dc == 0) { continue; }
+        if (inBounds(r + dr, c + dc)) {
+          let nsq = u32((r + dr) * 8 + (c + dc));
+          mA += cellA[nsq]; mB += cellB[nsq];
+        }
+      }
+    }
+    mA *= 0.125; mB *= 0.125;
+
+    var rA = vec4<f32>(0.0); var rB = vec4<f32>(0.0);
+    var jA = vec4<f32>(0.0); var jB = vec4<f32>(0.0);
+
+    if (params.mode >= 2u) {
+      let drs = array<i32, 8>(-1, 1, 0, 0, -1, -1, 1, 1);
+      let dcs = array<i32, 8>(0, 0, -1, 1, -1, 1, -1, 1);
+      for (var d = 0u; d < 8u; d++) {
+        var atten = 1.0;
+        for (var k = 1; k < 8; k++) {
+          let nr = r + drs[d] * k; let nc = c + dcs[d] * k;
+          if (!inBounds(nr, nc)) { break; }
+          let nsq = u32(nr * 8 + nc);
+          let np = abs(occ[nsq]);
+          let isOrtho = d < 4u;
+          let sliderBoost = select(0.35, 1.0, (isOrtho && (np == 4 || np == 5)) || (!isOrtho && (np == 3 || np == 5)));
+          rA += cellA[nsq] * atten * sliderBoost;
+          rB += cellB[nsq] * atten * sliderBoost;
+          if (np != 0) {
+            atten *= 0.25;
+            if (atten < 0.1) { break; }
+          }
+        }
+      }
+      rA *= 0.18; rB *= 0.18;
+
+      let kdr = array<i32, 8>(-2,-2,-1,-1, 1, 1, 2, 2);
+      let kdc = array<i32, 8>(-1, 1,-2, 2,-2, 2,-1, 1);
+      for (var k = 0u; k < 8u; k++) {
+        let nr = r + kdr[k]; let nc = c + kdc[k];
+        if (inBounds(nr, nc)) {
+          let nsq = u32(nr * 8 + nc);
+          let kBoost = select(0.2, 1.15, abs(occ[nsq]) == 2);
+          jA += cellA[nsq] * kBoost; jB += cellB[nsq] * kBoost;
+        }
+      }
+      jA *= 0.25; jB *= 0.25;
+    }
+
+    var dA = vec4<f32>(0.0); var dB = vec4<f32>(0.0);
+    let sA = cellA[sq]; let sB = cellB[sq];
+
+    if (params.mode == 1u) {
+      dA = vec4<f32>(
+        (mA.x - sA.x) * 0.35, (mA.y - sA.y) * 0.55,
+        clamp(mA.z + max(sA.x, 0.0) * 0.4 - sA.w * 0.3, -1.0, 1.0) - sA.z,
+        clamp(mA.w + max(-sA.x, 0.0) * 0.4 - sA.z * 0.25, -1.0, 1.0) - sA.w
+      ) * 0.5;
+    } else if (params.mode == 2u) {
+      let topA = mA * 0.3 + rA * 0.45 + jA * 0.25;
+      dA = vec4<f32>(
+        (topA.x - sA.x) * 0.3, (topA.y - sA.y) * 0.5,
+        clamp(topA.z + max(sA.x, 0.0) * 0.45 - topA.w * 0.35, -1.0, 1.5) - sA.z,
+        clamp(topA.w + max(-sA.x, 0.0) * 0.45 - topA.z * 0.25, -1.0, 1.5) - sA.w
+      ) * 0.55;
+    } else {
+      var inVec: array<f32, 32>;
+      for (var cIdx = 0u; cIdx < 4u; cIdx++) {
+        inVec[cIdx]       = sA[cIdx]; inVec[4u + cIdx]  = sB[cIdx];
+        inVec[8u + cIdx]  = mA[cIdx]; inVec[12u + cIdx] = mB[cIdx];
+        inVec[16u + cIdx] = rA[cIdx]; inVec[20u + cIdx] = rB[cIdx];
+        inVec[24u + cIdx] = jA[cIdx]; inVec[28u + cIdx] = jB[cIdx];
+      }
+      var hid: array<f32, 16>;
+      for (var h = 0u; h < 16u; h++) {
+        var acc = popWeights[gBase + 512u + h];
+        for (var i = 0u; i < 32u; i++) { acc += inVec[i] * popWeights[gBase + i * 16u + h]; }
+        hid[h] = max(acc, 0.0);
+      }
+      var outVec: array<f32, 8>;
+      for (var o = 0u; o < 8u; o++) {
+        var acc = popWeights[gBase + 656u + o];
+        for (var h = 0u; h < 16u; h++) { acc += hid[h] * popWeights[gBase + 528u + h * 8u + o]; }
+        outVec[o] = tanh(acc) * 0.35;
+      }
+      dA = vec4<f32>(outVec[0], outVec[1], outVec[2], outVec[3]);
+      dB = vec4<f32>(outVec[4], outVec[5], outVec[6], outVec[7]);
+    }
+
+    workgroupBarrier();
+    var nA = clamp(sA + dA, vec4<f32>(-2.5), vec4<f32>(2.5));
+    if (ap == 6) { nA.y = pole; }
+    if (ap != 0) { nA.x = mix(nA.x, relSide * pieceVal(ap) * 0.32, 0.6); }
+    cellA[sq] = nA;
+    cellB[sq] = clamp(sB + dB, vec4<f32>(-2.0), vec4<f32>(2.0));
+    workgroupBarrier();
+  }
+
+  let fA = cellA[sq];
+  var err = -relSide * pieceVal(ap) * 1.15 + (fA.w - fA.z) * (0.42 + centerBias * 0.25);
+  if (fA.y < -0.25) { err += max(0.0, fA.w * 2.6 - fA.z * 0.8) * abs(fA.y) * 2.4; }
+  if (fA.y > 0.25)  { err -= fA.z * fA.y * 1.35; }
+  if (relSide > 0.0 && ap != 6) {
+    err += max(0.0, fA.w - fA.z * 0.85) * pieceVal(ap) * 0.48;
+  }
+  sqErr[sq] = err;
+
+  if (bIdx == 0u && pIdx == 0u) {
+    vizOut[sq * 4u + 0u] = fA.x; vizOut[sq * 4u + 1u] = fA.y;
+    vizOut[sq * 4u + 2u] = fA.z; vizOut[sq * 4u + 3u] = fA.w;
+  }
+  workgroupBarrier();
+
+  if (sq == 0u) {
+    var total = 0.0;
+    for (var i = 0u; i < 64u; i++) { total += sqErr[i]; }
+    trauma[pIdx * params.boardCount + bIdx] = total;
+  }
+}
+ `; 
+
+// ============================================================================
+// 4. WEBGPU PIPELINE + 2D POPULATION DISPATCHER (With CPU Fallback)
+// ============================================================================
+let gpu = null;
+
+async function initGPU() {
+  if (!navigator.gpu) return false;
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return false;
+  const device = await adapter.requestDevice();
+  const module = device.createShaderModule({ code: WGSL_CODE });
+  const pipeline = device.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
+
+  const maxOut = MAX_BOARDS * MAX_POP;
+  const paramBuf  = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const boardBuf  = device.createBuffer({ size: MAX_BOARDS * 64 * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const weightBuf = device.createBuffer({ size: MAX_POP * W_COUNT * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const traumaBuf = device.createBuffer({ size: maxOut * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const vizBuf    = device.createBuffer({ size: 256 * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const readTrauma= device.createBuffer({ size: maxOut * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const readViz   = device.createBuffer({ size: 256 * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+
+  const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: paramBuf } },
+      { binding: 1, resource: { buffer: boardBuf } },
+      { binding: 2, resource: { buffer: weightBuf } },
+      { binding: 3, resource: { buffer: traumaBuf } },
+      { binding: 4, resource: { buffer: vizBuf } }
+    ]
+  });
+  gpu = { device, pipeline, paramBuf, boardBuf, weightBuf, traumaBuf, vizBuf, readTrauma, readViz, bindGroup };
+  syncPopulationToGPU();
+  return true;
+}
+
+function syncPopulationToGPU() {
+  popBuffer.set(meanGenome, 0);
+  popBuffer.set(priorGenome, (MAX_POP - 1) * W_COUNT);
+  if (gpu) gpu.device.queue.writeBuffer(gpu.weightBuf, 0, popBuffer);
+}
+
+// Fast CPU fallback supporting population slot indexing
+function evalPopCPU(flatBoards, bCount, pCount, gOffset, persp) {
+  const scores = new Float32Array(bCount * pCount);
+  const viz = new Float32Array(256);
+  for (let pIdx = 0; pIdx < pCount; pIdx++) {
+    const gOff = (gOffset + pIdx) * W_COUNT;
+    // Sample summary scalar weights from genome so CPU fallback still evolves meaningfully
+    const rayGain = 0.35 + Math.tanh(popBuffer[gOff + 16 * 16] || 0) * 0.25;
+    const hangGain = 0.42 + Math.tanh(popBuffer[gOff + 528 + 3] || 0) * 0.25;
+    for (let b = 0; b < bCount; b++) {
+      const off = b * 64;
+      let err = 0;
+      for (let sq = 0; sq < 64; sq++) {
+        const pc = flatBoards[off + sq], rel = Math.sign(pc) * persp, ap = Math.abs(pc);
+        const r = sq >> 3, c = sq & 7;
+        const cb = 1.0 - (Math.abs(r - 3.5) + Math.abs(c - 3.5)) * 0.12;
+        const attOwn = isSquareAttacked(flatBoards.subarray(off, off + 64), sq, persp) ? rayGain : 0.0;
+        const attOpp = isSquareAttacked(flatBoards.subarray(off, off + 64), sq, -persp) ? rayGain : 0.0;
+        err += -rel * VALS[ap] * 1.15 + (attOpp - attOwn) * (1.0 + cb * 0.3);
+        if (rel > 0 && ap !== 6 && attOpp > attOwn) err += VALS[ap] * hangGain;
+        if (b === 0 && pIdx === 0) {
+          viz[sq * 4] = rel * VALS[ap] * 0.25; viz[sq * 4 + 1] = ap === 6 ? -rel : 0;
+          viz[sq * 4 + 2] = attOwn; viz[sq * 4 + 3] = attOpp;
+        }
+      }
+      scores[pIdx * bCount + b] = err;
+    }
+  }
+  return { scores, viz };
+}
+
+async function runNCA2D(boardsList, mode, persp, popCount = 1, gOffset = 0, ticks = 6, readVizFlag = false) {
+  const bCount = Math.min(boardsList.length, MAX_BOARDS);
+  const flat = new Int32Array(bCount * 64);
+  for (let i = 0; i < bCount; i++) flat.set(boardsList[i], i * 64);
+
+  if (!gpu) return evalPopCPU(flat, bCount, popCount, gOffset, persp);
+
+  const pBuf = new ArrayBuffer(32);
+  const u32 = new Uint32Array(pBuf);
+  const f32 = new Float32Array(pBuf);
+  u32[0] = mode; u32[1] = ticks; f32[2] = persp;
+  u32[3] = bCount; u32[4] = popCount; u32[5] = gOffset;
+
+  gpu.device.queue.writeBuffer(gpu.paramBuf, 0, pBuf);
+  gpu.device.queue.writeBuffer(gpu.boardBuf, 0, flat);
+
+  const totalOutBytes = bCount * popCount * 4;
+  const enc = gpu.device.createCommandEncoder();
+  const pass = enc.beginComputePass();
+  pass.setPipeline(gpu.pipeline);
+  pass.setBindGroup(0, gpu.bindGroup);
+  pass.dispatchWorkgroups(bCount, popCount);
+  pass.end();
+
+  enc.copyBufferToBuffer(gpu.traumaBuf, 0, gpu.readTrauma, 0, totalOutBytes);
+  if (readVizFlag) enc.copyBufferToBuffer(gpu.vizBuf, 0, gpu.readViz, 0, 256 * 4);
+  gpu.device.queue.submit([enc.finish()]);
+
+  if (readVizFlag) {
+    await Promise.all([gpu.readTrauma.mapAsync(GPUMapMode.READ, 0, totalOutBytes), gpu.readViz.mapAsync(GPUMapMode.READ)]);
+    const scores = new Float32Array(gpu.readTrauma.getMappedRange(0, totalOutBytes)).slice();
+    const viz    = new Float32Array(gpu.readViz.getMappedRange()).slice();
+    gpu.readTrauma.unmap(); gpu.readViz.unmap();
+    return { scores, viz };
+  } else {
+    await gpu.readTrauma.mapAsync(GPUMapMode.READ, 0, totalOutBytes);
+    const scores = new Float32Array(gpu.readTrauma.getMappedRange(0, totalOutBytes)).slice();
+    gpu.readTrauma.unmap();
+    return { scores, viz: null };
+  }
+}
+
+// ============================================================================
+// 5. IN-BROWSER SEPARABLE CMA-ES / NES EVOLUTIONARY SELF-PLAY TRAINER
+// ============================================================================
+let evolving = false;
+let generation = 0;
+let winRateEMA = 0.50;
+let winHistory = [0.50];
+let lesionArchive = []; // Mined midgame tactical states from self-play
+
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+// Structural survival evaluator for unfinished self-play rollouts + lesion teacher
+function structuralHealth(b, side) {
+  let h = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq];
+    if (p === 0) continue;
+    const sgn = Math.sign(p) * side, ap = Math.abs(p);
+    const r = sq >> 3, c = sq & 7;
+    const center = 1.0 - (Math.abs(r - 3.5) + Math.abs(c - 3.5)) * 0.08;
+    h += sgn * (VALS[ap] + 0.16 * center);
+    if (ap !== 6 && isSquareAttacked(b, sq, -Math.sign(p)) && !isSquareAttacked(b, sq, Math.sign(p))) {
+      h -= sgn * VALS[ap] * 0.52; // Hanging lesion penalty
+    }
+  }
+  const ownK = b.indexOf(6 * side), oppK = b.indexOf(-6 * side);
+  if (ownK !== -1 && isSquareAttacked(b, ownK, -side)) h -= 1.6;
+  if (oppK !== -1 && isSquareAttacked(b, oppK, side))  h += 1.6;
+  return h;
+}
+
+function randomOpening(plies = 4) {
+  let st = initState();
+  for (let i = 0; i < plies; i++) {
+    const mv = legalMoves(st);
+    if (!mv.length) break;
+    st = mv[(Math.random() * mv.length) | 0].nxt;
+  }
+  return st;
+}
+
+// Play 1 fast 1-ply NCA self-play clash between slotA (side=+1) and slotB (side=-1)
+async function playFastClash(startSt, slotWhite, slotBlack, maxPlies = 26, animate = false) {
+  let st = startSt;
+  let wgUsed = 0;
+  for (let ply = 0; ply < maxPlies; ply++) {
+    const moves = legalMoves(st);
+    if (moves.length === 0) {
+      const ksq = st.b.indexOf(6 * st.turn);
+      if (isSquareAttacked(st.b, ksq, -st.turn)) return { diff: -st.turn * 18.0, wgUsed }; // Checkmate!
+      return { diff: 0.0, wgUsed }; // Stalemate
+    }
+    // Mine sharp tactical midgame positions into lesion archive
+    if (ply >= 3 && moves.length >= 6 && lesionArchive.length < 48 && Math.random() < 0.18) {
+      lesionArchive.push(st);
+    } else if (ply >= 3 && moves.length >= 6 && Math.random() < 0.06) {
+      lesionArchive[(Math.random() * lesionArchive.length) | 0] = st;
+    }
+
+    const slot = st.turn === 1 ? slotWhite : slotBlack;
+    const candBoards = moves.map(m => m.nxt.b);
+    wgUsed += candBoards.length;
+    const { scores, viz } = await runNCA2D(candBoards, 3, st.turn, 1, slot, 5, animate && ply % 6 === 0);
+
+    let bestIdx = 0, bestTr = Infinity;
+    for (let i = 0; i < moves.length; i++) {
+      // Tiny tie-break jitter prevents deterministic loops
+      const sc = scores[i] + (Math.random() - 0.5) * 0.015;
+      if (sc < bestTr) { bestTr = sc; bestIdx = i; }
+    }
+    st = moves[bestIdx].nxt;
+
+    if (animate && viz) {
+      state = st; liveViz = viz; draw();
+    }
+  }
+  return { diff: structuralHealth(st.b, 1), wgUsed };
+}
+
+// Evaluate ALL P genomes simultaneously on a 32-board lesion recovery batch in ONE 2D WebGPU dispatch
+async function evaluateLesionBatch2D(popCount, gOffset) {
+  while (lesionArchive.length < 6) lesionArchive.push(randomOpening(6));
+  const batchBoards = [];
+  const groups = [];
+
+  while (batchBoards.length < 28) {
+    const st = lesionArchive[(Math.random() * lesionArchive.length) | 0];
+    const moves = legalMoves(st);
+    if (moves.length < 3) continue;
+    // Shuffle & pick up to 8 candidate replies including tactical ones
+    const sub = moves.sort(() => Math.random() - 0.5).slice(0, Math.min(8, 32 - batchBoards.length));
+    const start = batchBoards.length;
+    const targets = [];
+    for (const m of sub) {
+      batchBoards.push(m.nxt.b);
+      // Worse worst-case 1-ply reply health -> lower teacher score
+      const reps = legalMoves(m.nxt);
+      let worstH = structuralHealth(m.nxt.b, st.turn);
+      for (let r = 0; r < Math.min(reps.length, 6); r++) {
+        const h = structuralHealth(reps[r].nxt.b, st.turn);
+        if (h < worstH) worstH = h;
+      }
+      targets.push(worstH);
+    }
+    // Find true best restoring move index inside this lesion probe
+    let bestLocal = 0;
+    for (let i = 1; i < targets.length; i++) if (targets[i] > targets[bestLocal]) bestLocal = i;
+    groups.push({ start, len: sub.length, persp: st.turn, targets, bestLocal });
+  }
+
+  // Note: perspective sign matters! Normalize boards so evolving side is always perspective = -1 (flipping sign/rank when turn == +1)
+  const normBoards = batchBoards.map((b, idx) => {
+    const grp = groups.find(g => idx >= g.start && idx < g.start + g.len);
+    if (grp.persp === -1) return b;
+    const flipped = new Int8Array(64);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) flipped[(7 - r) * 8 + c] = -b[r * 8 + c];
+    return flipped;
+  });
+
+  const { scores } = await runNCA2D(normBoards, 3, -1.0, popCount, gOffset, 6, false);
+  const bCount = normBoards.length;
+  const fitness = new Float32Array(popCount);
+
+  for (let p = 0; p < popCount; p++) {
+    const pOff = p * bCount;
+    let fit = 0;
+    for (const g of groups) {
+      // Softmin / pairwise ranking score: lower trauma on healthier states wins
+      let chosen = 0, minTr = Infinity;
+      for (let i = 0; i < g.len; i++) {
+        const tr = scores[pOff + g.start + i];
+        if (tr < minTr) { minTr = tr; chosen = i; }
+      }
+      // Reward exact or near-optimal restoring move selection
+      fit += (g.targets[chosen] - g.targets[g.bestLocal]) + (chosen === g.bestLocal ? 0.75 : 0.0);
+    }
+    fitness[p] = fit;
+  }
+  return { fitness, wgCount: bCount * popCount };
+}
+
+function drawSparkline() {
+  const sp = document.getElementById("spark"), sctx = sp.getContext("2d");
+  sctx.clearRect(0, 0, sp.width, sp.height);
+  sctx.strokeStyle = "#2b344a"; sctx.beginPath();
+  sctx.moveTo(0, sp.height * 0.5); sctx.lineTo(sp.width, sp.height * 0.5); sctx.stroke();
+
+  if (winHistory.length < 2) return;
+  sctx.strokeStyle = "#88c0d0"; sctx.lineWidth = 1.8; sctx.beginPath();
+  const slice = winHistory.slice(-70);
+  for (let i = 0; i < slice.length; i++) {
+    const x = (i / (slice.length - 1)) * (sp.width - 6) + 3;
+    const y = (1.0 - Math.max(0.05, Math.min(0.95, slice[i]))) * (sp.height - 8) + 4;
+    if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  }
+  sctx.stroke();
+}
+
+async function runEvolutionGeneration() {
+  const popCount = +document.getElementById("popSel").value; // Even number: 8, 16, or 24
+  const half = popCount >> 1;
+  const epsList = [];
+  const t0 = performance.now();
+
+  // 1. Sample Antithetic (Mirrored) Offspring around meanGenome using diagSigma
+  popBuffer.set(meanGenome, 0);
+  for (let k = 0; k < half; k++) {
+    const eps = new Float32Array(W_COUNT);
+    const slotPlus  = 1 + 2 * k;
+    const slotMinus = 1 + 2 * k + 1;
+    for (let i = 0; i < W_COUNT; i++) {
+      const z = randn();
+      eps[i] = z;
+      const step = diagSigma[i] * z;
+      popBuffer[slotPlus  * W_COUNT + i] = Math.max(-1.5, Math.min(1.5, meanGenome[i] + step));
+      popBuffer[slotMinus * W_COUNT + i] = Math.max(-1.5, Math.min(1.5, meanGenome[i] - step));
+    }
+    epsList.push(eps);
+  }
+  popBuffer.set(priorGenome, (MAX_POP - 1) * W_COUNT);
+  if (gpu) gpu.device.queue.writeBuffer(gpu.weightBuf, 0, popBuffer);
+
+  // 2. Massive 2D WebGPU Dispatch: All offspring evaluated on shared midgame lesions simultaneously
+  const lesionRes = await evaluateLesionBatch2D(popCount, 1);
+  const rawFitness = new Float32Array(lesionRes.fitness);
+  let totalWG = lesionRes.wgCount;
+
+  // 3. Color-Balanced Self-Play Arena Clashes between Each Antithetic Pair (+eps vs -eps)
+  const animate = document.getElementById("watchChk").checked;
+  for (let k = 0; k < half; k++) {
+    if (!evolving) return;
+    const sPlus = 1 + 2 * k, sMinus = 1 + 2 * k + 1;
+    const openSt = randomOpening(4);
+    const g1 = await playFastClash(openSt, sPlus, sMinus, 20, animate && k === 0);
+    const g2 = await playFastClash(openSt, sMinus, sPlus, 20, false);
+    totalWG += g1.wgUsed + g2.wgUsed;
+    const netPlus = (g1.diff - g2.diff) * 0.45; // Balanced across White & Black
+    rawFitness[2 * k]     += netPlus;
+    rawFitness[2 * k + 1] -= netPlus;
+  }
+
+  // 4. Rank-Based Fitness Shaping (NES / CMA-ES Utility Weights, immune to outlier scale spikes)
+  const order = Array.from({ length: popCount }, (_, i) => i).sort((a, b) => rawFitness[b] - rawFitness[a]);
+  const utilities = new Float32Array(popCount);
+  let uSum = 0;
+  for (let rank = 0; rank < popCount; rank++) {
+    const u = Math.max(0.0, Math.log(popCount * 0.5 + 1.0) - Math.log(rank + 1.0));
+    utilities[order[rank]] = u;
+    uSum += u;
+  }
+  for (let i = 0; i < popCount; i++) utilities[i] = (utilities[i] / (uSum || 1)) - (1.0 / popCount);
+
+  // 5. Separable NES / Diagonal CMA-ES Mean & Step-Size Adaptation
+  const lrMean  = 0.55;
+  const lrSigma = 0.08;
+  const cSigma  = 0.18;
+  let stepNormSq = 0, sigMean = 0;
+
+  for (let i = 0; i < W_COUNT; i++) {
+    let gradMean = 0, gradCov = 0;
+    for (let k = 0; k < half; k++) {
+      const uPlus = utilities[2 * k], uMinus = utilities[2 * k + 1];
+      const z = epsList[k][i];
+      gradMean += (uPlus - uMinus) * z;
+      gradCov  += (uPlus + uMinus) * (z * z - 1.0);
+    }
+    const delta = lrMean * diagSigma[i] * gradMean;
+    meanGenome[i] = Math.max(-1.5, Math.min(1.5, meanGenome[i] + delta - 0.0015 * meanGenome[i]));
+    stepNormSq += delta * delta;
+
+    // Conjugate evolution path & log-sigma update clamped to [0.02, 0.22]
+    evoPathSigma[i] = (1.0 - cSigma) * evoPathSigma[i] + Math.sqrt(cSigma * (2.0 - cSigma)) * gradMean;
+    const covSignal = 0.65 * gradCov + 0.35 * (evoPathSigma[i] * evoPathSigma[i] - 1.0);
+    diagSigma[i] = Math.max(0.02, Math.min(0.22, diagSigma[i] * Math.exp(0.5 * lrSigma * covSignal)));
+    sigMean += diagSigma[i];
+  }
+  syncPopulationToGPU();
+
+  // 6. Benchmark Evolved Mean (Slot 0) vs Fixed Procedural Prior (Slot MAX_POP-1)
+  const benchOpen = randomOpening(4);
+  const b1 = await playFastClash(benchOpen, 0, MAX_POP - 1, 22, false);
+  const b2 = await playFastClash(benchOpen, MAX_POP - 1, 0, 22, false);
+  totalWG += b1.wgUsed + b2.wgUsed;
+  const margin = b1.diff - b2.diff;
+  const score01 = margin > 0.35 ? 1.0 : (margin < -0.35 ? 0.0 : 0.5);
+  winRateEMA = winRateEMA * 0.86 + score01 * 0.14;
+  winHistory.push(winRateEMA);
+
+  generation++;
+  const dt = performance.now() - t0;
+  const b64 = encodeGenomeB64(meanGenome);
+  document.getElementById("genomeIn").value = b64;
+  try { localStorage.setItem("nca_chess_evolved_b64", b64); } catch (_) {}
+
+  document.getElementById("genSt").textContent = generation;
+  document.getElementById("wrSt").textContent  = (winRateEMA * 100).toFixed(1) + "%";
+  document.getElementById("sigSt").textContent = `${(sigMean / W_COUNT).toFixed(3)} / ${Math.sqrt(stepNormSq).toFixed(2)}`;
+  document.getElementById("wg").textContent    = totalWG;
+  document.getElementById("ms").textContent    = dt.toFixed(0) + " ms/gen";
+  drawSparkline();
+  log(`Gen ${generation}: $popCountgenomesevolvedvia2DWebGPUself-play(${(winRateEMA*100).toFixed(1)}% vs prior).`);
+}
+
+async function evolutionLoop() {
+  while (evolving) {
+    await runEvolutionGeneration();
+    await new Promise(r => setTimeout(r, 10)); // Yield frame to UI
+  }
+}
+
+// ============================================================================
+// 6. INTERACTIVE HUMAN vs EVOLVED ORGANISM PLAY & LIVE HEATMAP RENDERER
+// ============================================================================
+let state = initState();
+let selectedSq = -1;
+let validTargets = [];
+let liveViz = new Float32Array(256);
+let busy = false;
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const log = (msg) => document.getElementById("log").textContent = msg;
+
+async function refreshFieldViz() {
+  const mode = +document.getElementById("setupSel").value;
+  const { scores, viz } = await runNCA2D([state.b], mode, -1.0, 1, 0, 6, true);
+  if (viz) liveViz = viz;
+  document.getElementById("tr").textContent = scores[0].toFixed(3);
+  draw();
+}
+
+async function engineHealTurn() {
+  if (evolving) return;
+  busy = true;
+  const mode = +document.getElementById("setupSel").value;
+  const moves = legalMoves(state);
+  if (moves.length === 0) {
+    const ksq = state.b.indexOf(-6);
+    log(isSquareAttacked(state.b, ksq, 1) ? "Checkmate! Evolved organism collapsed." : "Stalemate.");
+    busy = false; return;
+  }
+
+  const t0 = performance.now();
+  let chosen = moves[0], wgCount = 0, bestTrauma = Infinity;
+
+  if (mode < 4) {
+    const cand = moves.map(m => m.nxt.b);
+    wgCount = cand.length;
+    const { scores } = await runNCA2D(cand, mode, -1.0, 1, 0, 6, false);
+    for (let i = 0; i < moves.length; i++) {
+      if (scores[i] < bestTrauma) { bestTrauma = scores[i]; chosen = moves[i]; }
+    }
+  } else {
+    // Setup 4: 2-Ply Spinal Reflex using Evolved Mean Genome (Slot 0)
+    const batchBoards = [], spanMap = [];
+    for (let i = 0; i < moves.length; i++) {
+      const replies = legalMoves(moves[i].nxt);
+      if (replies.length === 0) {
+        const wK = moves[i].nxt.b.indexOf(6);
+        if (isSquareAttacked(moves[i].nxt.b, wK, -1)) { chosen = moves[i]; bestTrauma = -999; break; }
+        spanMap.push({ start: batchBoards.length, len: 1, stalemate: true });
+        batchBoards.push(moves[i].nxt.b);
+      } else {
+        const start = batchBoards.length;
+        for (const rep of replies) if (batchBoards.length < MAX_BOARDS) batchBoards.push(rep.nxt.b);
+        spanMap.push({ start, len: batchBoards.length - start, stalemate: false });
+      }
+    }
+    if (bestTrauma > -900) {
+      wgCount = batchBoards.length;
+      const { scores } = await runNCA2D(batchBoards, 4, -1.0, 1, 0, 6, false);
+      for (let i = 0; i < spanMap.length; i++) {
+        const sp = spanMap[i];
+        if (!sp.len) continue;
+        let worstCounter = sp.stalemate ? 0.0 : -Infinity;
+        for (let j = 0; j < sp.len; j++) if (scores[sp.start + j] > worstCounter) worstCounter = scores[sp.start + j];
+        if (worstCounter < bestTrauma) { bestTrauma = worstCounter; chosen = moves[i]; }
+      }
+    }
+  }
+
+  const dt = performance.now() - t0;
+  document.getElementById("wg").textContent = wgCount;
+  document.getElementById("ms").textContent = dt.toFixed(2) + " ms";
+
+  state = chosen.nxt;
+  await refreshFieldViz();
+
+  const wMoves = legalMoves(state);
+  if (wMoves.length === 0) {
+    const wksq = state.b.indexOf(6);
+    log(isSquareAttacked(state.b, wksq, -1) ? "Black organism constricted White King (Checkmate)." : "Draw by Stalemate.");
+  } else {
+    const cols = "abcdefgh";
+    log(`Gen ${generation} healed via $cols[chosen.f&7]${8-(chosen.f>>3)}->$cols[chosen.t&7]${8-(chosen.t>>3)} (trauma ${bestTrauma.toFixed(2)})`);
+  }
+  busy = false;
+}
+
+function draw() {
+  const S = 64;
+  ctx.clearRect(0, 0, 512, 512);
+  for (let sq = 0; sq < 64; sq++) {
+    const r = sq >> 3, c = sq & 7, light = ((r + c) & 1) === 0;
+    const base = light ? 30 : 20;
+    const seal   = Math.max(0, liveViz[sq * 4 + 2]);
+    const lesion = Math.max(0, liveViz[sq * 4 + 3]);
+    const flux   = Math.abs(liveViz[sq * 4 + 0]);
+    const R = Math.min(235, base + lesion * 155 + (selectedSq === sq ? 55 : 0));
+    const G = Math.min(225, base + seal * 135 + (selectedSq === sq ? 45 : 0));
+    const B = Math.min(240, base + 10 + flux * 115);
+    ctx.fillStyle = `rgb(${R|0},$G|0,${B|0})`;
+    ctx.fillRect(c * S, r * S, S, S);
+
+    if (validTargets.some(m => m.t === sq)) {
+      ctx.fillStyle = "rgba(235, 203, 139, 0.45)";
+      ctx.beginPath(); ctx.arc(c * S + 32, r * S + 32, 10, 0, Math.PI * 2); ctx.fill();
+    }
+    const p = state.b[sq];
+    if (p !== 0) {
+      ctx.font = "42px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = p > 0 ? "#f8fafc" : "#090b10";
+      ctx.strokeStyle = p > 0 ? "#090b10" : "#cbd5e1";
+      ctx.lineWidth = 1.4;
+      ctx.fillText(GLYPHS[p], c * S + 32, r * S + 34);
+      ctx.strokeText(GLYPHS[p], c * S + 32, r * S + 34);
+    }
+  }
+}
+
+cv.addEventListener("click", async (e) => {
+  if (evolving) { toggleEvo(false); state = initState(); await refreshFieldViz(); log("Paused evolution for live match."); return; }
+  if (busy || state.turn !== 1) return;
+  const rect = cv.getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
+  const sq = r * 8 + c;
+
+  const hit = validTargets.find(m => m.t === sq && (!m.promo || m.promo === 5));
+  if (hit) {
+    state = hit.nxt; selectedSq = -1; validTargets = [];
+    await refreshFieldViz();
+    setTimeout(engineHealTurn, 35);
+    return;
+  }
+  if (state.b[sq] > 0) {
+    selectedSq = sq; validTargets = legalMoves(state).filter(m => m.f === sq);
+  } else {
+    selectedSq = -1; validTargets = [];
+  }
+  draw();
+});
+
+function toggleEvo(forceState) {
+  evolving = forceState !== undefined ? forceState : !evolving;
+  const btn = document.getElementById("evoBtn");
+  btn.textContent = evolving ? "Pause Evolution (Play Now)" : "Start WebGPU Evolution";
+  btn.classList.toggle("active", evolving);
+  if (evolving) {
+    if (+document.getElementById("setupSel").value < 3) document.getElementById("setupSel").value = "4";
+    evolutionLoop();
+  }
+}
+
+document.getElementById("evoBtn").onclick = () => toggleEvo();
+
+document.getElementById("resetBtn").onclick = async () => {
+  if (evolving) toggleEvo(false);
+  state = initState(); selectedSq = -1; validTargets = [];
+  log(`New match vs Generation ${generation} organism.`);
+  await refreshFieldViz();
+};
+
+document.getElementById("priorBtn").onclick = async () => {
+  if (evolving) toggleEvo(false);
+  meanGenome.set(priorGenome);
+  diagSigma.fill(0.085); evoPathSigma.fill(0);
+  generation = 0; winRateEMA = 0.50; winHistory = [0.50];
+  localStorage.removeItem("nca_chess_evolved_b64");
+  syncPopulationToGPU();
+  document.getElementById("genSt").textContent = "0";
+  document.getElementById("wrSt").textContent = "50.0%";
+  document.getElementById("genomeIn").value = encodeGenomeB64(meanGenome);
+  drawSparkline();
+  log("Reset genome back to procedural morphogenetic prior.");
+  await refreshFieldViz();
+};
+
+document.getElementById("expBtn").onclick = () => {
+  const b64 = encodeGenomeB64(meanGenome);
+  document.getElementById("genomeIn").value = b64;
+  navigator.clipboard?.writeText(b64);
+  log("Copied quantized 664-byte INT8 GENOME_B64 to clipboard.");
+};
+
+document.getElementById("genomeIn").onchange = async (e) => {
+  const b64 = e.target.value.trim();
+  if (!b64) return;
+  try {
+    decodeGenomeB64(b64, meanGenome);
+    syncPopulationToGPU();
+    log("Imported custom INT8 genome into Slot 0.");
+    await refreshFieldViz();
+  } catch (_) { log("Invalid Base64 genome string."); }
+};
+
+document.getElementById("setupSel").onchange = refreshFieldViz;
+
+(async () => {
+  const ok = await initGPU();
+  document.getElementById("bk").textContent = ok ? "WebGPU (2D Pop x Board)" : "CPU Fallback";
+  document.getElementById("genomeIn").value = encodeGenomeB64(meanGenome);
+  drawSparkline();
+  await refreshFieldViz();
+})();
+</script>
+</body>
+</html>

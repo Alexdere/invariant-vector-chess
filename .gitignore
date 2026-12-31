@@ -1,0 +1,28 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Compiled binaries & build artifacts
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+coherent_arena
+uci_coherent_engine
+hodge_curl_hybrid
+hex_invariant_arena
+
+# Local caches & dependencies
+.cache/
+node_modules/
+.env
+.env.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
