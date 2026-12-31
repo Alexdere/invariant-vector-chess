@@ -1,0 +1,83 @@
+{
+  "core_focus": "STRICT NO-TREE (0-SEARCH) MODELS — pure present-field & cross-turn observables",
+  "observer_model": "NoTree-v2-Full (W_COUNT=700, quantized int8)",
+  "perspective_convention": "Collapsing (victim) side canonical frame across T-5..T with exact Z2 persistent field memory warm-started from max(0, T-7).",
+  "pgn_source": "/home/antigravity/invariant-vector-chess/branches/01_precedent_and_novelty_explorer/data/classic_masterpieces.pgn",
+  "pgn_games_total": 18,
+  "pgn_games_parsed": 17,
+  "pgn_collapses_used": 17,
+  "selfplay_games_mined": 135,
+  "selfplay_checkmates": 56,
+  "selfplay_queen_losses": 77,
+  "total_collapse_trajectories": 150,
+  "matched_calm_controls": 150,
+  "relative_plies": ["T-5","T-4","T-3","T-2","T-1","T"],
+  "observables": {
+    "trauma": [
+      {"ply":"T-5","collapse_mean":-3.3586,"collapse_sd":5.17398,"control_mean":-6.56667,"control_sd":5.67927,"cohens_d":0.590533,"welch_z":5.11416},
+      {"ply":"T-4","collapse_mean":-2.73596,"collapse_sd":5.10207,"control_mean":-6.66655,"control_sd":5.678,"cohens_d":0.728194,"welch_z":6.30634},
+      {"ply":"T-3","collapse_mean":-3.65029,"collapse_sd":5.62018,"control_mean":-6.65607,"control_sd":5.71269,"cohens_d":0.530435,"welch_z":4.5937},
+      {"ply":"T-2","collapse_mean":-3.22136,"collapse_sd":5.73954,"control_mean":-6.73031,"control_sd":5.70957,"cohens_d":0.612963,"welch_z":5.30841},
+      {"ply":"T-1","collapse_mean":-3.78933,"collapse_sd":6.25547,"control_mean":-6.72611,"control_sd":5.7556,"cohens_d":0.48859,"welch_z":4.23131},
+      {"ply":"T","collapse_mean":-2.9837,"collapse_sd":5.81875,"control_mean":-6.66919,"control_sd":5.96041,"cohens_d":0.625718,"welch_z":5.41888}
+    ],
+    "rho_csd": [
+      {"ply":"T-5","collapse_mean":0.164488,"collapse_sd":0.0071867,"control_mean":0.167454,"control_sd":0.00641084,"cohens_d":-0.435529,"welch_z":-3.77179},
+      {"ply":"T-4","collapse_mean":0.163293,"collapse_sd":0.00718852,"control_mean":0.167559,"control_sd":0.00637356,"cohens_d":-0.628048,"welch_z":-5.43906},
+      {"ply":"T-3","collapse_mean":0.163742,"collapse_sd":0.00699459,"control_mean":0.167504,"control_sd":0.00649737,"cohens_d":-0.557293,"welch_z":-4.8263},
+      {"ply":"T-2","collapse_mean":0.16305,"collapse_sd":0.00729735,"control_mean":0.167461,"control_sd":0.00659724,"cohens_d":-0.634148,"welch_z":-5.49189},
+      {"ply":"T-1","collapse_mean":0.162987,"collapse_sd":0.007596,"control_mean":0.167415,"control_sd":0.00672183,"cohens_d":-0.617375,"welch_z":-5.34663},
+      {"ply":"T","collapse_mean":0.163098,"collapse_sd":0.00784518,"control_mean":0.167329,"control_sd":0.00702173,"cohens_d":-0.568269,"welch_z":-4.92136}
+    ],
+    "tissue_tear": [
+      {"ply":"T-5","collapse_mean":0.126889,"collapse_sd":0.110392,"control_mean":0.107838,"control_sd":0.0755128,"cohens_d":0.201432,"welch_z":1.74445},
+      {"ply":"T-4","collapse_mean":0.0884315,"collapse_sd":0.0363719,"control_mean":0.115329,"control_sd":0.0897768,"cohens_d":-0.392702,"welch_z":-3.4009},
+      {"ply":"T-3","collapse_mean":0.15294,"collapse_sd":0.103916,"control_mean":0.107852,"control_sd":0.0765041,"cohens_d":0.494129,"welch_z":4.27928},
+      {"ply":"T-2","collapse_mean":0.0846289,"collapse_sd":0.0297111,"control_mean":0.129036,"control_sd":0.091266,"cohens_d":-0.654315,"welch_z":-5.66654},
+      {"ply":"T-1","collapse_mean":0.160253,"collapse_sd":0.0979414,"control_mean":0.108243,"control_sd":0.0805108,"cohens_d":0.580138,"welch_z":5.02415},
+      {"ply":"T","collapse_mean":0.086515,"collapse_sd":0.0312495,"control_mean":0.119112,"control_sd":0.0854861,"cohens_d":-0.506473,"welch_z":-4.38618}
+    ],
+    "wall_backpressure": [
+      {"ply":"T-5","collapse_mean":0.450272,"collapse_sd":0.050615,"control_mean":0.461487,"control_sd":0.0758732,"cohens_d":-0.173902,"welch_z":-1.50604},
+      {"ply":"T-4","collapse_mean":0.452431,"collapse_sd":0.0511649,"control_mean":0.46307,"control_sd":0.0754172,"cohens_d":-0.165081,"welch_z":-1.42965},
+      {"ply":"T-3","collapse_mean":0.456779,"collapse_sd":0.0503868,"control_mean":0.464396,"control_sd":0.0766367,"cohens_d":-0.11745,"welch_z":-1.01715},
+      {"ply":"T-2","collapse_mean":0.457989,"collapse_sd":0.0506467,"control_mean":0.466344,"control_sd":0.0770811,"cohens_d":-0.128111,"welch_z":-1.10948},
+      {"ply":"T-1","collapse_mean":0.461298,"collapse_sd":0.0510305,"control_mean":0.467759,"control_sd":0.0772634,"cohens_d":-0.0986778,"welch_z":-0.854575},
+      {"ply":"T","collapse_mean":0.457773,"collapse_sd":0.0531374,"control_mean":0.469827,"control_sd":0.0788314,"cohens_d":-0.179313,"welch_z":-1.55289}
+    ],
+    "local_curl": [
+      {"ply":"T-5","collapse_mean":0.197069,"collapse_sd":0.0283411,"control_mean":0.192027,"control_sd":0.0319062,"cohens_d":0.167102,"welch_z":1.44714},
+      {"ply":"T-4","collapse_mean":0.194354,"collapse_sd":0.0283551,"control_mean":0.19491,"control_sd":0.0288462,"cohens_d":-0.0194425,"welch_z":-0.168377},
+      {"ply":"T-3","collapse_mean":0.188714,"collapse_sd":0.030246,"control_mean":0.196138,"control_sd":0.0296193,"cohens_d":-0.248012,"welch_z":-2.14785},
+      {"ply":"T-2","collapse_mean":0.200641,"collapse_sd":0.0285777,"control_mean":0.196864,"control_sd":0.0305025,"cohens_d":0.12778,"welch_z":1.10661},
+      {"ply":"T-1","collapse_mean":0.193566,"collapse_sd":0.0284173,"control_mean":0.199186,"control_sd":0.0309948,"cohens_d":-0.189003,"welch_z":-1.63681},
+      {"ply":"T","collapse_mean":0.185994,"collapse_sd":0.0287757,"control_mean":0.198362,"control_sd":0.0328368,"cohens_d":-0.400628,"welch_z":-3.46954}
+    ]
+  },
+  "sample_trajectories": [
+    {"source":"masterpiece_pgn","label":"Paris Opera Game","collapse_type":"checkmate","victim_side":-1,"collapse_ply":33,"trauma":[-6.6002,-4.5665,-6.1182,-6.4618,-7.8959,-8.0645],"rho_csd":[0.16144,0.15988,0.1602,0.15995,0.1642,0.16472],"tissue_tear":[0.080994,0.11344,0.14919,0.067938,0.13801,0.05946],"wall_backpressure":[0.50974,0.51441,0.52309,0.52263,0.52767,0.52113],"local_curl":[0.20205,0.2006,0.18742,0.19099,0.16801,0.16465]},
+    {"source":"masterpiece_pgn","label":"The Immortal Game","collapse_type":"checkmate","victim_side":-1,"collapse_ply":45,"trauma":[-8.842,-8.1131,-8.2967,-8.0225,-11.973,-12.257],"rho_csd":[0.17436,0.17153,0.17151,0.17082,0.1783,0.17815],"tissue_tear":[0.10497,0.11679,0.33195,0.065185,0.14749,0.065066],"wall_backpressure":[0.43968,0.44637,0.44367,0.44577,0.44631,0.44462],"local_curl":[0.23059,0.2179,0.22084,0.22219,0.23732,0.24281]},
+    {"source":"masterpiece_pgn","label":"The Evergreen Game","collapse_type":"checkmate","victim_side":-1,"collapse_ply":47,"trauma":[-10.793,-10.765,-9.0616,-9.0511,-9.4359,-7.4357],"rho_csd":[0.16317,0.16305,0.15985,0.15958,0.15916,0.15792],"tissue_tear":[0.33367,0.066237,0.31796,0.06754,0.33637,0.12154],"wall_backpressure":[0.52581,0.5198,0.52427,0.5262,0.52748,0.54003],"local_curl":[0.20481,0.20931,0.21649,0.22755,0.22896,0.19647]},
+    {"source":"masterpiece_pgn","label":"New York - Marshall Attack","collapse_type":"resignation_terminal","victim_side":-1,"collapse_ply":71,"trauma":[-3.3498,-1.6338,-1.7411,-1.3881,-1.9905,-0.92579],"rho_csd":[0.1495,0.14571,0.14658,0.14557,0.14832,0.14522],"tissue_tear":[0.13688,0.12136,0.034923,0.036951,0.10892,0.081783],"wall_backpressure":[0.57323,0.57052,0.56469,0.56463,0.5651,0.58698],"local_curl":[0.15179,0.13636,0.14263,0.13943,0.17091,0.17466]},
+    {"source":"masterpiece_pgn","label":"Game of the Century","collapse_type":"checkmate","victim_side":1,"collapse_ply":82,"trauma":[-1.2797,-1.7137,-1.4965,-1.5446,-1.5822,-2.3012],"rho_csd":[0.15358,0.15489,0.15395,0.15463,0.15469,0.15777],"tissue_tear":[0.30624,0.10479,0.30918,0.10198,0.31189,0.066038],"wall_backpressure":[0.54361,0.54529,0.54981,0.54935,0.54644,0.55101],"local_curl":[0.21209,0.21251,0.20968,0.19753,0.20525,0.20115]},
+    {"source":"masterpiece_pgn","label":"Rubinstein's Immortal","collapse_type":"queen_loss","victim_side":-1,"collapse_ply":45,"trauma":[-6.6348,-6.2373,-6.1596,-5.9748,-8.1265,-6.8212],"rho_csd":[0.16268,0.16148,0.16162,0.16145,0.16161,0.16118],"tissue_tear":[0.11354,0.058413,0.078922,0.029867,0.14069,0.061698],"wall_backpressure":[0.50308,0.51065,0.50247,0.49622,0.52573,0.52117],"local_curl":[0.23939,0.2424,0.22274,0.21763,0.20672,0.21514]},
+    {"source":"masterpiece_pgn","label":"Vienna Miniature","collapse_type":"checkmate","victim_side":-1,"collapse_ply":21,"trauma":[-6.3357,-5.837,-8.5608,-8.5543,-8.0431,-7.9586],"rho_csd":[0.16004,0.15739,0.16443,0.1649,0.16232,0.16248],"tissue_tear":[0.16248,0.067827,0.33152,0.067562,0.31568,0.055819],"wall_backpressure":[0.46386,0.46067,0.46211,0.45001,0.45758,0.45169],"local_curl":[0.23076,0.23226,0.22506,0.22996,0.23198,0.22995]},
+    {"source":"masterpiece_pgn","label":"Kasparov's Immortal","collapse_type":"queen_loss","victim_side":-1,"collapse_ply":75,"trauma":[-5.1437,-5.2223,-5.4719,-5.332,-7.6016,-5.9727],"rho_csd":[0.14854,0.1492,0.15015,0.15007,0.15287,0.15329],"tissue_tear":[0.30696,0.066682,0.10644,0.059823,0.13595,0.1201],"wall_backpressure":[0.56382,0.55216,0.56033,0.55773,0.57587,0.55151],"local_curl":[0.17352,0.18391,0.2087,0.2017,0.18798,0.17089]},
+    {"source":"masterpiece_pgn","label":"World Chess Championship 1985","collapse_type":"queen_loss","victim_side":1,"collapse_ply":70,"trauma":[-2.6479,-2.7875,-4.7948,-3.9666,-6.1271,-4.4988],"rho_csd":[0.15418,0.15658,0.15485,0.15118,0.14959,0.14941],"tissue_tear":[0.092405,0.10577,0.12702,0.10438,0.1377,0.10746],"wall_backpressure":[0.53206,0.52715,0.54146,0.53669,0.55632,0.5487],"local_curl":[0.23094,0.25879,0.24548,0.24279,0.21096,0.19143]},
+    {"source":"masterpiece_pgn","label":"Deep Blue vs Kasparov Rematch","collapse_type":"queen_loss","victim_side":-1,"collapse_ply":35,"trauma":[-6.4903,-6.0479,-6.4159,-6.7065,-8.2363,-6.6881],"rho_csd":[0.16172,0.161,0.16129,0.16226,0.16301,0.16432],"tissue_tear":[0.04406,0.050106,0.079925,0.067544,0.08671,0.1068],"wall_backpressure":[0.44489,0.44637,0.44593,0.44446,0.44742,0.4411],"local_curl":[0.23112,0.23469,0.23639,0.23181,0.22034,0.23545]},
+    {"source":"masterpiece_pgn","label":"Lasker vs Thomas","collapse_type":"checkmate","victim_side":-1,"collapse_ply":35,"trauma":[-6.1797,-6.5582,-5.9773,-6.3495,-6.0102,-5.8122],"rho_csd":[0.17004,0.17082,0.16789,0.1696,0.16621,0.16722],"tissue_tear":[0.29999,0.066983,0.31343,0.065951,0.31764,0.14255],"wall_backpressure":[0.43456,0.43794,0.43624,0.44488,0.44812,0.44489],"local_curl":[0.22573,0.22534,0.22635,0.23817,0.23874,0.23856]},
+    {"source":"masterpiece_pgn","label":"Legal's Mate","collapse_type":"checkmate","victim_side":-1,"collapse_ply":13,"trauma":[-5.4713,-4.5664,-5.8521,-5.149,-5.2776,-5.3656],"rho_csd":[0.17107,0.16912,0.17164,0.16957,0.17175,0.1735],"tissue_tear":[0.035207,0.12083,0.11403,0.078134,0.31898,0.11173],"wall_backpressure":[0.42727,0.40349,0.40579,0.40982,0.41009,0.41635],"local_curl":[0.22499,0.23872,0.26324,0.25805,0.27041,0.23926]},
+    {"source":"masterpiece_pgn","label":"Scholar's Mate","collapse_type":"checkmate","victim_side":-1,"collapse_ply":7,"trauma":[-4.2457,-3.8313,-5.1916,-5.0507,-6.0846,-5.6195],"rho_csd":[0.16414,0.16386,0.16637,0.16653,0.16911,0.16697],"tissue_tear":[0.050036,0.058186,0.10745,0.059549,0.10563,0.082646],"wall_backpressure":[0.45013,0.45028,0.45052,0.44738,0.44397,0.44658],"local_curl":[0.12315,0.13325,0.17342,0.19211,0.2109,0.21117]},
+    {"source":"masterpiece_pgn","label":"American Chess Congress","collapse_type":"queen_loss","victim_side":-1,"collapse_ply":35,"trauma":[-6.3441,-6.4641,-6.791,-6.5619,-8.2283,-7.0707],"rho_csd":[0.15848,0.15936,0.15964,0.15911,0.16159,0.16267],"tissue_tear":[0.085135,0.060116,0.081246,0.061688,0.13329,0.073893],"wall_backpressure":[0.48041,0.48215,0.48631,0.47942,0.48824,0.46997],"local_curl":[0.20434,0.20585,0.20477,0.21466,0.19674,0.18525]},
+    {"source":"masterpiece_pgn","label":"Hastings 1895","collapse_type":"resignation_terminal","victim_side":-1,"collapse_ply":49,"trauma":[-2.712,-3.1947,-2.9745,-3.3152,-2.7784,-2.4381],"rho_csd":[0.15609,0.15657,0.15542,0.15616,0.15365,0.15169],"tissue_tear":[0.3228,0.066543,0.32513,0.062911,0.33111,0.078739],"wall_backpressure":[0.47301,0.47149,0.47723,0.47412,0.47671,0.48388],"local_curl":[0.19121,0.17592,0.16996,0.18079,0.18181,0.16903]},
+    {"source":"masterpiece_pgn","label":"AVRO 1938","collapse_type":"resignation_terminal","victim_side":-1,"collapse_ply":81,"trauma":[-8.9089,-8.89,-8.9903,-9.0813,-8.9511,-8.9732],"rho_csd":[0.16475,0.1646,0.16438,0.16412,0.16514,0.16561],"tissue_tear":[0.10719,0.14144,0.1067,0.033569,0.10395,0.14427],"wall_backpressure":[0.5925,0.59632,0.59503,0.59847,0.59045,0.59576],"local_curl":[0.15996,0.16351,0.16296,0.16291,0.15846,0.15705]},
+    {"source":"masterpiece_pgn","label":"The Polish Immortal","collapse_type":"checkmate","victim_side":1,"collapse_ply":44,"trauma":[-8.1135,-7.7334,-9.2706,-9.4027,-11.575,-11.662],"rho_csd":[0.16586,0.16552,0.16534,0.16693,0.16486,0.16579],"tissue_tear":[0.04247,0.061962,0.34698,0.11018,0.097578,0.026191],"wall_backpressure":[0.44294,0.44588,0.44053,0.43941,0.45116,0.46085],"local_curl":[0.22668,0.2393,0.2077,0.19978,0.19427,0.19448]},
+    {"source":"selfplay_mined","label":"sp_1","collapse_type":"checkmate","victim_side":1,"collapse_ply":42,"trauma":[3.8282,3.5137,3.324,3.619,3.7313,4.0691],"rho_csd":[0.15444,0.15678,0.15617,0.15685,0.15446,0.15307],"tissue_tear":[0.31565,0.070317,0.089191,0.070332,0.046053,0.10194],"wall_backpressure":[0.46798,0.46656,0.46275,0.46744,0.47758,0.47124],"local_curl":[0.2023,0.20356,0.2005,0.21514,0.22004,0.20561]},
+    {"source":"selfplay_mined","label":"sp_2","collapse_type":"checkmate","victim_side":-1,"collapse_ply":53,"trauma":[-4.8397,-4.332,-4.6911,-3.4623,-2.5176,-1.626],"rho_csd":[0.16523,0.16527,0.16587,0.16419,0.16285,0.16327],"tissue_tear":[0.038205,0.093817,0.085101,0.10882,0.10927,0.12106],"wall_backpressure":[0.45146,0.4672,0.46631,0.4751,0.47152,0.4852],"local_curl":[0.20108,0.19681,0.20793,0.20728,0.19997,0.19818]},
+    {"source":"selfplay_mined","label":"sp_3","collapse_type":"queen_loss","victim_side":1,"collapse_ply":10,"trauma":[-4.8006,-4.8062,-5.3282,-5.2845,-5.141,-3.633],"rho_csd":[0.16852,0.16864,0.16877,0.16952,0.16954,0.17044],"tissue_tear":[0.041203,0.065567,0.062286,0.096837,0.084313,0.068838],"wall_backpressure":[0.39585,0.39639,0.39574,0.39204,0.39227,0.38166],"local_curl":[0.16411,0.14747,0.14819,0.17212,0.20286,0.17962]},
+    {"source":"selfplay_mined","label":"sp_4","collapse_type":"queen_loss","victim_side":1,"collapse_ply":10,"trauma":[-6.3334,-5.2082,-8.0588,-8.0177,-9.3839,-8.1065],"rho_csd":[0.16809,0.16593,0.16593,0.16652,0.16453,0.16554],"tissue_tear":[0.044252,0.12527,0.13043,0.09563,0.13613,0.067974],"wall_backpressure":[0.42115,0.42574,0.43745,0.43234,0.4408,0.43713],"local_curl":[0.21017,0.19339,0.16334,0.21149,0.17809,0.16701]},
+    {"source":"selfplay_mined","label":"sp_5","collapse_type":"checkmate","victim_side":1,"collapse_ply":38,"trauma":[2.7757,3.7701,3.6352,3.9614,4.4609,4.3256],"rho_csd":[0.16594,0.16217,0.16377,0.16346,0.16135,0.16155],"tissue_tear":[0.043492,0.079472,0.046242,0.064511,0.32036,0.051119],"wall_backpressure":[0.42541,0.43659,0.44762,0.45677,0.45645,0.45423],"local_curl":[0.20203,0.20435,0.21008,0.21543,0.20344,0.20488]},
+    {"source":"selfplay_mined","label":"sp_6","collapse_type":"queen_loss","victim_side":-1,"collapse_ply":25,"trauma":[-8.437,-8.5331,-8.0007,-7.9667,-8.2342,-6.3695],"rho_csd":[0.17244,0.173,0.17083,0.17227,0.17222,0.17123],"tissue_tear":[0.32984,0.10844,0.30072,0.099306,0.063623,0.13325],"wall_backpressure":[0.43639,0.43077,0.43045,0.4263,0.42268,0.41408],"local_curl":[0.23498,0.21853,0.21297,0.238,0.22926,0.23446]},
+    {"source":"selfplay_mined","label":"sp_7","collapse_type":"checkmate","victim_side":1,"collapse_ply":26,"trauma":[4.183,4.6702,4.2134,5.3711,5.1202,5.1892],"rho_csd":[0.15015,0.14886,0.15042,0.1484,0.14921,0.14819],"tissue_tear":[0.33082,0.082356,0.09449,0.11161,0.099361,0.057912],"wall_backpressure":[0.46198,0.48364,0.4753,0.48282,0.48641,0.47714],"local_curl":[0.1498,0.14479,0.15109,0.13547,0.15086,0.15065]}
+  ]
+}

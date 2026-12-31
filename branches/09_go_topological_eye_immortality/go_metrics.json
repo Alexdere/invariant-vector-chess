@@ -1,0 +1,78 @@
+{
+  "core_focus": "STRICT NO-TREE (1-Ply / 0-Search) 7x7 Go Organism — Discrete Topology Trilogy (Chess -> Hex -> Go)",
+  "rules": "7x7 Tromp-Taylor Go (group liberty capture, multi-group capture, suicide ban, Zobrist positional superko, pass, area scoring)",
+  "komi": 5.5,
+  "board_size": 7,
+  "n_cells": 49,
+  "channels": 6,
+  "in_dim": 24,
+  "hid_dim": 16,
+  "k_ticks": 6,
+  "w_count": 509,
+  "layout": "W1[0..383] (24x16) | B1[384..399] (16) | W2[400..495] (16x6) | B2[496..501] (6) | U[502..507] (6) | leak[508] (1)",
+  "stencils": "S[0..5] Self | O[0..5] 4-Ortho mean | D[0..5] 4-Diag corner mean | L[0..5] Ortho shear gradient (O - S)",
+  "seeds": "ch0: stone polarity (+1 Self, -1 Enemy, 0 Empty) | ch1: deg/4.0 | ch2: min(liberties,4)/4.0 (0 empty) | ch3..5: 0",
+  "quant_scale": "int8 = round(clamp(w,-1.5,1.5) * 127/1.5)",
+  "b64_length": 680,
+  "go_genome_b64": "HQr+7wbo4vMOIvgYGh4pC+vn9dYSEQr8AhoGHDPl9yTx8Bjk6PgG7ur+9BTPJ9IkL+QM5QbvCvX45fHdCv3ZFgEa/AcJ7s4dJBPcDObcCvn7I8gB/fsNGs7oBdPyF/0F6vn34hca+uXxKiDUIy7l49LeBvsVyBT4FQj2DdQR0A0A+PzRFtQL5O/p3wYJAhni9wT96yXpPzH9+ATu//D/BQzrzN/pEAsoCBwXC+cf8dn+/uoB8/8K7Njy7u0GE/Te5+n6AyP++uQcDDAT9/ENCfL/6ADwAdfo7MgFJSVI5xLpCvYk4w3gG/oOE84AAL4T6/Lz+A4M4TMA0egQ9/geCgBGHx8WDAEuFM7zDf4O7+fkHB8I8P/iBRcR4y0ICv0C7/8B/QUC/fMZxBgQGfAO0/sBIeMn7x4uCTTmzxQBDQju/g4e7AS4KBkSG/zuxRYP7Qrn8BAj8w/k/dgGCBrf8gYJ1Ofc7x769hkM6OsJCvcR9AbwEQIB9Af6DtIUJCzwCu/kwOwR5fjI8O3aARwJ/vAS+AsjG9wKFulO2BHtBwrmBRrg5tHrBf/o6R/6FxLUBd0f59vw9BjiDPjkKNwKESTzHeEXGArw1v321xztHAP3/ega+jDcOCLW6gMJ5h3q+8rO8QfdINff9gXz297vIg4t7QXy9ELFMgAU7u4=",
+  "gen0_genome_b64": "/fz+AwQC/AL//fz8Af78/f/8Afn+AfsD//v/BAT9/Pr4CAP9//8F/wT6/fn6BgH/AAAEA/4BAQP//v///AMCAwD9AQH///gFA//7AAQDAAf//voEAP8DAAcCAfkFA/z/A/oAAfr+AvwABv/8BPkAAvsGAQD+AgH/AwMAAv0D/v4CCAUABv0IAf78AQL8/P/9AgAD/P4BBAIB/AIGAAL8/gL+AAP+BPwC/wb/Bf8B+QH7BP79A/v/AQD+/QL9Bf38+P8C/PwE/AP/BAYEAPsE+gABAwYBAf8CBPv/BQEHA/wAAvwC/wMD//8B+foCBP0CAAABBAP+AAD/Av3/Avz7Av8CAQMB/AQB/vr+Av8ABfv9/AUC///+/wL/AwD7/vwGAv4D/AD9+QQA/vsBAQT9/vkCAwIC//wDAQX9AgQAA/oHAP/+BP4ABfv8/QYF/wEG/gD7+/n+BgP4AAEAAv/9+gIFAAf//fwB/AL///0D/fn8AAP8Bvr8AAQDAfz/BwgABAf7A/oAAv37+/0B/gABA/8A//sFAP0DA/0GAwH/Af/7/gMFAP8C/AEA/QQA/f0H/f79Bv75APoEAv4DAv4B+gABAv//AgT/Av8F/wX9AgIBBAD+/QEEBQQBAP8CAgP+Avz+AAP6/QEEAgQC/wL8AP37/v0CAQMA+gP7BgA=",
+  "generations": 80,
+  "selected_champion_gen": 49,
+  "pop_size": 32,
+  "worker_threads": 2,
+  "tourn_games_per_pairing": 200,
+  "max_plies": 120,
+  "evo_seconds": 1708,
+  "tourn_seconds": 112,
+  "quant_max_abs_err": 0.0058839023,
+  "symmetry_check_err": 0.00000000e+00,
+  "d4_equivariance_err": 0.00000000e+00,
+  "emergent_invariants": {
+    "leak": 0.218346,
+    "mean_rho_game": 0.480508,
+    "mean_rho_probe": 0.552497,
+    "coh_residual_game": 0.0477185,
+    "gen0_leak": 0.255,
+    "gen0_mean_rho_probe": 0.0609897
+  },
+  "trilogy_comparison": {
+    "chess_684p": {"leak": 0.2633, "rho": 0.1627},
+    "hex_509p": {"leak": 0.2735, "rho": 0.2698},
+    "go_509p": {"leak": 0.2183, "rho": 0.4805}
+  },
+  "two_eye_probe": {
+    "total_shapes": 120,
+    "matched_control": "EXACT 8 Black + 8 White stones, 1 connected Black group, EXACT 2 total Black liberties on ALL 120 shapes",
+    "two_eye_alive_separated": true,
+    "delta_two_vs_single": -0.00924492,
+    "delta_two_vs_eyeless": -0.0181471,
+    "classes": [
+      {"class":"two_eye_alive","count":40,"mean_black_stones":8,"mean_white_stones":8,"mean_black_libs":2,"mean_strict_eyes":2,"gen0_mean_trauma":0.0160429,"gen0_mean_rho":0.0607927,"champ_mean_trauma":0.438676,"champ_std_trauma":0.00176472,"champ_mean_value":-0.438676,"champ_lib_weighted_energy":0.558459,"champ_mean_rho":0.555939,"champ_diag_signal":1.07299},
+      {"class":"single_eye_vulnerable","count":40,"mean_black_stones":8,"mean_white_stones":8,"mean_black_libs":2,"mean_strict_eyes":1,"gen0_mean_trauma":0.0159395,"gen0_mean_rho":0.0609582,"champ_mean_trauma":0.447921,"champ_std_trauma":0.00539668,"champ_mean_value":-0.447921,"champ_lib_weighted_energy":0.563402,"champ_mean_rho":0.549154,"champ_diag_signal":1.07064},
+      {"class":"false_eye_eyeless","count":40,"mean_black_stones":8,"mean_white_stones":8,"mean_black_libs":2,"mean_strict_eyes":0,"gen0_mean_trauma":0.0159713,"gen0_mean_rho":0.0612183,"champ_mean_trauma":0.456823,"champ_std_trauma":0.00755254,"champ_mean_value":-0.456823,"champ_lib_weighted_energy":0.570736,"champ_mean_rho":0.552398,"champ_diag_signal":1.06998}
+    ],
+    "presets": {
+      "two_eye_alive": [0,1,0,1,1,-1,0,1,1,1,1,1,-1,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "single_eye_vulnerable": [0,1,1,1,1,0,0,1,1,1,1,-1,-1,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "false_eye_eyeless": [1,1,1,1,0,-1,0,1,1,1,1,0,-1,0,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    }
+  },
+  "generation_history": [
+    {"gen":0,"mean_fit":0.625741,"mean_win":0.28125,"mean_area":-12.0938,"mean_cone":0.340444,"mean_rho":0.196668,"mean_coh":1,"leak":0.255,"eye_trauma":0.0114678,"single_trauma":0.0113639,"false_trauma":0.0113891},
+    {"gen":1,"mean_fit":0.737364,"mean_win":0.3125,"mean_area":-8.35938,"mean_cone":0.543608,"mean_rho":0.200999,"mean_coh":1,"leak":0.24713,"eye_trauma":0.0435341,"single_trauma":0.043464,"false_trauma":0.0434929},
+    {"gen":10,"mean_fit":0.562594,"mean_win":0.28125,"mean_area":-6.21875,"mean_cone":0.173242,"mean_rho":0.29564,"mean_coh":1,"leak":0.232637,"eye_trauma":0.0642021,"single_trauma":0.0696178,"false_trauma":0.074113},
+    {"gen":20,"mean_fit":0.679172,"mean_win":0.257812,"mean_area":-5.80469,"mean_cone":0.492061,"mean_rho":0.354283,"mean_coh":1,"leak":0.230409,"eye_trauma":-0.147334,"single_trauma":-0.138536,"false_trauma":-0.133416},
+    {"gen":30,"mean_fit":0.719511,"mean_win":0.328125,"mean_area":-4.3125,"mean_cone":0.458614,"mean_rho":0.361776,"mean_coh":1,"leak":0.242938,"eye_trauma":0.119224,"single_trauma":0.130155,"false_trauma":0.136909},
+    {"gen":40,"mean_fit":0.736616,"mean_win":0.382812,"mean_area":-2.19531,"mean_cone":0.380235,"mean_rho":0.421174,"mean_coh":1,"leak":0.234735,"eye_trauma":0.351887,"single_trauma":0.361833,"false_trauma":0.371399},
+    {"gen":50,"mean_fit":0.682793,"mean_win":0.320312,"mean_area":-4.41406,"mean_cone":0.38043,"mean_rho":0.487838,"mean_coh":1,"leak":0.215588,"eye_trauma":0.456124,"single_trauma":0.465895,"false_trauma":0.475039},
+    {"gen":60,"mean_fit":0.713047,"mean_win":0.3125,"mean_area":-3.98438,"mean_cone":0.462143,"mean_rho":0.550691,"mean_coh":1,"leak":0.195297,"eye_trauma":0.590828,"single_trauma":0.602644,"false_trauma":0.613803},
+    {"gen":70,"mean_fit":0.763689,"mean_win":0.421875,"mean_area":-3.46094,"mean_cone":0.396885,"mean_rho":0.612216,"mean_coh":1,"leak":0.182793,"eye_trauma":0.471122,"single_trauma":0.484381,"false_trauma":0.497446},
+    {"gen":80,"mean_fit":0.716641,"mean_win":0.351562,"mean_area":-5.16406,"mean_cone":0.415443,"mean_rho":0.618967,"mean_coh":1,"leak":0.17573,"eye_trauma":0.417123,"single_trauma":0.432376,"false_trauma":0.447859}
+  ],
+  "tournament_results": [
+    {"agent_a":"Go-NoTree-1Ply","agent_b":"Gen0-FlatPrior-0Tree","framing_tag":"CORE FOCUS — STRICT 0-TREE (1-PLY)","games":200,"wins_a":200,"wins_b":0,"score_rate":1,"ci95":[0.981155,1],"elo_diff":1040.39},
+    {"agent_a":"Go-NoTree-1Ply","agent_b":"Local-Contact-0Tree","framing_tag":"CORE FOCUS — STRICT 0-TREE (1-PLY)","games":200,"wins_a":55,"wins_b":145,"score_rate":0.275,"ci95":[0.217797,0.340683],"elo_diff":-168.402},
+    {"agent_a":"Go-NoTree-1Ply","agent_b":"Random-Legal","framing_tag":"CORE FOCUS — STRICT 0-TREE (1-PLY)","games":200,"wins_a":199,"wins_b":1,"score_rate":0.995,"ci95":[0.972226,0.999117],"elo_diff":919.541},
+    {"agent_a":"Go-2Ply","agent_b":"Go-NoTree-1Ply","framing_tag":"[OUTSIDE CORE FOCUS — AUXILIARY 2-PLY TREE YARDSTICK]","games":200,"wins_a":135,"wins_b":65,"score_rate":0.675,"ci95":[0.60732,0.736084],"elo_diff":126.968}
+  ]
+}

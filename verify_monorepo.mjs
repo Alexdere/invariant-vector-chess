@@ -30,8 +30,8 @@ runNodeTest("branches/01_precedent_and_novelty_explorer/test_precedent.mjs");
 runNodeTest("branches/02_uci_and_lichess_bot_bridge/test_uci.mjs");
 runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs");
 
-// 2. Validate required JSON artifacts parse cleanly
-console.log("\n>>> Checking key JSON artifacts");
+// 2. Validate ALL required JSON artifacts across v1 and branches 01-09
+console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-09)");
 const requiredJson = [
   "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
   "versions/v1_invariant_vector_core/arena/champion_genome.json",
@@ -42,7 +42,12 @@ const requiredJson = [
   "branches/01_precedent_and_novelty_explorer/data/champion_precedent_study.json",
   "branches/03_quotient_url_and_living_audio_lab/dist/deluxe_budget.json",
   "branches/04_hodge_laplacian_and_pn_hybrid_lab/tactical_suite_bench.json",
-  "branches/05_cross_topology_hex_invariant_lab/hex_metrics.json"
+  "branches/05_cross_topology_hex_invariant_lab/hex_metrics.json",
+  "branches/06_temporal_continuity_and_wall_backpressure/notree_v2_metrics.json",
+  "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json",
+  "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
+  "branches/08_downhill_water_wind_shear_control/downhill_metrics.json",
+  "branches/09_go_topological_eye_immortality/go_metrics.json"
 ];
 for (const rel of requiredJson) {
   const full = path.join(ROOT, rel);
@@ -51,23 +56,33 @@ for (const rel of requiredJson) {
   console.log(`PASS JSON: ${rel}`);
 }
 
-// 3. Syntax-check every non-v0 HTML file's inline <script> blocks
-console.log("\n>>> Syntax-checking all v1 & branch HTML files");
+// 3. Verify GUIDE_FOR_HUMANS.md exists
+assert.ok(fs.existsSync(path.join(ROOT, "GUIDE_FOR_HUMANS.md")), "Missing GUIDE_FOR_HUMANS.md");
+console.log("PASS DOC: GUIDE_FOR_HUMANS.md");
+
+// 4. Syntax-check every non-v0 HTML file's inline <script> blocks
+console.log("\n>>> Syntax-checking all v1 & branch HTML files (01-09)");
 const allFiles = walk(ROOT);
+let htmlCount = 0;
 for (const f of allFiles) {
   const rel = path.relative(ROOT, f);
   if (!f.endsWith(".html") || rel.startsWith("versions/v0_original_google_doc/")) continue;
   const html = fs.readFileSync(f, "utf8");
-  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+  const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length > 0, `No <script> in ${rel}`);
   for (const m of scripts) {
-    if (/\bexport\s/.test(m[1]) || /\bimport\s/.test(m[1])) continue;
-    new vm.Script(m[1], { filename: rel });
+    const attrs = m[1] || "";
+    const body = m[2];
+    if (/application\/json/i.test(attrs)) { JSON.parse(body); continue; }
+    if (/\bexport\s/.test(body) || /\bimport\s/.test(body)) continue;
+    new vm.Script(body, { filename: rel });
   }
   console.log(`PASS HTML JS: ${rel}`);
+  htmlCount++;
 }
+assert.ok(htmlCount >= 12, `Expected >=12 HTML labs/builds, found ${htmlCount}`);
 
-// 4. Verify zero compiled ELF binaries or __pycache__ directories remain
+// 5. Cleanliness gate: zero ELF binaries, zero __pycache__
 console.log("\n>>> Checking repository cleanliness (no ELF binaries, no __pycache__)");
 for (const f of allFiles) {
   const rel = path.relative(ROOT, f);
@@ -83,4 +98,4 @@ for (const f of allFiles) {
   }
 }
 console.log("PASS: No __pycache__ or ELF binaries found anywhere in repository.");
-console.log("\n=== MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");
+console.log("\n=== 9-BRANCH MONOREPO VERIFICATION COMPLETE: ALL GATES PASSED ===");
