@@ -12,7 +12,7 @@
   "git": {
     "remote_url": "https://github.com/Alexdere/invariant-vector-chess.git",
     "branch": "main",
-    "parent_commit": "70a4b910f6477ea96a692499a570ea0e88e253e6",
+    "parent_commit": "dd7a4de10d0dabc436f1d8d3dbe4273166214621",
     "milestone_tags": [
       {
         "tag": "v0.0-original-doc",
@@ -52,10 +52,10 @@
     ]
   },
   "summary": {
-    "file_count": 133,
-    "total_bytes": 5617720
+    "file_count": 134,
+    "total_bytes": 5629463
   },
-  "content_cve1_root": "83966529aeb7b50ce746f2b33061cf50211af1679069bd4feb143df48d40a010",
+  "content_cve1_root": "fcd54c9a41c034a81b102858f164ea7f72747b0a54d4bab9033cd86ed39559ca",
   "note": "content_cve1_root is a pure deterministic function of the sorted `files` inventory (excluding PROVENANCE_MANIFEST.json and detached timestamp proofs). Committing this manifest never invalidates the root.",
   "files": [
     {
@@ -570,8 +570,13 @@
     },
     {
       "path": "tools/provenance_kit/README.md",
-      "bytes": 3757,
-      "sha256": "298a46472e5a358a2e4352a787993999b11c7cb793d013263f48677a43a7104f"
+      "bytes": 4744,
+      "sha256": "f31518b7e9d587ef9ad0cdbdef6a8e29aba714380e47d15d7f0da9881e05dc46"
+    },
+    {
+      "path": "tools/provenance_kit/batch_github_provenance.mjs",
+      "bytes": 10305,
+      "sha256": "5fdffc017ce32d9136be1951da30eea645db1fba504d7a6d0a0004f4ea227ed7"
     },
     {
       "path": "tools/provenance_kit/cve1_hash.mjs",
@@ -585,8 +590,8 @@
     },
     {
       "path": "tools/provenance_kit/test_provenance_kit.mjs",
-      "bytes": 4622,
-      "sha256": "50144918e26356f7363fdd757dda7e4636ae9d9c82beba64ed7c6fa71f1eb200"
+      "bytes": 5073,
+      "sha256": "95b7fe10ec8beae9457c112500a8abce34a6de5280fad5fff3ea24dd1dc5f901"
     },
     {
       "path": "verify_monorepo.mjs",

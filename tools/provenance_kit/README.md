@@ -83,3 +83,29 @@ Upgrade / verify an OpenTimestamps receipt once confirmed on Bitcoin:
 ots upgrade PROVENANCE_MANIFEST.json.ots
 ots verify PROVENANCE_MANIFEST.json.ots
 ```
+
+---
+
+## 5. Account-Wide GitHub Audit & Batch Rollout
+
+Use `batch_github_provenance.mjs` (requires `gh` CLI signed in and `git`) to inspect every repository under your GitHub account or apply the full provenance stack in one shot:
+
+```bash
+# Audit every repo on your GitHub account (default mode, read-only)
+node tools/provenance_kit/batch_github_provenance.mjs --owner Alexdere --audit
+
+# Dry-run on specific repos (no push)
+node tools/provenance_kit/batch_github_provenance.mjs \
+  --apply --owner Alexdere --repos repo1,repo2
+
+# Commit + push to specific repos
+node tools/provenance_kit/batch_github_provenance.mjs \
+  --apply --owner Alexdere --repos repo1,repo2 --push
+
+# Commit + push to every non-empty, non-archived unlicensed repo
+node tools/provenance_kit/batch_github_provenance.mjs \
+  --apply --owner Alexdere --all-unlicensed --push
+```
+
+Existing `LICENSE` files are never overwritten unless `--force` is passed. Empty and archived repositories are skipped automatically.
+

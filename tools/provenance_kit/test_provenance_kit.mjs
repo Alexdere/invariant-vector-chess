@@ -134,4 +134,13 @@ try {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 
+// 4. Verify batch_github_provenance.mjs --help exits 0 and prints usage
+const batchHelp = execFileSync(
+  process.execPath,
+  [path.join(KIT_DIR, "batch_github_provenance.mjs"), "--help"],
+  { encoding: "utf8" }
+);
+assert.ok(batchHelp.includes("--audit") && batchHelp.includes("--apply") && batchHelp.includes("--all-unlicensed"), "batch_github_provenance.mjs --help missing expected flags");
+console.log("PASS batch_github_provenance.mjs --help");
+
 console.log("PASS: tools/provenance_kit/test_provenance_kit.mjs ALL CHECKS PASSED");
