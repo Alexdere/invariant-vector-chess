@@ -42,6 +42,12 @@
 - **No-Tree Structure Emerges Without Priors:** Piece hierarchy (`P < N < B < R < Q`) in Chess, **Two-Eye ($\beta_1 \ge 2$) immortality** in Go, **4.9× timescale wire/sink split** in NoTree-v2, and **U-trap canyon escape** in `downhill_water` (`62.5%` vs `0%` PID/MPPI on U-traps!).
 - **Honest Limits Discovered:** Viability (`100%` safe inside $C_\infty$) does not automatically produce progress (`0%` `K+R` conversion without a Lyapunov funnel); rigid contraction (`rho_csd`) *speeds up* rather than slows down before chess collapses; and `v1` 684B 0-search sits at `+221` Bradley-Terry Elo vs `Random=0` (`MicroAB-D1` = `+489`, `D2` = `+685`, `D3` = `+798`).
 
+## License, Citation & Provenance
+- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](./LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](./NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md).
+- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](./CITATION.cff)). Archival Zenodo metadata lives in [`.zenodo.json`](./.zenodo.json).
+- **Cryptographic Provenance:** [`PROVENANCE_MANIFEST.json`](./PROVENANCE_MANIFEST.json) anchors every file under Eidola's canonical `CVE/1` SHA-256 root (`content_cve1_root`). Tag pushes (`v*`) automatically run [`.github/workflows/provenance-release.yml`](./.github/workflows/provenance-release.yml) to verify the manifest and attach `SHA256SUMS.txt`, RFC-3161 FreeTSA `.tsr`, and OpenTimestamps `.ots` proofs to the GitHub Release.
+- **Reuse on Other Repos:** Run [`tools/provenance_kit/stamp_repo.mjs`](./tools/provenance_kit/README.md) with `--init --repo <dir>` to stamp any GitHub repository with this full stack in one command.
+
 ## Verify Everything
 ```bash
 node verify_monorepo.mjs

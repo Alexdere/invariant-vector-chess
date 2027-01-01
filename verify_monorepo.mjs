@@ -31,9 +31,10 @@ runNodeTest("branches/02_uci_and_lichess_bot_bridge/test_uci.mjs");
 runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs");
 runNodeTest("branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs");
 runNodeTest("app/test_main_app.mjs");
+runNodeTest("tools/provenance_kit/test_provenance_kit.mjs");
 
 // 2. Validate ALL required JSON artifacts across v1, branches 01-10, app, and exploring_related_math
-console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + app + math probes)");
+console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + app + math probes + provenance)");
 const requiredJson = [
   "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
   "versions/v1_invariant_vector_core/arena/champion_genome.json",
@@ -54,6 +55,8 @@ const requiredJson = [
   "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json",
   "app/dist/invariant_workstation.eidola-workspace.json",
   "parked_and_pinned_ledger.json",
+  ".zenodo.json",
+  "PROVENANCE_MANIFEST.json",
   "exploring_related_math/experiments/conjecture_test_results.json",
   "exploring_related_math/experiments/hidden_algebra_results.json"
 ];
@@ -76,8 +79,14 @@ for (const entry of [...ppLedger.pinned, ...ppLedger.parked]) {
 }
 console.log("PASS VAULT: parked_and_pinned_ledger.json (PIN-01..08, PARK-01..09, all livePaths exist)");
 
-// 3. Verify ledger, atlas, vault, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
+// 3. Verify ledger, atlas, vault, license, citation, provenance kit, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
 const requiredDocs = [
+  "LICENSE",
+  "COMMERCIAL_LICENSE.md",
+  "NOTICE",
+  "CITATION.cff",
+  ".github/workflows/provenance-release.yml",
+  "tools/provenance_kit/README.md",
   "WHERE_WE_ARE.md",
   "PARKED_AND_PINNED.md",
   "GUIDE_FOR_HUMANS.md",
@@ -98,6 +107,12 @@ for (const d of requiredDocs) {
   assert.ok(fs.existsSync(path.join(ROOT, d)), `Missing doc: ${d}`);
   console.log(`PASS DOC: ${d}`);
 }
+const licenseText = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8");
+assert.ok(licenseText.includes("GNU AFFERO GENERAL PUBLIC LICENSE"), "LICENSE missing GNU AFFERO header");
+assert.ok(licenseText.includes("Version 3"), "LICENSE missing Version 3 marker");
+const cffText = fs.readFileSync(path.join(ROOT, "CITATION.cff"), "utf8");
+assert.ok(cffText.includes("AGPL-3.0-or-later"), "CITATION.cff missing AGPL-3.0-or-later license");
+console.log("PASS LICENSE/CFF: AGPL-3.0-or-later header & CFF metadata verified");
 
 // 4. Syntax-check every non-v0 HTML file's inline <script> blocks (index.html is pure redirect markup)
 console.log("\n>>> Syntax-checking all v1, branch & flagship app HTML files");

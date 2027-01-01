@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+title: "Invariant Vector Chess: Bounded Coherence Without Tree Search"
+message: "If you use, benchmark, or build upon this framework, code, weights, or methodology, please cite it using the metadata below."
+type: software
+# Entity-style author validates cleanly on GitHub CFF 1.2.0.
+# To switch to a personal citation later, replace this entry with:
+#   - family-names: "YourLastName"
+#     given-names: "YourFirstName"
+#     alias: "Alexdere"
+#     orcid: "https://orcid.org/0000-0000-0000-0000"
+authors:
+  - name: "Alexdere"
+    alias: "Alexdere"
+    website: "https://github.com/Alexdere"
+repository-code: "https://github.com/Alexdere/invariant-vector-chess"
+url: "https://github.com/Alexdere/invariant-vector-chess"
+license: "AGPL-3.0-or-later"
+version: "3.2.0"
+date-released: "2027-01-01"
+# After enabling Zenodo and publishing a GitHub Release, uncomment and fill:
+# doi: "10.5281/zenodo.XXXXXXX"
+keywords:
+  - bounded-coherence
+  - no-tree-ai
+  - zero-search
+  - neural-cellular-automata
+  - equivariant-fields
+  - chess-engine
+  - viability-theory
+  - hodge-helmholtz
+  - spectral-stiffening
+  - provenance
+  - cve1
+abstract: >-
+  Invariant Vector Chess investigates strict no-tree (0-search) intelligence
+  inside bounded spaces using tiny equivariant contractive cellular fields
+  (312-700 parameters) verified across 8x8 Chess, 7x7 Hex, 7x7 Go, and 500 Hz
+  urban-canyon drone control. Every branch and benchmark carries an explicit
+  anti-smuggling regime stamp separating pure 0-tree field dynamics,
+  shift-invariant associative memory (Hermione structural introns), selective
+  hybrid search, and classical baselines, alongside a zero-deletion vault of
+  scoped negative results. The repository ships a deterministic CVE/1 canonical
+  provenance manifest and reusable release-timestamping kit under a
+  dual-licensed AGPL-3.0-or-later / commercial license policy.

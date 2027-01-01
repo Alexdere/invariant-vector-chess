@@ -1,0 +1,33 @@
+{
+  "title": "Invariant Vector Chess: Bounded Coherence Without Tree Search",
+  "upload_type": "software",
+  "description": "Strict no-tree (0-search) equivariant contractive cellular field framework (312-700 parameters) verified across 8x8 Chess, 7x7 Hex, 7x7 Go, and 500 Hz urban-canyon drone control, with discrete Hodge-Helmholtz decomposition, Aubin viability / Dream Forge, Hermione structural introns, native Eidola CVE/1 workstation, anti-smuggling regime ledger, zero-deletion parked-wall vault, and deterministic CVE/1 provenance kit. Dual-licensed: free under GNU AGPL-3.0-or-later (LICENSE); separate commercial license available per COMMERCIAL_LICENSE.md.",
+  "creators": [
+    {
+      "name": "Alexdere"
+    }
+  ],
+  "license": "AGPL-3.0-or-later",
+  "access_right": "open",
+  "keywords": [
+    "bounded-coherence",
+    "no-tree-ai",
+    "zero-search",
+    "neural-cellular-automata",
+    "equivariant-fields",
+    "chess-engine",
+    "viability-theory",
+    "hodge-helmholtz",
+    "spectral-stiffening",
+    "provenance",
+    "cve1"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/Alexdere/invariant-vector-chess",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

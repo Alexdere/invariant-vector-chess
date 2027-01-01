@@ -1,0 +1,85 @@
+# Portable Provenance & Dual-Licensing Kit (`tools/provenance_kit/`)
+
+A **zero-dependency Node.js 22** kit to stamp any GitHub repository with:
+- Verbatim **`LICENSE`** (`AGPL-3.0-or-later`, recognized by GitHub & Zenodo)
+- **`COMMERCIAL_LICENSE.md`** (dual-license policy: free under AGPLv3, separate license for closed-source commercial use)
+- **`NOTICE`** (copyright, SPDX, original concept attribution)
+- **`CITATION.cff`** (CFF 1.2.0 — activates GitHub's *"Cite this repository"* button)
+- **`.zenodo.json`** (automatic **Zenodo DOI** metadata on GitHub Releases)
+- **`PROVENANCE_MANIFEST.json`** (deterministic **`CVE/1` canonical SHA-256** inventory of every file)
+- **`.github/workflows/provenance-release.yml`** (auto-verifies manifest, computes `SHA256SUMS.txt`, requests **RFC-3161 FreeTSA `.tsr`** and **OpenTimestamps Bitcoin-anchored `.ots`** proofs, and attaches them to GitHub Releases)
+
+---
+
+## 1. Apply to Any Other GitHub Repo (1 Command)
+
+From anywhere on your machine, point `--repo` at another cloned repository:
+
+```bash
+node /path/to/invariant-vector-chess/tools/provenance_kit/stamp_repo.mjs \
+  --init \
+  --repo /path/to/your-other-repo \
+  --title "Your Project Title" \
+  --description "One-sentence summary of what the project introduces." \
+  --author "Alexdere" \
+  --version "0.1.0"
+```
+
+The command copies self-contained `tools/provenance_kit/{cve1_hash.mjs,stamp_repo.mjs}` into the target repo too, so it works independently afterward. Existing files are never overwritten unless you pass `--force`.
+
+Refresh or verify at any time:
+
+```bash
+# Re-stamp after edits (run BEFORE committing)
+node tools/provenance_kit/stamp_repo.mjs
+
+# Verify every file byte-for-byte against PROVENANCE_MANIFEST.json
+node tools/provenance_kit/stamp_repo.mjs --verify
+```
+
+---
+
+## 2. One-Time Zenodo DOI Connection (2 Minutes)
+
+Zenodo (CERN-backed) gives every GitHub Release a permanent archival snapshot and a citable **DOI** (`10.5281/zenodo.xxxxxxx`).
+
+1. Visit **https://zenodo.org/account/settings/github/** and sign in with GitHub (`Alexdere`).
+2. Flip the toggle **ON** for `invariant-vector-chess` (and any other repo you want archived).
+3. **Then** push a release tag (e.g., `git tag v3.2.0 && git push origin v3.2.0`) or click **Publish release** on GitHub.
+   - *Important:* Zenodo only mints DOIs for releases published **after** the toggle is turned ON.
+4. Once Zenodo shows your DOI, uncomment `doi: "10.5281/zenodo.XXXXXXX"` in `CITATION.cff` and optionally add the Zenodo badge to your `README.md`.
+
+---
+
+## 3. What `.github/workflows/provenance-release.yml` Automates
+
+Whenever you push a tag matching `v*`:
+1. Verifies `PROVENANCE_MANIFEST.json` against the checked-out tree (`--verify` hard gate).
+2. Writes `SHA256SUMS.txt` covering the manifest and license/citation files.
+3. Requests an **RFC-3161 trusted timestamp** from FreeTSA (`PROVENANCE_MANIFEST.json.tsq` + `.tsr`) *(non-blocking if TSA is down)*.
+4. Stamps an **OpenTimestamps Bitcoin-anchored proof** (`PROVENANCE_MANIFEST.json.ots`) *(non-blocking if network/calendar is down)*.
+5. Publishes/uploads all receipts onto the GitHub Release, which also triggers Zenodo archival automatically.
+
+---
+
+## 4. Manual Offline Verification Commands
+
+Verify the manifest locally:
+```bash
+node tools/provenance_kit/stamp_repo.mjs --verify
+```
+
+Verify an RFC-3161 FreeTSA receipt (download `cacert.pem` and `tsa.crt` from https://freetsa.org/index_en.php):
+```bash
+openssl ts -verify \
+  -data PROVENANCE_MANIFEST.json \
+  -in PROVENANCE_MANIFEST.json.tsr \
+  -CAfile cacert.pem \
+  -untrusted tsa.crt
+```
+
+Upgrade / verify an OpenTimestamps receipt once confirmed on Bitcoin:
+```bash
+ots upgrade PROVENANCE_MANIFEST.json.ots
+ots verify PROVENANCE_MANIFEST.json.ots
+```

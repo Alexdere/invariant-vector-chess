@@ -1,0 +1,38 @@
+Invariant Vector Chess — Bounded Coherence Without Tree Search
+Copyright (c) 2026-2027 Alexdere (https://github.com/Alexdere)
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+Dual-Licensing: See COMMERCIAL_LICENSE.md for proprietary/commercial licensing.
+Citation Metadata: See CITATION.cff and .zenodo.json.
+Cryptographic Manifest: See PROVENANCE_MANIFEST.json (CVE/1 canonical SHA-256).
+
+Repository: https://github.com/Alexdere/invariant-vector-chess
+
+Original Framework Concepts & Milestone Lineage
+-----------------------------------------------
+The following named framework concepts, regime protocols, and verification
+artifacts originated in this repository lineage (see PROVENANCE.md and git
+tags v0.0-original-doc through v3.2-provenance-and-priority-stack):
+
+  - Bounded Coherence (5 minimal axioms inside sealed viability containers)
+  - Strict No-Tree (0-Tree) Core & Anti-Smuggling Regime Ledger
+  - 4-Pillar Operational Emergence (ablation-verified coupling)
+  - Spectral Stiffening (inverted discrete rho-decrease trap precursor)
+  - Hermione Structural Introns (shift-invariant Bloom-additive 0-Tree scars)
+  - Scoped-Wall Epistemology (zero-deletion PARKED_AND_PINNED provenance vault)
+  - CVE/1 Deterministic Repository Provenance Manifest (tools/provenance_kit/)
+
+Preservation Requirement
+------------------------
+Pursuant to GNU AGPL-3.0-or-later (Sections 5 and 7), anyone redistributing,
+modifying, or serving modified versions of this software over a network must
+retain this NOTICE file and all original copyright, authorship, and provenance
+attribution notices intact, and clearly mark any modifications.
+
+Third-Party Materials
+---------------------
+External open datasets (such as CC0 ECO opening data in
+branches/01_precedent_and_novelty_explorer/data/) and literature bricks
+credited in exploring_related_math/generalizations/03_what_we_borrow_verbatim.md
+remain the property of their respective authors and retain their original
+licenses.

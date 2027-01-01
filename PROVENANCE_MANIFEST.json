@@ -1,0 +1,727 @@
+{
+  "schema": "provenance-manifest/1",
+  "hash_algorithm": "CVE/1+SHA-256 (domain: graphmap/cve1\\0)",
+  "project": {
+    "title": "Invariant Vector Chess: Bounded Coherence Without Tree Search",
+    "author": "Alexdere",
+    "license": "AGPL-3.0-or-later",
+    "version": "3.2.0",
+    "repository_url": "https://github.com/Alexdere/invariant-vector-chess",
+    "doi": null
+  },
+  "git": {
+    "remote_url": "https://github.com/Alexdere/invariant-vector-chess.git",
+    "branch": "main",
+    "parent_commit": "70a4b910f6477ea96a692499a570ea0e88e253e6",
+    "milestone_tags": [
+      {
+        "tag": "v0.0-original-doc",
+        "commit": "28f6ecafd2aa86f4904e67288c8050550d950b54",
+        "date": "2026-12-31T10:02:39Z"
+      },
+      {
+        "tag": "v1.0-invariant-core",
+        "commit": "c88c25f6d048464894794135480960fd4fc2f290",
+        "date": "2026-12-31T10:02:39Z"
+      },
+      {
+        "tag": "v2.0-notree-frontiers",
+        "commit": "ad2d64b3f55043a7f050d4785bc5089b96a1e08a",
+        "date": "2026-12-31T10:50:48Z"
+      },
+      {
+        "tag": "v2.1-math-and-generalizations",
+        "commit": "75f999e30e5256c9a8470bc2a5e9338b2e58cd5d",
+        "date": "2026-12-31T11:02:18Z"
+      },
+      {
+        "tag": "v2.2-eidola-and-hidden-algebra",
+        "commit": "807bc228f7e4bf37fa8ddafbd71fc0ca4feefcad",
+        "date": "2026-12-31T11:21:32Z"
+      },
+      {
+        "tag": "v3.0-native-eidola-workstation",
+        "commit": "3e8f7a84267475285c8fd42951d674a17dea9c4a",
+        "date": "2026-12-31T11:49:01Z"
+      },
+      {
+        "tag": "v3.1-where-we-are-and-parked-atlas",
+        "commit": "70a4b910f6477ea96a692499a570ea0e88e253e6",
+        "date": "2026-12-31T12:09:09Z"
+      }
+    ]
+  },
+  "summary": {
+    "file_count": 133,
+    "total_bytes": 5617720
+  },
+  "content_cve1_root": "83966529aeb7b50ce746f2b33061cf50211af1679069bd4feb143df48d40a010",
+  "note": "content_cve1_root is a pure deterministic function of the sorted `files` inventory (excluding PROVENANCE_MANIFEST.json and detached timestamp proofs). Committing this manifest never invalidates the root.",
+  "files": [
+    {
+      "path": ".github/workflows/provenance-release.yml",
+      "bytes": 2338,
+      "sha256": "cf3fbf5852bb8064e6410c8b43224cf08411f70f09728e4b02920491d9cdb2b5"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 329,
+      "sha256": "ea66fe99e1a27b1f07575330a2e333114cbbaadfc5de5a4f7936412ddd8899c7"
+    },
+    {
+      "path": ".zenodo.json",
+      "bytes": 1265,
+      "sha256": "d661a4688a39b4eef10293abe3e0c0f41152fd5e0c5882120f173668fac83a0a"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 1898,
+      "sha256": "e5af93fc486b2f93de3a7aa37a44fa2e1b4ddbdec8880d9463a94ad302e79afa"
+    },
+    {
+      "path": "COMMERCIAL_LICENSE.md",
+      "bytes": 3226,
+      "sha256": "63e821c74e23777c98ec5025c1de6c830ce9c37f07649316644d56f1be28e0e2"
+    },
+    {
+      "path": "GUIDE_FOR_HUMANS.md",
+      "bytes": 24660,
+      "sha256": "3ee9dd3efbfee3172bb86e2ef78845d56f65d755a4f744fcb497881511055457"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 34524,
+      "sha256": "8d56b405468aad11f87ab5763f901e276e08d9646ff5c8481b1762b6b789e9ed"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1965,
+      "sha256": "47e4104549265b95cc4e60bfd984a852b2449621f8f754450e77a9cb738c5358"
+    },
+    {
+      "path": "PARKED_AND_PINNED.md",
+      "bytes": 18611,
+      "sha256": "c5e853c1c1be7db0df47cc77e2b43a98312666ab71bde49a8fee0aa461e0948d"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "bytes": 6635,
+      "sha256": "03bbf535dad09ba957d091536b4c87db630528ee2279b651c0f55e307e2cd6c4"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9655,
+      "sha256": "afff0bb51eb09930e35685624e4273fa0732e26631415c68bd4e7a128955c262"
+    },
+    {
+      "path": "REGIME_AND_PROVENANCE_LEDGER.md",
+      "bytes": 10325,
+      "sha256": "10cda8cef7d2856a402169d09640ad09519aabe41989dffed70154bcea29f971"
+    },
+    {
+      "path": "WHERE_WE_ARE.md",
+      "bytes": 20097,
+      "sha256": "4e8065522c5239a281d09f014de01cac4afb90348d41ac01a03eb57a2f6a28b4"
+    },
+    {
+      "path": "app/README.md",
+      "bytes": 4284,
+      "sha256": "c5b3b52932d4a8482c2eb26cdda23cd6f3b9b53150183e0dc12fc06f30d0122e"
+    },
+    {
+      "path": "app/build_workstation.mjs",
+      "bytes": 4664,
+      "sha256": "361a6755e1c3ad62b2793b1f14a889a1827eebceb26e47446e3ba20a842dc16a"
+    },
+    {
+      "path": "app/dist/invariant_workstation.eidola-workspace.json",
+      "bytes": 3222,
+      "sha256": "9a3dd7d71e52e2d08bd8904879097ea11748e5130e3c907365e34f7c4e62b168"
+    },
+    {
+      "path": "app/eidola_chess_server.mjs",
+      "bytes": 17984,
+      "sha256": "a4960c56f1976c816005e7a9ff9b27ec760c9a705e78ba43c58e8f680fec34a6"
+    },
+    {
+      "path": "app/invariant_eidola_workstation.html",
+      "bytes": 188989,
+      "sha256": "fab9c56a5ef4adfc9f9d4602fafac9f43e54147b388f66b68b8346c9552adce7"
+    },
+    {
+      "path": "app/src/apis_and_ladder.mjs",
+      "bytes": 13763,
+      "sha256": "d8ff9838af12204c83ad047edd933aab8f2c929b74950f270ee4033b0286ef8a"
+    },
+    {
+      "path": "app/src/board_svg_renderer.mjs",
+      "bytes": 17357,
+      "sha256": "75c5dd57cff8441c7e599ded34beb7ac07cb5a43ebc289ba553a64b00b180f69"
+    },
+    {
+      "path": "app/src/eidola_kernel.mjs",
+      "bytes": 13893,
+      "sha256": "2df3be1428bd6e9cd5371cfea213297936a6a029d513cd413b8a149826d62ab7"
+    },
+    {
+      "path": "app/src/engines_all_variants.mjs",
+      "bytes": 52999,
+      "sha256": "5c7110066b3fd161111463e7b21bed67e9affba76fa14b864d996bc8133b994e"
+    },
+    {
+      "path": "app/src/styles.css",
+      "bytes": 21998,
+      "sha256": "40d663bff7872a804ab3f491c1f859c2c852376a6cffbccc02e59115061e5df9"
+    },
+    {
+      "path": "app/src/ui_workstation.mjs",
+      "bytes": 62312,
+      "sha256": "1edb7b0116e5f37a4e6f78fb07084baf53d426229988de962ee2fb45be4349f9"
+    },
+    {
+      "path": "app/test_main_app.mjs",
+      "bytes": 6767,
+      "sha256": "3ec762ec2e928e202e0e5141a548c077b495244ea6e047b52346c66ea95ee335"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/README.md",
+      "bytes": 7347,
+      "sha256": "87dd3f6e480cec1ac6b708a17802fc0378bb283f70d8567c7210f9d453c177ac"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/build_eco_index.py",
+      "bytes": 14805,
+      "sha256": "177d8865a649a65bab156a07adb3929f5532c7faaa8d2f28588ecac07d55d9ff"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/data/.api_cache.json",
+      "bytes": 84408,
+      "sha256": "123c2c1d105790d3ced2b1b710fc71daff0746fe638b4af2a9206c5fc3d8a152"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/data/champion_precedent_study.json",
+      "bytes": 117088,
+      "sha256": "89012e0746b50bbad56f710377dfd9b69a4cc2856fe9fe3267f34231a09914c5"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/data/classic_masterpieces.pgn",
+      "bytes": 8091,
+      "sha256": "bef0c7e063426cf27734d0f0e060ae1e731500feb1efa5a98e928d034d8a9658"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/data/eco_openings_cc0.json",
+      "bytes": 776429,
+      "sha256": "7beb3ab4af5ccc0fd1dad5e3d61ffd6630334c24e34d941cb887c7c4a658e222"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/precedent_cli.mjs",
+      "bytes": 10325,
+      "sha256": "aea5f099a7beec1f0954cee2b74b6d4fbd321579414f68e9346f986d9a487a02"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/precedent_engine.mjs",
+      "bytes": 61092,
+      "sha256": "5d2ad9c6d4257447ebecf79d00d579eff3783fcce5159254daa7862378a78476"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/precedent_explorer_app.html",
+      "bytes": 182678,
+      "sha256": "02acf66ca03ddf73969ef7f99c844ed97be611efc2bf199b06e864ee2848f114"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/run_precedent_study.mjs",
+      "bytes": 9653,
+      "sha256": "cab38677e4b8a3b89b155fadee66b6b0cd4e70c375a39b91babcfdb56bd08c31"
+    },
+    {
+      "path": "branches/01_precedent_and_novelty_explorer/test_precedent.mjs",
+      "bytes": 7461,
+      "sha256": "060be3ec9d8c3a8426929cb37ab38df56b34a1c40fa298564d5edf00e06a63d3"
+    },
+    {
+      "path": "branches/02_uci_and_lichess_bot_bridge/README.md",
+      "bytes": 6928,
+      "sha256": "3c7aac8072809f6b0327968661411eb72b1951ec0a06371483a190f26e06b2ef"
+    },
+    {
+      "path": "branches/02_uci_and_lichess_bot_bridge/lichess_bot_bridge.mjs",
+      "bytes": 22023,
+      "sha256": "4cf6cf34fb1a83bde2a71ca497697e693aee4417e7ca475a3c9a08e68dc0c7fc"
+    },
+    {
+      "path": "branches/02_uci_and_lichess_bot_bridge/test_uci.mjs",
+      "bytes": 12757,
+      "sha256": "08cbb2e7bf609437069895daed7874da714717f53cd14d004a4def0e144ed5a6"
+    },
+    {
+      "path": "branches/02_uci_and_lichess_bot_bridge/uci_coherent_engine.cpp",
+      "bytes": 72583,
+      "sha256": "9710c4faab49e61bb9a5998c799b51b4db0b457ad04361223214b5130657f0cb"
+    },
+    {
+      "path": "branches/02_uci_and_lichess_bot_bridge/uci_invariant_engine.mjs",
+      "bytes": 42755,
+      "sha256": "a725abd5b4f5f70f9b009e657820f98c113eea9f3fb1d6c7708e1a355b5025bf"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/README.md",
+      "bytes": 7549,
+      "sha256": "f8e8771fda9f563b5e38e05f31232ee6e6bea60f7786510e7b6dbd5e284faf3c"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/dist/deluxe_budget.json",
+      "bytes": 891,
+      "sha256": "d29f724d9a214946230934273a307fc5e42861fd1b6d74a41bd0819628ad07bb"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/dist/js13k_deluxe.html",
+      "bytes": 27350,
+      "sha256": "d54e505213e99878481ede4c6b1b923425bbb927f95f8aa8461bbcce0125a2c6"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/dist/js13k_deluxe.zip",
+      "bytes": 11543,
+      "sha256": "655a8ee4691f9a391e579b014a52871a61b2e49261ccbd7fbd032a5f4aa76dc2"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/js13k_deluxe_build.py",
+      "bytes": 29685,
+      "sha256": "2daae945718681b2ef39387ae4513b5f801d1239209e9f08098eef656023d091"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/living_sonification_lab.html",
+      "bytes": 85575,
+      "sha256": "e514fc7254f81fcfa5252f5968fe3c1eff3460e62c27bbf821bdb01a47de5df5"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/quotient_url_codec.mjs",
+      "bytes": 32128,
+      "sha256": "d9e101a03807e6a3b8edaf86f3468b1a160426433b7210032e3d90c99c7d94f1"
+    },
+    {
+      "path": "branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs",
+      "bytes": 13486,
+      "sha256": "3cff1d4efc48e0776ce372e3e21d00c927794730ec7a1bf9ebcd4c1b4a6d849a"
+    },
+    {
+      "path": "branches/04_hodge_laplacian_and_pn_hybrid_lab/README.md",
+      "bytes": 4804,
+      "sha256": "759505cc85af7cb26df6b0238c859cec240608c7a73c3fa65742ef7d23369b64"
+    },
+    {
+      "path": "branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_curl_hybrid.cpp",
+      "bytes": 75989,
+      "sha256": "2a4edce978320eb724e64b3813693138d722f6e9f1e1464ee0f4a31cff504d27"
+    },
+    {
+      "path": "branches/04_hodge_laplacian_and_pn_hybrid_lab/hodge_tactical_inspector.html",
+      "bytes": 49313,
+      "sha256": "6ecd79c54ebf89a80bb39e6aa5e204723e0f9fbec61cfe059056f7335c690645"
+    },
+    {
+      "path": "branches/04_hodge_laplacian_and_pn_hybrid_lab/run_tactical_bench.py",
+      "bytes": 1634,
+      "sha256": "e4ea7eee61ba202a9181adca8e37ebb4cc255d675f8683c904fa98c6caba7fc5"
+    },
+    {
+      "path": "branches/04_hodge_laplacian_and_pn_hybrid_lab/tactical_suite_bench.json",
+      "bytes": 37302,
+      "sha256": "baaa24c0f656bec5710a58717295d7105ee99af8e4b8e44619ea39941777b9ac"
+    },
+    {
+      "path": "branches/05_cross_topology_hex_invariant_lab/README.md",
+      "bytes": 5809,
+      "sha256": "7a3fa19476f807a6e06aab2318e4d6894749b2608366352909dbe7f4f5d0b6bb"
+    },
+    {
+      "path": "branches/05_cross_topology_hex_invariant_lab/hex_invariant_arena.cpp",
+      "bytes": 53309,
+      "sha256": "2c3f90e36010d29ed22410364fa987110eaf03d04033ba99575617a578e249cd"
+    },
+    {
+      "path": "branches/05_cross_topology_hex_invariant_lab/hex_invariant_lab.html",
+      "bytes": 32475,
+      "sha256": "58dd43e38493bd4772e1450acaafbe9e949fe9728d1f13c96cab3bb41419c6ce"
+    },
+    {
+      "path": "branches/05_cross_topology_hex_invariant_lab/hex_metrics.json",
+      "bytes": 5349,
+      "sha256": "d4f320703d0549e36314300ae88890a6b9c74bf1df39eff0d92c0dcf131c2c66"
+    },
+    {
+      "path": "branches/06_temporal_continuity_and_wall_backpressure/README.md",
+      "bytes": 10794,
+      "sha256": "fcd94360d8b841af422c31ad22b64eeaf29fd91653315e4a32eb571bf7995397"
+    },
+    {
+      "path": "branches/06_temporal_continuity_and_wall_backpressure/blunder_shadow_study.json",
+      "bytes": 16125,
+      "sha256": "b070d4cc8d754be3ae21766d67693f3f47af6b49e15abb25e3f570ee8744085e"
+    },
+    {
+      "path": "branches/06_temporal_continuity_and_wall_backpressure/notree_v2_metrics.json",
+      "bytes": 27119,
+      "sha256": "6daedd321a1d10807e17d1fbc0c15d979246223f585a0ba03cb4ab825e7f9aa3"
+    },
+    {
+      "path": "branches/06_temporal_continuity_and_wall_backpressure/temporal_backpressure_arena.cpp",
+      "bytes": 115843,
+      "sha256": "52ec03ae91b2f2177a95883e59868285e11539bb1e6e93dfcd8d5f34b8ed8b1e"
+    },
+    {
+      "path": "branches/06_temporal_continuity_and_wall_backpressure/temporal_continuity_lab.html",
+      "bytes": 76828,
+      "sha256": "e34e67225e6e07cf633533c92e13aa90126ac9f6335e3b95ebe28276a608fbf3"
+    },
+    {
+      "path": "branches/07_viability_kernel_and_dream_forge/README.md",
+      "bytes": 11509,
+      "sha256": "56a481f37a71466068fe7990e57d008b65b8bf8ed45eb2ad01dda7c47b68e607"
+    },
+    {
+      "path": "branches/07_viability_kernel_and_dream_forge/dream_forge_inspector.html",
+      "bytes": 60505,
+      "sha256": "3e84e1bd63a7456f798a9e64788c246382b2eed38d733448365428fad307a3e1"
+    },
+    {
+      "path": "branches/07_viability_kernel_and_dream_forge/viability_dream_forge.cpp",
+      "bytes": 138717,
+      "sha256": "52c29e800f5ddc40e7db44f005ded27375b3125cc955aab2e357bc8720af666d"
+    },
+    {
+      "path": "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
+      "bytes": 27561,
+      "sha256": "37073373c4994d0c3d79728997a6c64829ec080efb2ef6db6b277f8889ec006a"
+    },
+    {
+      "path": "branches/08_downhill_water_wind_shear_control/README.md",
+      "bytes": 8041,
+      "sha256": "9b8509de88e20fca5793a1dfbf4121cf5c9c8520322dfaaf521a4ad7c37bffc2"
+    },
+    {
+      "path": "branches/08_downhill_water_wind_shear_control/downhill_metrics.json",
+      "bytes": 76611,
+      "sha256": "30dc778f5001d6a1abf30f93d4b6f6552dd9355b539632baa91537e1970b5d43"
+    },
+    {
+      "path": "branches/08_downhill_water_wind_shear_control/downhill_water_sim.cpp",
+      "bytes": 75162,
+      "sha256": "488f9dca7474a41d29c26683e212a80dd10f562d5b532e5bebe665cfeddf9ac2"
+    },
+    {
+      "path": "branches/08_downhill_water_wind_shear_control/urban_canyon_wind_tunnel.html",
+      "bytes": 101408,
+      "sha256": "42b58ab12451046bd2705be77f29fcbd8ad0ec90744d3efbed50b9105733c1ea"
+    },
+    {
+      "path": "branches/09_go_topological_eye_immortality/README.md",
+      "bytes": 7433,
+      "sha256": "a9d97c33cbb51fd9254a95138795d84902c9e386a00e276fc78986dac141fe97"
+    },
+    {
+      "path": "branches/09_go_topological_eye_immortality/go_eye_arena.cpp",
+      "bytes": 93579,
+      "sha256": "5d0563e2fe62818fe7a7f5df3262e89005f678da44c801f36b7d9f4ee1cc3379"
+    },
+    {
+      "path": "branches/09_go_topological_eye_immortality/go_eye_invariant_lab.html",
+      "bytes": 44973,
+      "sha256": "315a2b1c78edc381a05d55e9e4057f0401235fc4354527c251f78b6dd41b4489"
+    },
+    {
+      "path": "branches/09_go_topological_eye_immortality/go_metrics.json",
+      "bytes": 7930,
+      "sha256": "8b9f92bd1dc28fced0145c415ef8d9a4200914af81330272bf81d881b8e552da"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/README.md",
+      "bytes": 8371,
+      "sha256": "614f3f445c876ad0baecb8ed68d6af8b79b326ca82e4eef73e96daf4fccf6cc8"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/cve1_canon.mjs",
+      "bytes": 6634,
+      "sha256": "f328d28a581fdf7dc81ba702e63a776dc61da0e6cbe695013f131babf19deb8d"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant-vector-684p.eidola-recipe.html",
+      "bytes": 42852,
+      "sha256": "f2350e95ca581ebba4cb56db28e80ce56b23183d1bab5af56d74ce2ff4ab008a"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/dist/invariant_coherence_explainer.eidola-explain.json",
+      "bytes": 9549,
+      "sha256": "e12b063eb6082b34a509b7082819f206993e60a171315005e0599e5d22ae2268"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/dist/quotient-orbit-codec.eidola-recipe.html",
+      "bytes": 48431,
+      "sha256": "0f0e7e14d3c5ad8a8ab8a6d1225c5487b871e55cc5228a4ff8b70b94c4ece27e"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/generate_eidola_artifacts.mjs",
+      "bytes": 27031,
+      "sha256": "0f92c782c22a07292a4fa5f4b73b719054bb7fae5840f0a50360ab406df75257"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
+      "bytes": 32284,
+      "sha256": "9e2036c8a6de1e1218c78394882194b5074c5cae8f1830699a3e1cb5b816cd3c"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json",
+      "bytes": 9245,
+      "sha256": "302e60db40c4953a71ae818716de8482c694051f629253d1f5345a6a2149e37a"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/invariant_eidola_bridge.mjs",
+      "bytes": 18267,
+      "sha256": "2033e56128ce95105b4c49a5e3653372430a4701c2d9e95742e4837325b54f1a"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/pure_chess_core.mjs",
+      "bytes": 43973,
+      "sha256": "6384582a6d72fed3ff7609979c438733ab82039b3181891ce7d2ea3cdbf2d777"
+    },
+    {
+      "path": "branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs",
+      "bytes": 13679,
+      "sha256": "471b972794eef45c11eebe758b5ef51ead6465665d84268e0b49b561e5e0e9fd"
+    },
+    {
+      "path": "branches/README.md",
+      "bytes": 3893,
+      "sha256": "bb9e25fb6984c7b2fdfc102bcdcc9d87cd4edc833e9b5c9787333790da9dd49a"
+    },
+    {
+      "path": "exploring_related_math/01_from_intuition_to_formal_conjectures.md",
+      "bytes": 32589,
+      "sha256": "2180ed9e7acaafd50b37444808da940005aea7d1669a7b86bb77d87be2b066f7"
+    },
+    {
+      "path": "exploring_related_math/02_what_current_math_says_and_open_gaps.md",
+      "bytes": 25063,
+      "sha256": "b76c079b1d8cf21b3359d1e8eecf517d13d05a3bed083254289fd43959e25206"
+    },
+    {
+      "path": "exploring_related_math/03_hidden_algebra_lattice_scaling_and_rotation.md",
+      "bytes": 34002,
+      "sha256": "329d1c53b35c3e602b966f18dd359b8dd608815fda6ed7018f40351a8b8fdb10"
+    },
+    {
+      "path": "exploring_related_math/README.md",
+      "bytes": 5531,
+      "sha256": "b17e5044be4981e5b90b26403d72e586b15a75f313766b77bc0e2ba659b9bae9"
+    },
+    {
+      "path": "exploring_related_math/experiments/conjecture_test_results.json",
+      "bytes": 798019,
+      "sha256": "868bbfb48f0917ca0a8048bfbb1597bc12457a319a216a489d18b9c79b0d2b5b"
+    },
+    {
+      "path": "exploring_related_math/experiments/hidden_algebra_results.json",
+      "bytes": 77592,
+      "sha256": "1c7a07adac59146d75f412468926ed719d718d23138a8672a3ddfed97740884b"
+    },
+    {
+      "path": "exploring_related_math/experiments/test_conjectures.py",
+      "bytes": 45016,
+      "sha256": "3a93f6f80c023484c4d18a92dd79fcc3aa764b8a0567c9fe812e6dbf212e3d16"
+    },
+    {
+      "path": "exploring_related_math/experiments/test_hidden_algebra_lattice.py",
+      "bytes": 59997,
+      "sha256": "5b652e47e5984c6db60f3c645592a843136f5b1f3ec6e6854b22fe3224c5485d"
+    },
+    {
+      "path": "exploring_related_math/generalizations/01_generalizing_into_other_spaces.md",
+      "bytes": 34977,
+      "sha256": "434c93ca58243bb57d2310dec463b6e2790e11e665a79a2a4a3b64d01de7ba73"
+    },
+    {
+      "path": "exploring_related_math/generalizations/02_framework_vs_current_paradigms.md",
+      "bytes": 17956,
+      "sha256": "761b8ab78b38058a560792639a0d7d309ae2d6dbb319c069d908bf7a4c54efd0"
+    },
+    {
+      "path": "exploring_related_math/generalizations/03_what_we_borrow_verbatim.md",
+      "bytes": 14959,
+      "sha256": "89fc139ad0dcd407b4dd638054a4b633cb7a2bee5810858d693c3d904bb85b00"
+    },
+    {
+      "path": "exploring_related_math/generalizations/04_is_there_true_emergence_and_why.md",
+      "bytes": 20180,
+      "sha256": "b34094a2957253b550a8ee2336afe80d0ffe084027872f85db998b1e79b39ba0"
+    },
+    {
+      "path": "exploring_related_math/generalizations/README.md",
+      "bytes": 6723,
+      "sha256": "5eb3cb8a8ccd70181559130ef779d6174082816deda341fcc78363a4db722182"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1637,
+      "sha256": "86f8cf2bb647b5d5029e12ef795d3404783275f34f7b6fafb8ea2c925d40128c"
+    },
+    {
+      "path": "parked_and_pinned_ledger.json",
+      "bytes": 14919,
+      "sha256": "fd9816ba4ce7c0eec9d9423641e058fbe4f582e013e2b917deb492e97bf5eae7"
+    },
+    {
+      "path": "tools/provenance_kit/README.md",
+      "bytes": 3757,
+      "sha256": "298a46472e5a358a2e4352a787993999b11c7cb793d013263f48677a43a7104f"
+    },
+    {
+      "path": "tools/provenance_kit/cve1_hash.mjs",
+      "bytes": 3681,
+      "sha256": "1868018bd4a9e920cd17a73797c3e6fa96a64d705826e23cfa32b2e0b993d424"
+    },
+    {
+      "path": "tools/provenance_kit/stamp_repo.mjs",
+      "bytes": 20100,
+      "sha256": "4806358070732d7ce7cf093725b399e9b73678590311fce52ec70714d3f2e1a6"
+    },
+    {
+      "path": "tools/provenance_kit/test_provenance_kit.mjs",
+      "bytes": 4622,
+      "sha256": "50144918e26356f7363fdd757dda7e4636ae9d9c82beba64ed7c6fa71f1eb200"
+    },
+    {
+      "path": "verify_monorepo.mjs",
+      "bytes": 7721,
+      "sha256": "824d484a7680ad6c463ca7684cd8bf8e4dd729460be39472b0927a0ebc75fcd4"
+    },
+    {
+      "path": "versions/v0_original_google_doc/README.md",
+      "bytes": 1932,
+      "sha256": "77b2462ec1e20f2c42369ceee47c02382904d39c6ce4639a436ae4efa89732d8"
+    },
+    {
+      "path": "versions/v0_original_google_doc/WHY_WE_CHANGED_IT.md",
+      "bytes": 6361,
+      "sha256": "869192eb9b46ee097a4558ff357ec2398aa0ca2a61821123e377bba3d8f19753"
+    },
+    {
+      "path": "versions/v0_original_google_doc/chess_hobby_projects_export.md",
+      "bytes": 127808,
+      "sha256": "a8315d3d0eeea055743584e7b84c9b7b75e02d89797f6f03f9bfbd9db0436ab2"
+    },
+    {
+      "path": "versions/v0_original_google_doc/extract_from_doc.py",
+      "bytes": 1878,
+      "sha256": "cae740c292da9ef617ad93dd5f887e0b41501bdaeb8c4034e151d3d1012813ca"
+    },
+    {
+      "path": "versions/v0_original_google_doc/nca_chess_v1.html",
+      "bytes": 28839,
+      "sha256": "6f8bdc4d514e9c32a5c546296cd1712396d0efbc632d9aeb371972551e366f28"
+    },
+    {
+      "path": "versions/v0_original_google_doc/nca_chess_v2.html",
+      "bytes": 43908,
+      "sha256": "ac9db017687ee3a5d35db50a2a8b0f0f951cc6ac764e649f13b546955ca67620"
+    },
+    {
+      "path": "versions/v0_original_google_doc/train_nca_all4.py",
+      "bytes": 11921,
+      "sha256": "4970d04bf852d246a0af9d5f8311bd9279bfa21563f908b2b020537f22b94700"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/PROVENANCE.md",
+      "bytes": 2061,
+      "sha256": "caa64ed7343aa830a148cc7de599c2e7b868aa7d7f0bf3f2f28a35c136be3606"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/README.md",
+      "bytes": 2500,
+      "sha256": "8959919c822558d99ada02c6d1199ab4070d7cd63bd90972f4a032fce5fd771a"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/analysis/results_spectral_hodge.json",
+      "bytes": 25866,
+      "sha256": "fa80a8bb4b7002d665d6899ee97672910ae272ea810563c917d24884bd24fc09"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/analysis/spectral_hodge_chess.py",
+      "bytes": 43490,
+      "sha256": "5819072a41020b8004e3fc6b37b8f27157b49b20ef4f59eca0a67e5031381002"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/arena/champion_genome.json",
+      "bytes": 17049,
+      "sha256": "d9eaae36aaf3d0c8d4cf877e75610972428b1111519e93d5d1639aeaedb7f0d2"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/arena/coherent_arena.cpp",
+      "bytes": 78311,
+      "sha256": "52438e17f73bc39755cbe23079e79e8c7b9487261f001aa1850e074960e8d5c7"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/arena/evolution_metrics.json",
+      "bytes": 10860,
+      "sha256": "84a01383a715e0cdf9e5eebff57ac5c22fb83cc82bae2246e3b7dae3c194c9aa"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/compression/codec_metrics.json",
+      "bytes": 15284,
+      "sha256": "498875fbc1b56277a7d341de708ab4e0f3160b3230eeb32d32031a631f58ffd7"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/compression/invariant_codec_bench.py",
+      "bytes": 90827,
+      "sha256": "a84d0ca9a0fc6b78265f66f71385103d9453e97eaadaa87540afa4333b7eeef8"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/dist/invariant_nca_chess.html",
+      "bytes": 64459,
+      "sha256": "4492b4fd1a56d33a840b4ce27c32fcb254614683a9996c95df53b8c71a4a376d"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/dist/js13k_invariant_chess.html",
+      "bytes": 18975,
+      "sha256": "c946e5c0829081240c489bbf030be2095bef5235049581eaf313edaea9525171"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/dist/js13k_invariant_chess.zip",
+      "bytes": 8233,
+      "sha256": "fae4922db25844086547897bec49c62da099b6b115a305756d6ca21cbfc79a26"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/dist/size_budget.json",
+      "bytes": 369,
+      "sha256": "8b82413764bd26d70c8818f8f3f0e5f896e5cdb9493a56eb786ee2f78ebc162a"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/docs/AUDIT_OF_ORIGINAL_DOC.md",
+      "bytes": 22856,
+      "sha256": "f8b557f8065999d58381f8a6e8821be40f94cfb6b050d1735017a19fac287a7d"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/docs/FUTURE_DIRECTIONS.md",
+      "bytes": 28445,
+      "sha256": "cc748a0d3b08e534933e462de65665b01f41dd7f47090fefcfa9fb5cc77da202"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/docs/THEORY_INVARIANT_VECTORS.md",
+      "bytes": 23106,
+      "sha256": "41c528f324c589023ef9c4997d6f903714f144b6515756903a92bc713c6bba01"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/tests/verify_all.mjs",
+      "bytes": 7747,
+      "sha256": "ea05a06564e9615a94c97a9437af43534b8098fb8bb47fc81479c0aa8b417ba6"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/web/build_js13k.py",
+      "bytes": 22414,
+      "sha256": "39b49d1cf49d2c16a16a9db77510e28d384bb7e8a1c8e2016cedb613b3554681"
+    },
+    {
+      "path": "versions/v1_invariant_vector_core/web/invariant_nca_chess.html",
+      "bytes": 64459,
+      "sha256": "4492b4fd1a56d33a840b4ce27c32fcb254614683a9996c95df53b8c71a4a376d"
+    }
+  ]
+}
