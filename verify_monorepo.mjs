@@ -32,6 +32,7 @@ runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs
 runNodeTest("branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs");
 runNodeTest("app/test_main_app.mjs");
 runNodeTest("tools/provenance_kit/test_provenance_kit.mjs");
+runNodeTest("notree_core/test_contracts.mjs");
 
 // 2. Validate ALL required JSON artifacts across v1, branches 01-10, app, and exploring_related_math
 console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + app + math probes + provenance)");
@@ -79,14 +80,16 @@ for (const entry of [...ppLedger.pinned, ...ppLedger.parked]) {
 }
 console.log("PASS VAULT: parked_and_pinned_ledger.json (PIN-01..08, PARK-01..09, all livePaths exist)");
 
-// 3. Verify ledger, atlas, vault, license, citation, provenance kit, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
+// 3. Verify ledger, atlas, vault, license, citation, provenance kit, notree_core, GUIDE_FOR_HUMANS.md, branch 10, and exploring_related_math/ docs exist
 const requiredDocs = [
   "LICENSE",
   "COMMERCIAL_LICENSE.md",
   "NOTICE",
+  "CONTRIBUTING.md",
   "CITATION.cff",
   ".github/workflows/provenance-release.yml",
   "tools/provenance_kit/README.md",
+  "notree_core/README.md",
   "WHERE_WE_ARE.md",
   "PARKED_AND_PINNED.md",
   "GUIDE_FOR_HUMANS.md",

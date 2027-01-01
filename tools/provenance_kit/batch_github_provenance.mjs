@@ -260,6 +260,22 @@ function applyRepos(opts) {
       );
       run("git", ["push", "origin", r.defaultBranchRef.name], { cwd: tmpDir });
       console.log(`  PUSHED ${owner}/${r.name} -> ${r.defaultBranchRef.name}`);
+
+      if (opts.tag) {
+        run(
+          "git",
+          [
+            "tag",
+            "-a",
+            opts.tag,
+            "-m",
+            `${opts.tag}: AGPL-3.0-or-later dual-license, CITATION.cff, Zenodo metadata, CVE/1 provenance manifest, and automated release timestamping`,
+          ],
+          { cwd: tmpDir }
+        );
+        run("git", ["push", "origin", opts.tag], { cwd: tmpDir });
+        console.log(`  TAGGED & PUSHED ${owner}/${r.name} -> ${opts.tag}`);
+      }
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -272,6 +288,7 @@ function parseArgs(argv) {
     owner: "Alexdere",
     author: "Alexdere",
     version: "0.1.0",
+    tag: null,
     repos: [],
     allUnlicensed: false,
     push: false,
@@ -287,6 +304,7 @@ function parseArgs(argv) {
     else if (a === "--owner") opts.owner = argv[++i];
     else if (a === "--author") opts.author = argv[++i];
     else if (a === "--version") opts.version = argv[++i];
+    else if (a === "--tag") opts.tag = argv[++i];
     else if (a === "--repos") {
       opts.repos = String(argv[++i] || "")
         .split(",")
@@ -305,7 +323,7 @@ function main() {
       [
         "Usage:",
         "  node batch_github_provenance.mjs --audit [--owner Alexdere]",
-        "  node batch_github_provenance.mjs --apply [--owner Alexdere] (--repos r1,r2,... | --all-unlicensed) [--author Alexdere] [--version 0.1.0] [--push] [--force]",
+        "  node batch_github_provenance.mjs --apply [--owner Alexdere] (--repos r1,r2,... | --all-unlicensed) [--author Alexdere] [--version 0.1.0] [--push] [--tag v0.1.0] [--force]",
         "",
         "Modes:",
         "  --audit            Inspect all repositories under --owner and report license/citation/manifest/workflow status (default).",
@@ -313,6 +331,7 @@ function main() {
         "  --all-unlicensed   With --apply, select all non-empty, non-archived repos with missing or 'other' licenseInfo.",
         "  --repos r1,r2      With --apply, comma-separated repository names.",
         "  --push             With --apply, commit and push changes to origin (omitting performs a dry run).",
+        "  --tag <name>       With --apply --push, also create and push an annotated release tag (triggers Actions + Zenodo).",
         "  --force            Overwrite existing license/citation files when scaffolding.",
       ].join("\n")
     );

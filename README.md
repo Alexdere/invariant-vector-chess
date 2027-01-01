@@ -1,5 +1,8 @@
 # Invariant Vector Chess — Bounded Coherence Without Tree Search
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25868185.svg)](https://doi.org/10.5281/zenodo.25868185)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
+
 > **Big-picture synthesis & zero-deletion vault:** Start with **[`WHERE_WE_ARE.md`](./WHERE_WE_ARE.md)** (surface map, *"strange thing in a stranger hat"* deep anatomy, candid novelty audit, and Wins vs. Scoped Walls) and **[`PARKED_AND_PINNED.md`](./PARKED_AND_PINNED.md)** (`PIN-01..08` next steps + `PARK-01..09` scoped walls with *"look here when stuck"* triggers).
 
 > **New here? Read [`GUIDE_FOR_HUMANS.md`](./GUIDE_FOR_HUMANS.md)** — a warm, jargon-free essay anyone can read straight through (zero calculus or chess programming needed), with optional collapsible Math & Code Boxes tucked neatly aside.
@@ -43,9 +46,10 @@
 - **Honest Limits Discovered:** Viability (`100%` safe inside $C_\infty$) does not automatically produce progress (`0%` `K+R` conversion without a Lyapunov funnel); rigid contraction (`rho_csd`) *speeds up* rather than slows down before chess collapses; and `v1` 684B 0-search sits at `+221` Bradley-Terry Elo vs `Random=0` (`MicroAB-D1` = `+489`, `D2` = `+685`, `D3` = `+798`).
 
 ## License, Citation & Provenance
-- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](./LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](./NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md).
-- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](./CITATION.cff)). Archival Zenodo metadata lives in [`.zenodo.json`](./.zenodo.json).
+- **Dual License:** Free and open-source under **GNU `AGPL-3.0-or-later`** ([`LICENSE`](./LICENSE)) — derivatives and network-accessible services must remain open and preserve [`NOTICE`](./NOTICE). For closed-source / proprietary commercial integration, see [`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md). Contributors grant dual-licensing rights per [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- **Citation & DOI:** Click GitHub's *"Cite this repository"* button ([`CITATION.cff`](./CITATION.cff)). Concept DOI: [`10.5281/zenodo.25868185`](https://doi.org/10.5281/zenodo.25868185) ([`.zenodo.json`](./.zenodo.json)).
 - **Cryptographic Provenance:** [`PROVENANCE_MANIFEST.json`](./PROVENANCE_MANIFEST.json) anchors every file under Eidola's canonical `CVE/1` SHA-256 root (`content_cve1_root`). Tag pushes (`v*`) automatically run [`.github/workflows/provenance-release.yml`](./.github/workflows/provenance-release.yml) to verify the manifest and attach `SHA256SUMS.txt`, RFC-3161 FreeTSA `.tsr`, and OpenTimestamps `.ots` proofs to the GitHub Release.
+- **Generalized Framework Blueprint:** See [`notree_core/README.md`](./notree_core/README.md) and [`notree_core/contracts.mjs`](./notree_core/contracts.mjs) for the `0-Tree` `DomainAdapter` contract, anti-smuggling firewall, `NoTree-Bench` 5-track suite, and Kaggle roadmap.
 - **Reuse on Other Repos:** Run [`tools/provenance_kit/stamp_repo.mjs`](./tools/provenance_kit/README.md) with `--init --repo <dir>` to stamp any GitHub repository with this full stack in one command.
 
 ## Verify Everything

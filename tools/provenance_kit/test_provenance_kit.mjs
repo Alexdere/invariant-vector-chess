@@ -84,6 +84,7 @@ try {
     "LICENSE",
     "COMMERCIAL_LICENSE.md",
     "NOTICE",
+    "CONTRIBUTING.md",
     "CITATION.cff",
     ".zenodo.json",
     ".github/workflows/provenance-release.yml",
@@ -95,6 +96,8 @@ try {
   }
   const lic = fs.readFileSync(path.join(tmpDir, "LICENSE"), "utf8");
   assert.ok(lic.includes("GNU AFFERO GENERAL PUBLIC LICENSE"), "Scaffold LICENSE missing AGPL header");
+  const contrib = fs.readFileSync(path.join(tmpDir, "CONTRIBUTING.md"), "utf8");
+  assert.ok(contrib.includes("Dual-Licensing Inbound Contribution Grant"), "Scaffold CONTRIBUTING.md missing dual-license grant");
   JSON.parse(fs.readFileSync(path.join(tmpDir, ".zenodo.json"), "utf8"));
   JSON.parse(fs.readFileSync(path.join(tmpDir, "PROVENANCE_MANIFEST.json"), "utf8"));
 
@@ -140,7 +143,7 @@ const batchHelp = execFileSync(
   [path.join(KIT_DIR, "batch_github_provenance.mjs"), "--help"],
   { encoding: "utf8" }
 );
-assert.ok(batchHelp.includes("--audit") && batchHelp.includes("--apply") && batchHelp.includes("--all-unlicensed"), "batch_github_provenance.mjs --help missing expected flags");
+assert.ok(batchHelp.includes("--audit") && batchHelp.includes("--apply") && batchHelp.includes("--all-unlicensed") && batchHelp.includes("--tag"), "batch_github_provenance.mjs --help missing expected flags");
 console.log("PASS batch_github_provenance.mjs --help");
 
 console.log("PASS: tools/provenance_kit/test_provenance_kit.mjs ALL CHECKS PASSED");

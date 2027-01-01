@@ -17,8 +17,7 @@ url: "https://github.com/Alexdere/invariant-vector-chess"
 license: "AGPL-3.0-or-later"
 version: "3.2.0"
 date-released: "2027-01-01"
-# After enabling Zenodo and publishing a GitHub Release, uncomment and fill:
-# doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.25868185"
 keywords:
   - bounded-coherence
   - no-tree-ai

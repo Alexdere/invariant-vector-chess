@@ -7,12 +7,12 @@
     "license": "AGPL-3.0-or-later",
     "version": "3.2.0",
     "repository_url": "https://github.com/Alexdere/invariant-vector-chess",
-    "doi": null
+    "doi": "10.5281/zenodo.25868185"
   },
   "git": {
     "remote_url": "https://github.com/Alexdere/invariant-vector-chess.git",
     "branch": "main",
-    "parent_commit": "dd7a4de10d0dabc436f1d8d3dbe4273166214621",
+    "parent_commit": "14249b68940c3c1879e8104a6147998ee98e3156",
     "milestone_tags": [
       {
         "tag": "v0.0-original-doc",
@@ -48,14 +48,19 @@
         "tag": "v3.1-where-we-are-and-parked-atlas",
         "commit": "70a4b910f6477ea96a692499a570ea0e88e253e6",
         "date": "2026-12-31T12:09:09Z"
+      },
+      {
+        "tag": "v3.2.0",
+        "commit": "6322bc67380bd10b72f8723b4ac8766226bdf140",
+        "date": "2027-01-01T13:47:46Z"
       }
     ]
   },
   "summary": {
-    "file_count": 134,
-    "total_bytes": 5629463
+    "file_count": 138,
+    "total_bytes": 5654480
   },
-  "content_cve1_root": "fcd54c9a41c034a81b102858f164ea7f72747b0a54d4bab9033cd86ed39559ca",
+  "content_cve1_root": "3af4ed1e7e63811771d6f5a93c0542b4c72da8266b5e8de303224a8fe78bf5ab",
   "note": "content_cve1_root is a pure deterministic function of the sorted `files` inventory (excluding PROVENANCE_MANIFEST.json and detached timestamp proofs). Committing this manifest never invalidates the root.",
   "files": [
     {
@@ -75,13 +80,18 @@
     },
     {
       "path": "CITATION.cff",
-      "bytes": 1898,
-      "sha256": "e5af93fc486b2f93de3a7aa37a44fa2e1b4ddbdec8880d9463a94ad302e79afa"
+      "bytes": 1820,
+      "sha256": "0f6fc3de5091a41674734a05fe43fa427bd0edd5f67b79e4f265c12d7b920ec5"
     },
     {
       "path": "COMMERCIAL_LICENSE.md",
       "bytes": 3226,
       "sha256": "63e821c74e23777c98ec5025c1de6c830ce9c37f07649316644d56f1be28e0e2"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 2645,
+      "sha256": "88cde32cc2a05ac9f1b22621cfcafa17799eb465060367bed333f44ce9c3154d"
     },
     {
       "path": "GUIDE_FOR_HUMANS.md",
@@ -110,8 +120,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 9655,
-      "sha256": "afff0bb51eb09930e35685624e4273fa0732e26631415c68bd4e7a128955c262"
+      "bytes": 10262,
+      "sha256": "7ce6ae0cedc038e8770b0d8f2901c5e72e7db21ae0b482b9b95b390f6019388b"
     },
     {
       "path": "REGIME_AND_PROVENANCE_LEDGER.md",
@@ -564,19 +574,34 @@
       "sha256": "86f8cf2bb647b5d5029e12ef795d3404783275f34f7b6fafb8ea2c925d40128c"
     },
     {
+      "path": "notree_core/README.md",
+      "bytes": 8157,
+      "sha256": "bf800c48325610e549328f126536c319f46f7f02d9924820aeb7eafb37c14d34"
+    },
+    {
+      "path": "notree_core/contracts.mjs",
+      "bytes": 5934,
+      "sha256": "089e696911abbedbf2a98f672be8fe0a23e01fe012373070ce089d25daea443b"
+    },
+    {
+      "path": "notree_core/test_contracts.mjs",
+      "bytes": 4839,
+      "sha256": "7b0480c9b224dd524d6872c77ac3bc99a64542e43e1f946bcfdd8a8e606e7f3b"
+    },
+    {
       "path": "parked_and_pinned_ledger.json",
       "bytes": 14919,
       "sha256": "fd9816ba4ce7c0eec9d9423641e058fbe4f582e013e2b917deb492e97bf5eae7"
     },
     {
       "path": "tools/provenance_kit/README.md",
-      "bytes": 4744,
-      "sha256": "f31518b7e9d587ef9ad0cdbdef6a8e29aba714380e47d15d7f0da9881e05dc46"
+      "bytes": 4973,
+      "sha256": "9c0e2953dc45cb46a4d63ef67bea7ba194d0e41780e4451ebc8ba27a9d0ec4ef"
     },
     {
       "path": "tools/provenance_kit/batch_github_provenance.mjs",
-      "bytes": 10305,
-      "sha256": "5fdffc017ce32d9136be1951da30eea645db1fba504d7a6d0a0004f4ea227ed7"
+      "bytes": 11009,
+      "sha256": "57c2340ee4ac771b594af7a90cda7d904ef31ab516f5b426e72af62433a1786b"
     },
     {
       "path": "tools/provenance_kit/cve1_hash.mjs",
@@ -585,18 +610,18 @@
     },
     {
       "path": "tools/provenance_kit/stamp_repo.mjs",
-      "bytes": 20100,
-      "sha256": "4806358070732d7ce7cf093725b399e9b73678590311fce52ec70714d3f2e1a6"
+      "bytes": 21706,
+      "sha256": "712bfb5f1e1e68af628c00cc0e58354d191c0ed9e5401c956625e9cec72c158b"
     },
     {
       "path": "tools/provenance_kit/test_provenance_kit.mjs",
-      "bytes": 5073,
-      "sha256": "95b7fe10ec8beae9457c112500a8abce34a6de5280fad5fff3ea24dd1dc5f901"
+      "bytes": 5339,
+      "sha256": "fcdcdf80703998f198b2b4cbe0f3138d5da7b338e434baf966c20e1a03a70789"
     },
     {
       "path": "verify_monorepo.mjs",
-      "bytes": 7721,
-      "sha256": "824d484a7680ad6c463ca7684cd8bf8e4dd729460be39472b0927a0ebc75fcd4"
+      "bytes": 7829,
+      "sha256": "195ca0861fad3f699cc839580d7d3b4d3bcb341b849a59582bdf7eb5196ee871"
     },
     {
       "path": "versions/v0_original_google_doc/README.md",

@@ -98,14 +98,14 @@ node tools/provenance_kit/batch_github_provenance.mjs --owner Alexdere --audit
 node tools/provenance_kit/batch_github_provenance.mjs \
   --apply --owner Alexdere --repos repo1,repo2
 
-# Commit + push to specific repos
+# Commit + push + tag v0.1.0 (triggers Actions + Zenodo DOI)
 node tools/provenance_kit/batch_github_provenance.mjs \
-  --apply --owner Alexdere --repos repo1,repo2 --push
+  --apply --owner Alexdere --repos repo1,repo2 --push --tag v0.1.0
 
-# Commit + push to every non-empty, non-archived unlicensed repo
+# Commit + push + tag every non-empty, non-archived unlicensed repo
 node tools/provenance_kit/batch_github_provenance.mjs \
-  --apply --owner Alexdere --all-unlicensed --push
+  --apply --owner Alexdere --all-unlicensed --push --tag v0.1.0
 ```
 
-Existing `LICENSE` files are never overwritten unless `--force` is passed. Empty and archived repositories are skipped automatically.
+Existing `LICENSE` and `CONTRIBUTING.md` files are never overwritten unless `--force` is passed. New repos also receive a dual-licensing inbound contribution grant in `CONTRIBUTING.md` so future PRs preserve dual-licensing/relicensing flexibility. Empty and archived repositories are skipped automatically.
 
