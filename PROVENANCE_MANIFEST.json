@@ -5,14 +5,14 @@
     "title": "Invariant Vector Chess: Bounded Coherence Without Tree Search",
     "author": "Alexdere",
     "license": "AGPL-3.0-or-later",
-    "version": "3.2.0",
+    "version": "3.3.0",
     "repository_url": "https://github.com/Alexdere/invariant-vector-chess",
     "doi": "10.5281/zenodo.25868185"
   },
   "git": {
     "remote_url": "https://github.com/Alexdere/invariant-vector-chess.git",
     "branch": "main",
-    "parent_commit": "14249b68940c3c1879e8104a6147998ee98e3156",
+    "parent_commit": "0357ad12e3e6101e9f4e409a80cc07691cb052d0",
     "milestone_tags": [
       {
         "tag": "v0.0-original-doc",
@@ -57,10 +57,10 @@
     ]
   },
   "summary": {
-    "file_count": 138,
-    "total_bytes": 5654480
+    "file_count": 157,
+    "total_bytes": 6104514
   },
-  "content_cve1_root": "3af4ed1e7e63811771d6f5a93c0542b4c72da8266b5e8de303224a8fe78bf5ab",
+  "content_cve1_root": "bd139c91daec0538f989a59e5d709f1a61708e5aa7504909dce0650ddf236a92",
   "note": "content_cve1_root is a pure deterministic function of the sorted `files` inventory (excluding PROVENANCE_MANIFEST.json and detached timestamp proofs). Committing this manifest never invalidates the root.",
   "files": [
     {
@@ -75,13 +75,13 @@
     },
     {
       "path": ".zenodo.json",
-      "bytes": 1265,
-      "sha256": "d661a4688a39b4eef10293abe3e0c0f41152fd5e0c5882120f173668fac83a0a"
+      "bytes": 1287,
+      "sha256": "f67e5a23b68c2e18571efb969519e50fc944f28660cbc44ddbdb48bc5d232576"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1820,
-      "sha256": "0f6fc3de5091a41674734a05fe43fa427bd0edd5f67b79e4f265c12d7b920ec5"
+      "sha256": "8f2559709acfc91e342fbcb8a17013fd979ad03ba65451cc0aaf82b56b080e09"
     },
     {
       "path": "COMMERCIAL_LICENSE.md",
@@ -110,18 +110,18 @@
     },
     {
       "path": "PARKED_AND_PINNED.md",
-      "bytes": 18611,
-      "sha256": "c5e853c1c1be7db0df47cc77e2b43a98312666ab71bde49a8fee0aa461e0948d"
+      "bytes": 21132,
+      "sha256": "01ff2e056dd3f28fcf15162b15435f15e067e51941847fcac1c631a4b6e522b3"
     },
     {
       "path": "PROVENANCE.md",
-      "bytes": 6635,
-      "sha256": "03bbf535dad09ba957d091536b4c87db630528ee2279b651c0f55e307e2cd6c4"
+      "bytes": 8008,
+      "sha256": "e2d64ad5151626172040cd1cb7a1634ea60a86c9b5081be21da6afa83940fb4c"
     },
     {
       "path": "README.md",
-      "bytes": 10262,
-      "sha256": "7ce6ae0cedc038e8770b0d8f2901c5e72e7db21ae0b482b9b95b390f6019388b"
+      "bytes": 11006,
+      "sha256": "4d6dec3706a7aad5d2f88b52914d7d62ad86320124a687af946dbdee90fd106c"
     },
     {
       "path": "REGIME_AND_PROVENANCE_LEDGER.md",
@@ -129,9 +129,24 @@
       "sha256": "10cda8cef7d2856a402169d09640ad09519aabe41989dffed70154bcea29f971"
     },
     {
+      "path": "RELEASE_LEDGER.json",
+      "bytes": 291,
+      "sha256": "997a746ae596223675a8223bd34d1c1fab717952b6a2f21989547ef12591cf4f"
+    },
+    {
       "path": "WHERE_WE_ARE.md",
-      "bytes": 20097,
-      "sha256": "4e8065522c5239a281d09f014de01cac4afb90348d41ac01a03eb57a2f6a28b4"
+      "bytes": 20933,
+      "sha256": "7e63dfe108a48a7b3d47b6963e51100b27937124aad32cb7f08730e36b0120e4"
+    },
+    {
+      "path": "adapters/chess_adapter.mjs",
+      "bytes": 28979,
+      "sha256": "bfa8cee22b0cc77a21ea97b2d9a46197e7abcb8375db47ab623426b4abdd64f1"
+    },
+    {
+      "path": "adapters/connectx_adapter.mjs",
+      "bytes": 29425,
+      "sha256": "2ff97940d8795d1ce22769d287eea73e8a9e767152beed427da61c36341cd514"
     },
     {
       "path": "app/README.md",
@@ -504,6 +519,21 @@
       "sha256": "bb9e25fb6984c7b2fdfc102bcdcc9d87cd4edc833e9b5c9787333790da9dd49a"
     },
     {
+      "path": "docs/PROVENANCE_ORGANIZATION_AND_LLM_PLAYBOOK.md",
+      "bytes": 34507,
+      "sha256": "5107f5b163b54b0b42c069c00b70e05462370bd3345217efd49f0b615c97c0d5"
+    },
+    {
+      "path": "docs/inventory/DOCUMENTS_INVENTORY.md",
+      "bytes": 16438,
+      "sha256": "713e3b470d6b3bafc8f3702e18d0ba3c813a18bfbba9640cc89f6bd9ae0866c9"
+    },
+    {
+      "path": "docs/inventory/DOCUMENTS_INVENTORY_LEDGER.json",
+      "bytes": 39606,
+      "sha256": "2c188028dbe83e66f2f37c716c68e4f55923d632369b028a03aada1a328838de"
+    },
+    {
       "path": "exploring_related_math/01_from_intuition_to_formal_conjectures.md",
       "bytes": 32589,
       "sha256": "2180ed9e7acaafd50b37444808da940005aea7d1669a7b86bb77d87be2b066f7"
@@ -534,6 +564,11 @@
       "sha256": "1c7a07adac59146d75f412468926ed719d718d23138a8672a3ddfed97740884b"
     },
     {
+      "path": "exploring_related_math/experiments/park09_lambda_sweep_results.json",
+      "bytes": 33226,
+      "sha256": "3acdf316ad5227045edda063a1ebafabf13e88ffb93fb07e95ae4a0ed748529b"
+    },
+    {
       "path": "exploring_related_math/experiments/test_conjectures.py",
       "bytes": 45016,
       "sha256": "3a93f6f80c023484c4d18a92dd79fcc3aa764b8a0567c9fe812e6dbf212e3d16"
@@ -542,6 +577,11 @@
       "path": "exploring_related_math/experiments/test_hidden_algebra_lattice.py",
       "bytes": 59997,
       "sha256": "5b652e47e5984c6db60f3c645592a843136f5b1f3ec6e6854b22fe3224c5485d"
+    },
+    {
+      "path": "exploring_related_math/experiments/test_park09_lambda_sweep.py",
+      "bytes": 18803,
+      "sha256": "8061b0b1db6e1519c9a1f26fdab21563fe429af0f8ae529115cca65709f0b5ed"
     },
     {
       "path": "exploring_related_math/generalizations/01_generalizing_into_other_spaces.md",
@@ -574,6 +614,31 @@
       "sha256": "86f8cf2bb647b5d5029e12ef795d3404783275f34f7b6fafb8ea2c925d40128c"
     },
     {
+      "path": "llms.txt",
+      "bytes": 4463,
+      "sha256": "1af960b57edcfc8ec16b4356920107305dcf91604a96527921c5778209168ae6"
+    },
+    {
+      "path": "notree_bench/kaggle_connectx/submission_0tree.py",
+      "bytes": 4577,
+      "sha256": "5070a27c9581126f2a352c4609c8ecf2d4f6239cacaba94498a914da4fa139fc"
+    },
+    {
+      "path": "notree_bench/kaggle_connectx/test_submission.py",
+      "bytes": 8576,
+      "sha256": "ff5f8ac941887ec3c0c84ecc491d416cca701789620dbca7288c7ce6630492bd"
+    },
+    {
+      "path": "notree_bench/results/notree_bench_v1_receipts.json",
+      "bytes": 18033,
+      "sha256": "b6d04280110731ae351b3b2713d315ab403c5822a9a623a1b90d04bdf8c72434"
+    },
+    {
+      "path": "notree_bench/run_notree_bench.mjs",
+      "bytes": 30815,
+      "sha256": "9294d4355558ffdb007f09e19955033230453af4782105b71e82ddb526b797c1"
+    },
+    {
       "path": "notree_core/README.md",
       "bytes": 8157,
       "sha256": "bf800c48325610e549328f126536c319f46f7f02d9924820aeb7eafb37c14d34"
@@ -584,19 +649,29 @@
       "sha256": "089e696911abbedbf2a98f672be8fe0a23e01fe012373070ce089d25daea443b"
     },
     {
+      "path": "notree_core/operators/m1_gated_introns.mjs",
+      "bytes": 38889,
+      "sha256": "e6ed0747d372ab8dd19baa91b01b52c3aa0bee9f89a39f8b0f1fc95f4aaa7e6b"
+    },
+    {
+      "path": "notree_core/operators/v3_kr_hysteresis.mjs",
+      "bytes": 24023,
+      "sha256": "c8c5ced84f795c66207f60aacbb84f8c2543bb401f17a953c1bd9dbddaafd753"
+    },
+    {
       "path": "notree_core/test_contracts.mjs",
       "bytes": 4839,
       "sha256": "7b0480c9b224dd524d6872c77ac3bc99a64542e43e1f946bcfdd8a8e606e7f3b"
     },
     {
       "path": "parked_and_pinned_ledger.json",
-      "bytes": 14919,
-      "sha256": "fd9816ba4ce7c0eec9d9423641e058fbe4f582e013e2b917deb492e97bf5eae7"
+      "bytes": 17264,
+      "sha256": "b9ce42eab3b1d2ace7cc3b5f8c4351820aab6a0d7c0bbd515e8e8668f71bc206"
     },
     {
       "path": "tools/provenance_kit/README.md",
-      "bytes": 4973,
-      "sha256": "9c0e2953dc45cb46a4d63ef67bea7ba194d0e41780e4451ebc8ba27a9d0ec4ef"
+      "bytes": 6153,
+      "sha256": "8c9673b7189d61e597fa49ae159922e6a6fe202b7ee43c1284f3069da83a3c48"
     },
     {
       "path": "tools/provenance_kit/batch_github_provenance.mjs",
@@ -609,9 +684,29 @@
       "sha256": "1868018bd4a9e920cd17a73797c3e6fa96a64d705826e23cfa32b2e0b993d424"
     },
     {
+      "path": "tools/provenance_kit/drive_vault_sync.mjs",
+      "bytes": 34133,
+      "sha256": "285f9bd388e4c8d08d9a535980ef1f6ad67cd84f1b3f34b5e0b57509eafdf56b"
+    },
+    {
+      "path": "tools/provenance_kit/note_intake.mjs",
+      "bytes": 12887,
+      "sha256": "6937f235f2616f83ee0142414afb725656eff0ac6002e8591a72ccfc11cf67e7"
+    },
+    {
+      "path": "tools/provenance_kit/release_and_split.mjs",
+      "bytes": 36534,
+      "sha256": "8feb8c224da8cab6dc0260d69d9da299a89a0aef8baa6387bfcbc11ce24a54f3"
+    },
+    {
       "path": "tools/provenance_kit/stamp_repo.mjs",
       "bytes": 21706,
       "sha256": "712bfb5f1e1e68af628c00cc0e58354d191c0ed9e5401c956625e9cec72c158b"
+    },
+    {
+      "path": "tools/provenance_kit/test_lifecycle_and_vault.mjs",
+      "bytes": 25645,
+      "sha256": "2fc99e8e04886bd3fe0a98293423a29f24dfc31a3334e7927966233109dca6d1"
     },
     {
       "path": "tools/provenance_kit/test_provenance_kit.mjs",
@@ -620,8 +715,8 @@
     },
     {
       "path": "verify_monorepo.mjs",
-      "bytes": 7829,
-      "sha256": "195ca0861fad3f699cc839580d7d3b4d3bcb341b849a59582bdf7eb5196ee871"
+      "bytes": 8992,
+      "sha256": "0df7d075ca8c6f36be8507abac6740f3245a008038ae89616b0d00009b787a81"
     },
     {
       "path": "versions/v0_original_google_doc/README.md",

@@ -1,0 +1,12 @@
+{
+  "schema": "release-ledger/1",
+  "append_only": true,
+  "entries": [
+    {
+      "version": "3.3.0",
+      "license": "AGPL-3.0-or-later",
+      "date": "2027-01-01T16:24:33.165Z",
+      "previous_cve1_root": "3af4ed1e7e63811771d6f5a93c0542b4c72da8266b5e8de303224a8fe78bf5ab"
+    }
+  ]
+}

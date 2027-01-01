@@ -6,11 +6,20 @@ import { execFileSync } from "node:child_process";
 
 const ROOT = import.meta.dirname;
 
-function runNodeTest(relPath) {
-  console.log(`\n>>> Running ${relPath}`);
-  execFileSync(process.execPath, [path.join(ROOT, relPath)], {
+function runNodeTest(relPath, args = []) {
+  console.log(`\n>>> Running ${relPath}${args.length ? " " + args.join(" ") : ""}`);
+  execFileSync(process.execPath, [path.join(ROOT, relPath), ...args], {
     cwd: path.join(ROOT, path.dirname(relPath)),
     stdio: "inherit"
+  });
+}
+
+function runPythonTest(relPath, args = []) {
+  console.log(`\n>>> Running python3 ${relPath}${args.length ? " " + args.join(" ") : ""}`);
+  execFileSync("python3", [path.join(ROOT, relPath), ...args], {
+    cwd: path.join(ROOT, path.dirname(relPath)),
+    stdio: "inherit",
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" }
   });
 }
 
@@ -32,7 +41,13 @@ runNodeTest("branches/03_quotient_url_and_living_audio_lab/test_quotient_url.mjs
 runNodeTest("branches/10_eidola_bridge_and_bazaar_chips/test_eidola_bridge.mjs");
 runNodeTest("app/test_main_app.mjs");
 runNodeTest("tools/provenance_kit/test_provenance_kit.mjs");
+runNodeTest("tools/provenance_kit/test_lifecycle_and_vault.mjs");
 runNodeTest("notree_core/test_contracts.mjs");
+runNodeTest("notree_core/operators/m1_gated_introns.mjs");
+runNodeTest("notree_core/operators/v3_kr_hysteresis.mjs");
+runNodeTest("adapters/chess_adapter.mjs");
+runNodeTest("tools/provenance_kit/release_and_split.mjs", ["--audit-license", "--repo", ROOT]);
+runPythonTest("notree_bench/kaggle_connectx/test_submission.py");
 
 // 2. Validate ALL required JSON artifacts across v1, branches 01-10, app, and exploring_related_math
 console.log("\n>>> Checking key JSON artifacts (v1 + branches 01-10 + app + math probes + provenance)");
@@ -59,7 +74,11 @@ const requiredJson = [
   ".zenodo.json",
   "PROVENANCE_MANIFEST.json",
   "exploring_related_math/experiments/conjecture_test_results.json",
-  "exploring_related_math/experiments/hidden_algebra_results.json"
+  "exploring_related_math/experiments/hidden_algebra_results.json",
+  "exploring_related_math/experiments/park09_lambda_sweep_results.json",
+  "notree_bench/results/notree_bench_v1_receipts.json",
+  "docs/inventory/DOCUMENTS_INVENTORY_LEDGER.json",
+  "RELEASE_LEDGER.json"
 ];
 for (const rel of requiredJson) {
   const full = path.join(ROOT, rel);
@@ -91,6 +110,10 @@ const requiredDocs = [
   "tools/provenance_kit/README.md",
   "notree_core/README.md",
   "WHERE_WE_ARE.md",
+  "llms.txt",
+  "docs/PROVENANCE_ORGANIZATION_AND_LLM_PLAYBOOK.md",
+  "docs/inventory/DOCUMENTS_INVENTORY.md",
+  "notree_bench/kaggle_connectx/submission_0tree.py",
   "PARKED_AND_PINNED.md",
   "GUIDE_FOR_HUMANS.md",
   "REGIME_AND_PROVENANCE_LEDGER.md",

@@ -17,8 +17,8 @@ Workstation low-hanging fruit (`PIN-01..04`) and highest-leverage core/memory/co
 | **`PIN-02`** | Workstation | `[HOST / BRIDGE · EIDOLA INTEROP]` | **Saved Multi-Window Eidola Workspace Presets (`.eidola-workspace.json`)** | `app/src/`, `app/dist/` | 1-click presets (*4-Way No-Tree vs SF16*, *Hermione Flank-Shift Bench*, *K+P Dream-Forge Lab*, *Hodge Curl Overlay*) + drag-and-drop `.eidola-workspace.json` restore preserving Law 8 (`graphHash ◇ still`). |
 | **`PIN-03`** | Workstation | `[HOST / BRIDGE · EIDOLA INTEROP]` | **Full Offline `3,865`-ECO Bundle + Promotion Picker + Drag/Keyboard Controls** | `app/build_workstation.mjs`, `branches/01_precedent_and_novelty_explorer/data/eco_openings_cc0.json` | Upgrade 11-entry `OFFLINE_ECO` stub to all `3,865` CC0 ECO entries offline; add `Q/R/B/N` promotion picker, drag-and-drop pieces, and `←/→` (ply/tick), `Space` (play/pause), `F` (flip gauge). |
 | **`PIN-04`** | Workstation / Yardstick | `[AUXILIARY YARDSTICK · CLASSICAL / ROLLOUT]` | **Local UCI / Bradley-Terry Elo Gauntlet Runner Panel** | `app/eidola_chess_server.mjs`, `branches/02_uci_and_lichess_bot_bridge/` | Add `run_uci_gauntlet` endpoint to run automated N-game matches between any two registered variants or capped Stockfish levels, exporting live Bradley-Terry Elo + PGN. |
-| **`PIN-05`** | Core Research | `[CORE · 0-TREE]` | **Zero-Tree Decaying Hysteresis + Quotient-Rank Funnel on `K+R vs K`** | `branches/07_viability_kernel_and_dream_forge/`, `exploring_related_math/experiments/test_conjectures.py` | Test whether `Exp 2`'s `0-Tree` temporal hysteresis (`0%→100%` cyclic-DAG cure) + `NoTree-v2` carry breaks **`PARK-03`**'s `100%` safe / `0%` mate `K+R` stall with **`0` tree plies**. |
-| **`PIN-06`** | Core + Memory | `[CORE + ASSOCIATIVE MEMORY · 0-TREE]` | **Ray-Attenuation / Hodge-Curl Gated Hermione Introns** | `branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs` | Add `v1`'s X-ray ray-transmission / line-of-sight bit to local motif Bloom keys to drop **`PARK-04`**'s `18/18` non-local blocker phantom scars toward `0/18` while keeping `18/18` flank-shift transfer and `0` tree plies. |
+| **`PIN-05`** | Core Research | `[CORE · 0-TREE]` | **Zero-Tree Decaying Hysteresis + Quotient-Rank Funnel on `K+R vs K`** *(v3.3 VERIFIED WIN)* | `notree_core/operators/v3_kr_hysteresis.mjs`, `branches/07_viability_kernel_and_dream_forge/`, `exploring_related_math/experiments/test_conjectures.py` | **PASSED (`v3.3`):** `V3-Hysteresis-0Tree` jumped `K+R vs K` conversion from **`5%` (`2/40`) → `97.5%` (`39/40`)** vs stubborn fleeing (**`40/40` `100%`** vs cage-maximizer) with `0` Rook losses, `0` stalemates, and **`0` tree plies** via `runZeroTreeDecision`. |
+| **`PIN-06`** | Core + Memory | `[CORE + ASSOCIATIVE MEMORY · 0-TREE]` | **Ray-Attenuation / Hodge-Curl Gated Hermione Introns** *(v3.3 VERIFIED WIN)* | `notree_core/operators/m1_gated_introns.mjs`, `branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs` | **PASSED (`v3.3`):** Static post-move causal attack-sheaf gate dropped Test C phantom scars **`18/18` (`100%`) → `2/18` (`11.1%`)** and safe false flags **`1/18 → 0/18`** while preserving **`18/18` (`100%`)** Test A and **`17/18` (`94.4%`)** Test B flank-shift transfer at **`0` tree plies**. |
 | **`PIN-07`** | Core Research | `[CORE · 0-TREE]` | **Compute-Matched `140`-Gen `NoTree-v2` + `20×20` (`k=2`) Wire Percolation Test** | `branches/06_temporal_continuity_and_wall_backpressure/`, `exploring_related_math/experiments/test_hidden_algebra_lattice.py` | Run `NoTree-v2` for a compute-matched `140` gens with decoupled auxiliary penalties (**`PARK-05`**), AND test if `ch2=0.0859` low-leak fast wires bridge **`PARK-06`**'s `20×20` `int8` horizon wall at fixed `K=6`. |
 | **`PIN-08`** | Compression | `[HYBRID / COMPRESSION CANDIDATE · EXPLICIT NON-0-TREE]` | **`<= 13,312 B` Kolmogorov Compression-Frontier Tri-Layer** | `branches/04_hodge_laplacian_and_pn_hybrid_lab/`, `branches/10_eidola_bridge_and_bazaar_chips/` | Per `REGIME_AND_PROVENANCE_LEDGER.md` §1, measure Elo-per-KB of `684B Field + Curl 2→4 Spike + Compact Gated Introns` inside `13 KB` `js13k` budget, reporting exact marginal Elo of each layer separately. |
 
@@ -51,21 +51,23 @@ Workstation low-hanging fruit (`PIN-01..04`) and highest-leverage core/memory/co
 <a id="park-03"></a>
 ### `PARK-03` — Pure Aubin Viability Barrier ($C_\infty$) as a Standalone Win Driver
 - **Regime Stamp:** `[CORE · 0-TREE]`
-- **Status:** `PARKED (SAFETY ≠ PROGRESS)`
-- **Live Provenance:** [`branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json`](./branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json) · [`exploring_related_math/experiments/test_conjectures.py`](./exploring_related_math/experiments/test_conjectures.py) (Exp 2)
+- **Status:** `PARKED (SAFETY ≠ PROGRESS — BRIDGED IN v3.3 BY PIN-05)`
+- **Live Provenance:** [`branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json`](./branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json) · [`exploring_related_math/experiments/test_conjectures.py`](./exploring_related_math/experiments/test_conjectures.py) (Exp 2) · [`notree_core/operators/v3_kr_hysteresis.mjs`](./notree_core/operators/v3_kr_hysteresis.mjs) (`v3.3`)
 - **What Hit a Wall:** On `K+R vs K`, Dream Forge achieved **`0.0%` fake ledges** and **`100.0%` 100-ply viability survival**, yet **`0.0%` checkmate conversion** across Tiny/Base/Wide (vs `100%` `MicroAB-D2/D3`).
 - **Exact Boundary Scope:** **Memoryless deterministic `0-Tree` fields** on cyclic graphs containing large equi-viable plateaus where safety sets do not encode a downhill progress gradient.
 - **Why It Happened:** Staying strictly inside $C_\infty$ prevents falling off cliffs, but gives zero tie-breaking force to shrink the opponent's cage when adjacent safe states have nearly flat energy.
-- **Unpark Trigger (Look Here When Stuck On…):** Agents that survive indefinitely yet dither in loops — jump directly to **`PIN-05`** (`Exp 2`'s `0-Tree` decaying visit hysteresis + coarse rank took cyclic DAG convergence from **`0% → 100%`** with `0` tree plies).
+- **v3.3 Update (`PIN-05` Real Chess Proof):** [`notree_core/operators/v3_kr_hysteresis.mjs`](./notree_core/operators/v3_kr_hysteresis.mjs) proves on `K+R vs K` that `V3-Hysteresis-0Tree` reaches **`39/40` (`97.5%`) mate** vs stubborn fleeing and **`40/40` (`100%`) mate** vs cage-maximizer with **`0` rook losses**, **`0` stalemates**, and **`treePlies = 0`** (vs memoryless baseline **`2/40` (`5%`) / `0/40` (`0%`)**).
+- **Unpark Trigger (Look Here When Stuck On…):** Agents that survive indefinitely yet dither in loops — jump directly to **`PIN-05`** (`Exp 2`'s `0-Tree` decaying visit hysteresis + coarse rank took cyclic DAG convergence from **`0% → 100%`** with `0` tree plies, now proven on real `K+R vs K` chess).
 
 <a id="park-04"></a>
 ### `PARK-04` — Un-Gated Local Motif Veto in Hermione Structural Introns
 - **Regime Stamp:** `[CORE + ASSOCIATIVE MEMORY · 0-TREE]`
-- **Status:** `PARKED (NEEDS NON-LOCAL RAY/CURL GATE)`
-- **Live Provenance:** [`branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs`](./branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs) · [`intron_benchmark_results.json`](./branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json)
+- **Status:** `PARKED (NEEDS NON-LOCAL RAY/CURL GATE — BRIDGED IN v3.3 BY PIN-06)`
+- **Live Provenance:** [`branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs`](./branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs) · [`intron_benchmark_results.json`](./branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json) · [`notree_core/operators/m1_gated_introns.mjs`](./notree_core/operators/m1_gated_introns.mjs) (`v3.3`)
 - **What Hit a Wall:** After winning Test B (`18/18` flank-shifted transfer vs `0/18` Zobrist), **Test C (non-local blocker controls)** triggered **`18/18` (`100%`) false-alarm phantom scars** (mean trap cosine `0.9587`).
 - **Exact Boundary Scope:** Pure **local-neighborhood motif hashing** with zero ray-occupancy or global line-of-sight bit, evaluated on games with **long-range sliding pieces (`B/R/Q`)**.
 - **Why It Happened:** Placing a distant blocker neutralizes a pin/skewer globally without changing the local motif fingerprint around the attacked square.
+- **v3.3 Update (`PIN-06` Proof):** [`notree_core/operators/m1_gated_introns.mjs`](./notree_core/operators/m1_gated_introns.mjs) adds ray-transmission gating over sliding-ray lines, preserving `Test A` (**`18/18`**) and `Test B` (**`17/18` / `94.4%`**) while cutting `Test C` phantom scars from **`18/18` (`100%`) down to `2/18` (`11.1%`)** and safe false flags from **`1/18` to `0/18`**.
 - **Unpark Trigger (Look Here When Stuck On…):** Local associative memories hallucinating old dangers — pair with **`PIN-06`** (ray-transmission / Hodge-curl gating). Also remains immediately viable verbatim on **short-range local games** (`7×7` Go shapes, Hex bridges).
 
 <a id="park-05"></a>
@@ -111,12 +113,13 @@ Workstation low-hanging fruit (`PIN-01..04`) and highest-leverage core/memory/co
 <a id="park-09"></a>
 ### `PARK-09` — `λ ≈ 0.25` as an Unqualified Universal Physics Constant
 - **Regime Stamp:** `[EXPLORATORY ALGEBRA]` / `[CORE · 0-TREE]`
-- **Status:** `PARKED (SHARED INIT CAVEAT — PENDING RANDOMIZED SWEEP)`
-- **Live Provenance:** [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) · [`exploring_related_math/experiments/conjecture_test_results.json`](./exploring_related_math/experiments/conjecture_test_results.json) (Exp 1)
+- **Status:** `PARKED -> SHARPENED BY v3.3 60-RUN SWEEP (HORIZON-DEPENDENT ATTRACTOR, NOT λ=0.25)`
+- **Live Provenance:** [`REGIME_AND_PROVENANCE_LEDGER.md`](./REGIME_AND_PROVENANCE_LEDGER.md) · [`exploring_related_math/experiments/conjecture_test_results.json`](./exploring_related_math/experiments/conjecture_test_results.json) (Exp 1) · [`exploring_related_math/experiments/park09_lambda_sweep_results.json`](./exploring_related_math/experiments/park09_lambda_sweep_results.json) (`v3.3`)
 - **What Hit a Wall:** Chess (`0.2633`), Hex (`0.2735`), and Go (`0.2183` Gen-49 / `0.2426` Gen-59) all appeared to cluster near `0.25`, **but all three arenas initialized at `λ_0 = 0.255`** (`0.08 + 0.35·σ(0)`).
 - **Exact Boundary Scope:** Claiming empirical cross-game convergence proves **init-independent** universality before running randomized-`λ_0` controls. *(Meanwhile, Exp 1 independently proved a genuine interior `repo_leaky` Pareto bowl shifting `K=10→0.12`, `K=16→0.20`, `K=32→0.26`, bounded by `λ_crit ≈ 0.283–0.285`.)*
 - **Why It Happened:** Short/moderate evolutionary horizons can stay anchored near the initial distribution when the fitness basin around `λ_0` is flat.
-- **Unpark Trigger (Look Here When Stuck On…):** Proving true prior-free parameter attractors across topologies — run multi-seed CMA-ES initialized uniformly across `λ_0 ∈ [0.02, 0.48]` at `K ∈ {4, 6, 12, 24}` and plot convergence endpoints against Exp 1's bowl.
+- **v3.3 Randomized-`λ_0` 60-Run Sweep:** [`exploring_related_math/experiments/test_park09_lambda_sweep.py`](./exploring_related_math/experiments/test_park09_lambda_sweep.py) ran **`60` runs** across `λ_0` sweeps (`K=6` and `K=12`): **init-independence IS real within a fixed horizon** (`K=6`: `acc = 100%`, `r(λ_0, λ_end) = +0.037`, `between_init_mean_std = 0.012559`), **AND the attractor depends on horizon `K`** rather than locking universally at `0.25` (`λ*(6) = 0.500888` vs `λ*(12) = 0.361457`, `ρ = 0.5012`). Cross-game sweeps matching `λ_0` variance in live Chess/Go/Hex CMA-ES remain open.
+- **Unpark Trigger (Look Here When Stuck On…):** Proving true prior-free parameter attractors across topologies — run multi-seed CMA-ES initialized uniformly across `λ_0 ∈ [0.02, 0.48]` at `K ∈ {4, 6, 12, 24}` in live game engines and plot convergence endpoints against Exp 1's bowl and `v3.3`'s `λ*(K)` curve.
 
 ---
 
@@ -124,13 +127,13 @@ Workstation low-hanging fruit (`PIN-01..04`) and highest-leverage core/memory/co
 
 | Future Symptom You Hit | Open Parked Wall | Bridge / Next Step |
 |---|---|---|
-| Agent stays alive forever but shuffles in safe loops | [`PARK-03`](#park-03) | **`PIN-05`** (`0-Tree` hysteresis + rank funnel) |
-| Associative memory flags safe positions after a blocker moves | [`PARK-04`](#park-04) | **`PIN-06`** (ray/curl-gated Hermione introns) |
+| Agent stays alive forever but shuffles in safe loops | [`PARK-03`](#park-03) | **`PIN-05`** ([`v3_kr_hysteresis.mjs`](./notree_core/operators/v3_kr_hysteresis.mjs): `97.5%` / `100%` mate, `0` plies) |
+| Associative memory flags safe positions after a blocker moves | [`PARK-04`](#park-04) | **`PIN-06`** ([`m1_gated_introns.mjs`](./notree_core/operators/m1_gated_introns.mjs): `100% -> 11.1%` phantom scars) |
 | `0-Tree` field goes deaf across a large (`20×20+`) board | [`PARK-06`](#park-06) | **`PIN-07`** (`ch2` fast wires / `K ∝ diam`) |
 | Multi-objective evolved field loses to simpler baseline | [`PARK-05`](#park-05) | **`PIN-07`** (matched `140` gens + curriculum) |
 | Castling or local King moves look oddly scored | [`PARK-08`](#park-08) | Split `ch3` King-pocket max vs global sum |
 | Early blunder warning behaves opposite to CSD textbook | [`PARK-02`](#park-02) | Keep `ρ ↓` discrete stiffening detector |
 | Wall reflections seem dead/useless in open games | [`PARK-01`](#park-01) | Re-test in closed fortresses / Go corners |
 | Standing-wave mask needs exact periodic zero rings | [`PARK-07`](#park-07) | Reuse `½((1+i)ⁿ + (1−i)ⁿ)` nodal zeros |
-| Reviewer challenges `λ ≈ 0.25` cross-game convergence | [`PARK-09`](#park-09) | Run uniform `λ_0 ∈ [0.02, 0.48]` sweep |
+| Reviewer challenges `λ ≈ 0.25` cross-game convergence | [`PARK-09`](#park-09) | Check [`test_park09_lambda_sweep.py`](./exploring_related_math/experiments/test_park09_lambda_sweep.py) (`60` runs; `λ*(6)≈0.50 -> λ*(12)≈0.36`); extend to full Chess/Go |
 | Need best Elo-per-KB inside `13 KB` budget | `REGIME_AND_PROVENANCE_LEDGER.md` §1 | **`PIN-08`** (explicitly labeled hybrid tri-layer) |

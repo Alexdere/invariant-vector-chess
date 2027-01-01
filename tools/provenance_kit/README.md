@@ -109,3 +109,26 @@ node tools/provenance_kit/batch_github_provenance.mjs \
 
 Existing `LICENSE` and `CONTRIBUTING.md` files are never overwritten unless `--force` is passed. New repos also receive a dual-licensing inbound contribution grant in `CONTRIBUTING.md` so future PRs preserve dual-licensing/relicensing flexibility. Empty and archived repositories are skipped automatically.
 
+---
+
+## 6. Lifecycle, Public/Private Splits, Notes Intake & Drive Vault
+
+```bash
+# Audit dual-license triangle consistency (LICENSE, COMMERCIAL_LICENSE, NOTICE, CONTRIBUTING, CFF, .zenodo.json)
+node tools/provenance_kit/release_and_split.mjs --audit-license [--repo .]
+
+# Bump version or switch license cleanly (appends to RELEASE_LEDGER.json)
+node tools/provenance_kit/release_and_split.mjs --bump --version 3.3.0 [--license MIT] [--repo .]
+
+# Safe Public-Concept export with private_upstream_cve1_commitment attestation
+node tools/provenance_kit/release_and_split.mjs --public-export --repo /path/to/private --spec split.json --out /path/to/public
+
+# Append-only random note / Notion export intake -> notes_vault/
+node tools/provenance_kit/note_intake.mjs --add --title "Idea" --text "..." [--tags "core"]
+node tools/provenance_kit/note_intake.mjs --import-notion --path /path/to/notion-export
+
+# Strict NO-DELETE doc inventory (including v0 historical docs) & Google Drive Master Vault sync
+node tools/provenance_kit/drive_vault_sync.mjs --inventory-docs [--repo .]
+node tools/provenance_kit/drive_vault_sync.mjs --sync-drive [--vault-name Alexdere_Master_Research_Vault]
+```
+

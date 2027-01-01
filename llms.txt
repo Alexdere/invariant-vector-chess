@@ -1,0 +1,44 @@
+# Invariant Vector Chess — Bounded Coherence Without Tree Search
+
+> **Core Thesis (`[CORE · 0-TREE]`):** Tiny equivariant contractive cellular fields (`312–700` parameters, `0` lookahead tree plies) solve Chess (`684p` / `700p`), `7×7` Hex (`509p`), `7×7` Go (`509p`), and `500 Hz` drone canyons (`312p`) from flat zero-prior starts via bounded viability relaxation rather than search trees.
+> **Anti-Smuggling & Zero-Deletion Rules:** Every module carries a line-1 Regime Stamp (`REGIME_AND_PROVENANCE_LEDGER.md`); `notree_core/contracts.mjs` structurally blocks lookahead handles inside `0-Tree` operators; negative results stay live with exact scope in `PARKED_AND_PINNED.md` (`PARK-01..09`) and are never deleted.
+
+## Key Files
+- [WHERE_WE_ARE.md](WHERE_WE_ARE.md): Surface map, 3-shell anatomy, candid novelty audit, and verified Wins vs. Scoped Walls (`v0` → `v3.3`).
+- [PARKED_AND_PINNED.md](PARKED_AND_PINNED.md): Pinned roadmap (`PIN-01..08`), parked scoped walls (`PARK-01..09`), and "when stuck" lookup (`parked_and_pinned_ledger.json`).
+- [REGIME_AND_PROVENANCE_LEDGER.md](REGIME_AND_PROVENANCE_LEDGER.md): The 6 explicit Regime Stamps, anti-smuggling audit across `v0`→`v1`→`branches/01..10`, and Compression-Frontier Principle.
+- [notree_core/README.md](notree_core/README.md): Generalized `DomainAdapter` + swappable `FieldOperator` (`V1..V5`, `M1`) architecture and 5-track `NoTree-Bench` roadmap.
+- [notree_core/contracts.mjs](notree_core/contracts.mjs): Zero-dependency ESM runtime contract, `AntiSmugglingFirewall`, `rho < 1` telemetry gate, and `CVE/1` receipt builder.
+- [docs/PROVENANCE_ORGANIZATION_AND_LLM_PLAYBOOK.md](docs/PROVENANCE_ORGANIZATION_AND_LLM_PLAYBOOK.md): Master guide to `v0→v3.3`, dual-licensing, `--public-export` splits, append-only Drive vault, `note_intake.mjs`, `/mcp` + Hermione workflows, and next-wave tools.
+- [PROVENANCE.md](PROVENANCE.md): Full milestone lineage (`v0.0-original-doc` → `v3.2.0`) and 5-layer priority stack.
+- [GUIDE_FOR_HUMANS.md](GUIDE_FOR_HUMANS.md): Plain-English essay with collapsible Math & Code Boxes.
+- [app/invariant_eidola_workstation.html](app/invariant_eidola_workstation.html): Standalone `188.6 KB` Native Eidola Workstation (`v3.0`, 8 labeled variants, Law 8 `◇ still`; companion server `app/eidola_chess_server.mjs` adds Stockfish 16 + `/mcp`).
+- [tools/provenance_kit/README.md](tools/provenance_kit/README.md): Portable `CVE/1` manifest, Zenodo DOI, FreeTSA `.tsr`, OpenTimestamps `.ots`, and account-wide `batch_github_provenance.mjs` CLI docs.
+
+## Verification & Provenance Commands
+```bash
+# Run all JS test suites, HTML syntax checks, ELF/pycache cleanliness & ledger livePaths
+node verify_monorepo.mjs
+
+# Verify every file byte-for-byte against PROVENANCE_MANIFEST.json (CVE/1 root)
+node tools/provenance_kit/stamp_repo.mjs --verify
+
+# Refresh PROVENANCE_MANIFEST.json before committing changes
+node tools/provenance_kit/stamp_repo.mjs
+
+# Audit licensing & metadata alignment (sibling CLI in tools/provenance_kit/)
+node tools/provenance_kit/release_and_split.mjs --audit-license
+
+# Account-wide GitHub provenance status check (read-only)
+node tools/provenance_kit/batch_github_provenance.mjs --audit --owner Alexdere
+```
+
+## Licensing, Citation & Account DOIs
+- **Dual-License Triangle:** Free open-source under GNU [`AGPL-3.0-or-later`](LICENSE) (includes network/SaaS use; preserve [`NOTICE`](NOTICE)); separate commercial/proprietary licensing via [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md); all PRs include the non-exclusive dual-licensing & future-relicensing inbound grant in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Citation & Minted Zenodo DOIs:** [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json) — `invariant-vector-chess` (`10.5281/zenodo.25868185`), `eidola-unified_ag` (`10.5281/zenodo.25868370`), `constraint-first-theory` (`10.5281/zenodo.25868395`), `worldbuilding_maps` (`10.5281/zenodo.25868399`).
+
+## Agent Rules (Read Before Editing)
+- Preserve exact line-1 Regime Stamps on every module/README; never smuggle tree lookahead or priors into `[CORE · 0-TREE]`.
+- Never delete working code or negative findings — park them in `PARKED_AND_PINNED.md` with scope and unpark triggers.
+- Never commit native ELF binaries (`stockfish`, compiled `/tmp` artifacts), `__pycache__`, secrets, or `localStorage` tokens.
+- Re-run `node tools/provenance_kit/stamp_repo.mjs` and `node verify_monorepo.mjs` before committing.

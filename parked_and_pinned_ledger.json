@@ -74,15 +74,19 @@
       "category": "Core Research",
       "regime": "[CORE · 0-TREE]",
       "title": "Zero-Tree Decaying Hysteresis + Quotient-Rank Funnel on K+R vs K",
+      "status": "VERIFIED_WIN_V3_3",
       "targets": [
+        "notree_core/operators/v3_kr_hysteresis.mjs",
         "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
         "exploring_related_math/experiments/test_conjectures.py"
       ],
       "livePaths": [
+        "notree_core/operators/v3_kr_hysteresis.mjs",
         "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
         "exploring_related_math/experiments/test_conjectures.py"
       ],
       "criterion": "Test whether Exp 2's 0-Tree temporal hysteresis (0% -> 100% cyclic-DAG cure) + NoTree-v2 carry breaks K+R vs K 100% safe / 0% mate stall with 0 tree plies.",
+      "v3_3_result": "PASSED: V3-Hysteresis-0Tree achieved 39/40 (97.5%) mate vs stubborn fleeing (40/40 vs cage-maximizer) vs 2/40 (5%) memoryless baseline, 0 rook losses, 0 stalemates, treePlies=0.",
       "unparks": ["PARK-03"]
     },
     {
@@ -90,15 +94,19 @@
       "category": "Core + Memory",
       "regime": "[CORE + ASSOCIATIVE MEMORY · 0-TREE]",
       "title": "Ray-Attenuation / Hodge-Curl Gated Hermione Introns",
+      "status": "VERIFIED_WIN_V3_3",
       "targets": [
+        "notree_core/operators/m1_gated_introns.mjs",
         "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
         "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
       ],
       "livePaths": [
+        "notree_core/operators/m1_gated_introns.mjs",
         "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
         "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
       ],
       "criterion": "Couple local motif Bloom hashes with v1 X-ray ray-transmission / line-of-sight bit to cut Test C phantom scars from 18/18 toward 0/18 while preserving 18/18 flank-shift transfer and 0 tree plies.",
+      "v3_3_result": "PASSED: Test C phantom scars dropped 18/18 (100%) -> 2/18 (11.1%), Test A safe false flags 1/18 -> 0/18, Test A 18/18 (100%), Test B 17/18 (94.4%), treePlies=0.",
       "unparks": ["PARK-04"]
     },
     {
@@ -171,32 +179,36 @@
       "id": "PARK-03",
       "title": "Pure Aubin Viability Barrier (C_inf) as Standalone Win Driver",
       "regime": "[CORE · 0-TREE]",
-      "status": "PARKED_SAFETY_NOT_PROGRESS",
+      "status": "PARKED_SAFETY_NOT_PROGRESS (BRIDGED_IN_V3_3_BY_PIN_05)",
       "symptomTag": "Plateau dithering",
-      "metric": "K+R vs K: 0.0% FL, 100.0% safe, 0.0% mate conversion",
+      "metric": "K+R vs K: 0.0% FL, 100.0% safe, 0.0% mate conversion (v3.3 V3-Hysteresis-0Tree: 39/40 = 97.5% vs fleeing, 40/40 = 100% vs cage-max, 0 plies)",
       "exactScope": "Memoryless deterministic 0-Tree fields on cyclic graphs with large equi-viable plateaus.",
       "why": "Safety barriers exclude cliffs but supply zero progress slope when safe neighbor energies are flat.",
+      "v3_3_result": "notree_core/operators/v3_kr_hysteresis.mjs achieves 39/40 (97.5%) checkmate vs stubborn fleeing and 40/40 (100%) vs cage-maximizer with 0 rook losses, 0 stalemates, and treePlies=0 (vs memoryless 2/40 and 0/40).",
       "unparkTrigger": "Agents surviving indefinitely in loops — pair directly with PIN-05 (0-Tree decaying visit hysteresis + coarse rank).",
       "linkedPins": ["PIN-05"],
       "livePaths": [
         "branches/07_viability_kernel_and_dream_forge/viability_scaling_metrics.json",
-        "exploring_related_math/experiments/test_conjectures.py"
+        "exploring_related_math/experiments/test_conjectures.py",
+        "notree_core/operators/v3_kr_hysteresis.mjs"
       ]
     },
     {
       "id": "PARK-04",
       "title": "Un-Gated Local Motif Veto in Hermione Structural Introns",
       "regime": "[CORE + ASSOCIATIVE MEMORY · 0-TREE]",
-      "status": "PARKED_NEEDS_CONTEXT_GATE",
+      "status": "PARKED_NEEDS_CONTEXT_GATE (BRIDGED_IN_V3_3_BY_PIN_06)",
       "symptomTag": "False memory alarms",
-      "metric": "Test B: 18/18 transfer vs 0/18 Zobrist; Test C: 18/18 phantom scars",
+      "metric": "Test B: 18/18 transfer vs 0/18 Zobrist; Test C: 18/18 phantom scars (v3.3 PIN-06 ray gate: Test A 18/18, Test B 17/18 = 94.4%, Test C phantom scars 18/18 -> 2/18 = 11.1%, safe false flags 1/18 -> 0/18)",
       "exactScope": "Pure local motif hashing with zero ray-occupancy bit evaluated against long-range sliding pieces (B/R/Q).",
       "why": "Distant blockers neutralize tactical rays globally without changing the local motif fingerprint around the attacked square.",
+      "v3_3_result": "notree_core/operators/m1_gated_introns.mjs adds ray-transmission gating, preserving Test A 18/18 and Test B 17/18 (94.4%) while dropping Test C phantom scars from 100% (18/18) to 11.1% (2/18) and safe false flags from 1/18 to 0/18.",
       "unparkTrigger": "Global context blindness in local memory — pair with PIN-06 (ray/curl gate) or deploy verbatim on short-range games (Go shapes, Hex bridges).",
       "linkedPins": ["PIN-06"],
       "livePaths": [
         "branches/10_eidola_bridge_and_bazaar_chips/hermione_structural_introns.mjs",
-        "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json"
+        "branches/10_eidola_bridge_and_bazaar_chips/intron_benchmark_results.json",
+        "notree_core/operators/m1_gated_introns.mjs"
       ]
     },
     {
@@ -266,16 +278,19 @@
       "id": "PARK-09",
       "title": "lambda ~ 0.25 as Unqualified Universal Physics Constant",
       "regime": "[EXPLORATORY ALGEBRA]",
-      "status": "PARKED_SHARED_INIT_CAVEAT",
+      "status": "PARKED_SHARED_INIT_CAVEAT (SHARPENED_IN_V3_3_60RUN_SWEEP)",
       "symptomTag": "Parameter universality",
-      "metric": "Chess 0.2633, Hex 0.2735, Go 0.2183/0.2426 (all started at lambda_0=0.255)",
+      "metric": "Chess 0.2633, Hex 0.2735, Go 0.2183/0.2426 (all started at lambda_0=0.255); v3.3 60-run sweep: K=6 acc=100%, r(lambda_0,lambda_end)=+0.037, between_init_mean_std=0.012559, lambda*(6)=0.500888 vs lambda*(12)=0.361457 (rho=0.5012)",
       "exactScope": "Claiming cross-game convergence proves init-independence without uniform random lambda_0 sweeps.",
-      "why": "Shared init 0.255 confounds moderate evolutionary runs, even though Exp 1 proved a real interior repo_leaky bowl (K=10->0.12, K=16->0.20, K=32->0.26).",
-      "unparkTrigger": "Proving prior-free parameter attractors — run multi-seed CMA-ES with lambda_0 ~ Uniform[0.02, 0.48] across K in {4, 6, 12, 24}.",
+      "why": "Shared init 0.255 confounds moderate evolutionary runs, even though Exp 1 proved a real interior repo_leaky bowl (K=10->0.12, K=16->0.20, K=32->0.26). v3.3 60-run sweep proves init-independent convergence inside fixed horizons while showing lambda*(K) shifts with horizon rather than fixing universally at 0.25.",
+      "v3_3_result": "exploring_related_math/experiments/test_park09_lambda_sweep.py (60 runs) found K=6 acc=100%, r(lambda_0,lambda_end)=+0.037, between_init_mean_std=0.012559, lambda*(6)=0.500888; K=12 acc=100%, lambda*(12)=0.361457, rho=0.5012.",
+      "unparkTrigger": "Proving prior-free parameter attractors in live game engines — extend multi-seed CMA-ES with lambda_0 ~ Uniform[0.02, 0.48] across K in {4, 6, 12, 24} in Chess/Go/Hex.",
       "linkedPins": [],
       "livePaths": [
         "REGIME_AND_PROVENANCE_LEDGER.md",
-        "exploring_related_math/experiments/conjecture_test_results.json"
+        "exploring_related_math/experiments/conjecture_test_results.json",
+        "exploring_related_math/experiments/test_park09_lambda_sweep.py",
+        "exploring_related_math/experiments/park09_lambda_sweep_results.json"
       ]
     }
   ]
